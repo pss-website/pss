@@ -12,7 +12,7 @@ import { hashPassword } from './auth.js'
 import { openDatabase } from './db.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const ENV_FILE = path.join(__dirname, '.env')
+const ENV_FILE = process.env.ENV_FILE || path.join(__dirname, '.env')
 const EXAMPLE_FILE = path.join(__dirname, '.env.example')
 const MIN_PASSWORD = 10
 

@@ -18,9 +18,10 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-// Load server/.env if present (Node >= 20.12 built-in, no dotenv needed).
+// Load server/.env (or the file named by ENV_FILE) if present (Node >= 20.12 built-in, no dotenv
+// needed). Variables already set in the environment win over the file.
 try {
-  process.loadEnvFile(path.join(__dirname, '.env'))
+  process.loadEnvFile(process.env.ENV_FILE || path.join(__dirname, '.env'))
 } catch {
   /* no .env file: rely on real environment variables */
 }
@@ -45,7 +46,10 @@ const db = openDatabase(DATA_DIR)
 
 const app = express()
 app.disable('x-powered-by')
-app.set('trust proxy', 1)
+// The visitor's IP (used to limit wrong sign-ins) comes from X-Forwarded-For, set by the proxies in
+// front of the API (Vite in development, Caddy in Docker). Only proxies on private addresses are
+// trusted, so a visitor cannot fake their IP.
+app.set('trust proxy', 'loopback, linklocal, uniquelocal')
 app.use(cors({ origin: CORS_ORIGINS }))
 app.use(express.json({ limit: '2mb' }))
 

@@ -6,7 +6,9 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const BASE = '/pss_cambodia_website/'
+// URL path the site is served under. GitHub Pages uses /pss_cambodia_website/ (the default);
+// the Docker build sets BASE_PATH=/ so the site runs at the root of its own domain.
+const BASE = `/${(process.env.BASE_PATH || '/pss_cambodia_website/').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/')
 const DAY = 24 * 60 * 60
 
 // https://vite.dev/config/

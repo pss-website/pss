@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+server
+backups
+.env
+*.local
+*.log
+.vscode
+.idea

@@ -1,0 +1,38 @@
+# PSS Cambodia website: two containers.
+#   web  - Caddy: serves the website, forwards /api to the API, handles HTTPS
+#   api  - Node.js API + SQLite database
+# Settings come from .env (copy .env.example). See README.md, "Deploy with Docker".
+
+name: pss-website
+
+services:
+  web:
+    build: .
+    image: pss-website-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - caddy-data:/data # HTTPS certificates
+      - caddy-config:/config
+
+  api:
+    build: ./server
+    image: pss-website-api
+    restart: unless-stopped
+    volumes:
+      - pss-data:/data # database, uploads, admin account: back this up
+
+volumes:
+  pss-data:
+    name: pss-data
+  caddy-data:
+    name: pss-caddy-data
+  caddy-config:
+    name: pss-caddy-config
