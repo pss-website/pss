@@ -75,6 +75,11 @@
               <component :is="Phone" class="w-5 h-5 text-white/80 group-hover:text-white transition-colors" />
               <span class="text-sm text-slate-50">{{ t('common.footer.contact.phone') }}</span>
             </li>
+            <li class="flex items-start space-x-3 group">
+              <FacebookIcon class="w-5 h-5 text-white/80 group-hover:text-white transition-colors" />
+              <a :href="facebook.url.value" target="_blank" rel="noopener noreferrer"
+                class="text-sm text-slate-50 hover:underline" :aria-label="`${t('common.footer.contact.facebook_label').replace(/\s*[:៖]\s*$/, '')}: ${facebook.label.value}`">{{ facebook.label.value }}</a>
+            </li>
             <li>
               <p class="text-sm font-bold text-slate-50">{{ t('common.footer.contact.address_label') }}</p>
               <a href="https://maps.app.goo.gl/S3Tjz2mkDaGfXCSa9" target="_blank" rel="noopener noreferrer"
@@ -113,6 +118,8 @@
 import ASSET_1 from '@/assets/images/pss_logo.png'
 import { useI18n } from 'vue-i18n';
 import { Mail, Phone } from 'lucide-vue-next';
+import FacebookIcon from '@/components/common/FacebookIcon.vue';
+import { useFacebook } from '@/composables/useFacebook';
 
 import SAFETY_WORKPLACE_DOC from '@/assets/doc/policies/PSS POLICY ON THE PREVENTION OF DISCRIMINATION AND HARASSMENT AT WORK.pdf';
 import ANTI_FRAUD_DOC from '@/assets/doc/policies/PSS POLICY ANTI FRAUD, CORRUPTION AND CONFLICTS OF INTEREST.pdf';
@@ -120,6 +127,7 @@ import DONOR_PRIVACY_DOC from '@/assets/doc/policies/PSS Donation Acceptance and
 import CHILD_SAFETY_DOC from '@/assets/doc/policies/PSS Child and young people safety policy.pdf';
 
 const { t } = useI18n();
+const facebook = useFacebook();
 
 const currentYear = new Date().getFullYear();
 </script>

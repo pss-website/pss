@@ -25,7 +25,9 @@
         "phone_label": "Téléphone :",
         "phone": "023 99 55 00",
         "email_label": "E-mail :",
-        "email": "{'info@promotingskillsforsuccess.org'}"
+        "email": "{'info@promotingskillsforsuccess.org'}",
+        "facebook_label": "Facebook :",
+        "facebook_url": "https://www.facebook.com/pss.cam"
       },
       "legal": "Documents",
       "terms_and_conditions": "Conditions Générales",

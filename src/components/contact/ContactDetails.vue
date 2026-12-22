@@ -56,6 +56,22 @@
                         </p>
                     </div>
                 </div>
+
+                <a :href="facebookUrl" target="_blank" rel="noopener noreferrer"
+                    class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 group">
+                    <div
+                        class="w-12 h-12 flex-shrink-0 bg-white rounded-2xl shadow-sm flex items-center justify-center text-[#00AEEF] group-hover:bg-[#00AEEF] group-hover:text-white transition-all">
+                        <FacebookIcon class="w-5 h-5" />
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                            {{ t('common.footer.contact.facebook_label') }}
+                        </p>
+                        <p class="font-bold text-slate-700 text-sm md:text-base break-all group-hover:text-[#00AEEF] transition-colors">
+                            {{ facebookLabel }}
+                        </p>
+                    </div>
+                </a>
             </div>
         </div>
     </div>
@@ -63,5 +79,8 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
+import FacebookIcon from '@/components/common/FacebookIcon.vue'
+import { useFacebook } from '@/composables/useFacebook'
 const { t } = useI18n()
+const { url: facebookUrl, label: facebookLabel } = useFacebook()
 </script>
