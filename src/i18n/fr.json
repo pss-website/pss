@@ -31,6 +31,12 @@
       "terms_and_conditions": "Conditions Générales",
       "privacy_policy": "Politique de Confidentialité",
       "copy": "Promoting Skills for Success Cambodia. Tous droits réservés."
+    },
+    "pwa": {
+      "update": "Une nouvelle version du site est disponible.",
+      "reload": "Mettre à jour",
+      "later": "Plus tard",
+      "offline": "Vous êtes hors ligne. Affichage de la dernière version enregistrée."
     }
   },
   "home": {
@@ -429,7 +435,8 @@
       "subtitle": "Trouvez un poste qui correspond à vos compétences et rejoignez notre mission.",
       "all": "Tous",
       "days_left": "jours restants",
-      "last_day": "Dernier jour pour postuler"
+      "last_day": "Dernier jour pour postuler",
+      "or": "ou"
     },
     "types": {
       "full_time": "Temps plein",
@@ -451,7 +458,11 @@
       "department": "Département",
       "location": "Lieu",
       "posted": "Publié le",
-      "apply_now": "Postuler maintenant"
+      "apply_now": "Postuler maintenant",
+      "or_email": "Vous préférez l'e-mail ?",
+      "email_text": "Vous pouvez aussi envoyer votre CV et votre lettre de motivation à",
+      "email_subject": "Candidature",
+      "email_button": "Envoyer par e-mail"
     },
     "form": {
       "full_name": "Nom complet",

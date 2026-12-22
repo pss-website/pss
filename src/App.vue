@@ -28,12 +28,15 @@
       </button>
     </Transition>
 
+    <PwaPrompt />
+
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import Navbar from './components/common/Navbar.vue';
+import PwaPrompt from './components/common/PwaPrompt.vue';
 
 const showButton = ref(false);
 

@@ -372,6 +372,31 @@ If the API is unreachable the site shows the built-in text, images and lists.
 
 ---
 
+## Progressive Web App (PWA)
+
+The website is installable and keeps working offline after the first visit
+([vite-plugin-pwa](https://vite-pwa-org.netlify.app/), configured in `vite.config.js`).
+
+- **Install**: Chrome/Edge show an install icon in the address bar; on Android use "Add to Home
+  screen"; on iPhone use Share → "Add to Home Screen". The app opens full screen with the PSS icon
+  and has shortcuts to Programs, Careers and Contact.
+- **Offline**: the code and styles (~1.2 MB) are stored on the first visit. Photos, PDFs and fonts
+  are stored when first viewed. Page text, lists and jobs come from the API when online and from
+  the last saved copy when offline. A small notice says when the visitor is offline.
+- **Never cached**: anything under `/api/admin` (sign-in, editing, applications). Sending a job
+  application needs a connection.
+- **Updates**: after a new deploy, open pages show "A new version of the website is available"
+  with an **Update** button (checked when the site loads and every hour). Nothing reloads on its
+  own, so unsaved admin changes are never lost.
+- **Icons**: `public/icons/` (made from `src/assets/images/pss_logo.png`): 192 and 512 px icons,
+  a maskable icon on the brand blue, and the iPhone `apple-touch-icon.png`.
+- The service worker only runs in the production build (`npm run build` / `npm run preview`),
+  not in `npm run dev`. PWAs need HTTPS (GitHub Pages provides it; `localhost` also works).
+- If the API is hosted elsewhere (`VITE_API_URL`), keep its paths under `/api/...` so the
+  caching rules above still match.
+
+---
+
 ## Rollback Procedures
 
 ### Rollback to Previous GitHub Pages Deployment

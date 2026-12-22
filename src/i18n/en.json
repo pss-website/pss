@@ -31,6 +31,12 @@
       "terms_and_conditions": "Terms & Conditions",
       "privacy_policy": "Privacy Policy",
       "copy": "Promoting Skills for Success Cambodia. All rights reserved."
+    },
+    "pwa": {
+      "update": "A new version of the website is available.",
+      "reload": "Update",
+      "later": "Later",
+      "offline": "You are offline. Showing the last saved version."
     }
   },
   "home": {
@@ -435,7 +441,8 @@
       "subtitle": "Find a role that fits your skills and join our mission.",
       "all": "All",
       "days_left": "days left",
-      "last_day": "Last day to apply"
+      "last_day": "Last day to apply",
+      "or": "or"
     },
     "types": {
       "full_time": "Full-time",
@@ -457,7 +464,11 @@
       "department": "Department",
       "location": "Location",
       "posted": "Posted",
-      "apply_now": "Apply now"
+      "apply_now": "Apply now",
+      "or_email": "Prefer email?",
+      "email_text": "You can also send your CV and cover letter to",
+      "email_subject": "Job application",
+      "email_button": "Send by email"
     },
     "form": {
       "full_name": "Full Name",

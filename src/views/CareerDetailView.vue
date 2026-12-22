@@ -84,7 +84,7 @@
                     </div>
 
                     <div id="apply" class="scroll-mt-28">
-                        <ApplyForm :job-id="job.id" />
+                        <ApplyForm :job-id="job.id" :job-title="job.title" />
                     </div>
                 </div>
 
@@ -107,6 +107,22 @@
                             class="hidden lg:flex mt-7 w-full items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-secondary text-white font-bold shadow-lg shadow-orange-200 hover:bg-secondary-light hover:-translate-y-0.5 transition">
                             <Send class="w-4 h-4" /> {{ t('career.detail.apply_now') }}
                         </a>
+
+                        <!-- Apply by email instead of the form -->
+                        <div class="mt-6 pt-6 border-t border-slate-100 lg:mt-4 lg:pt-0 lg:border-0">
+                            <p class="hidden lg:flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-slate-300 mb-4">
+                                <span class="flex-1 h-px bg-slate-100"></span>{{ t('career.list.or') }}<span class="flex-1 h-px bg-slate-100"></span>
+                            </p>
+                            <p class="text-sm font-bold text-slate-800">{{ t('career.detail.or_email') }}</p>
+                            <p class="text-sm text-slate-500 mt-1 leading-relaxed">
+                                {{ t('career.detail.email_text') }}
+                                <a :href="mailto" class="font-bold text-[#00AEEF] hover:underline break-all">{{ email }}</a>
+                            </p>
+                            <a :href="mailto"
+                                class="mt-4 w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl border-2 border-slate-200 font-bold text-slate-700 hover:border-[#00AEEF] hover:text-[#00AEEF] transition">
+                                <Mail class="w-4 h-4" /> {{ t('career.detail.email_button') }}
+                            </a>
+                        </div>
                     </div>
                 </aside>
             </div>
@@ -122,7 +138,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
     ArrowLeft, ArrowRight, Briefcase, Building2, CalendarClock, CalendarDays, CheckCircle2, FileText, GraduationCap,
-    ListChecks, MapPin, RotateCw, SearchX, Send,
+    ListChecks, Mail, MapPin, RotateCw, SearchX, Send,
 } from 'lucide-vue-next'
 import Footer from '@/components/common/Footer.vue'
 import JobMeta from '@/components/career/JobMeta.vue'
@@ -162,6 +178,13 @@ const overview = computed(() => {
         { label: t('career.list.deadline'), value: deadline, icon: CalendarDays, tone: urgent ? '!text-[#F6A240]' : '' },
         j.created_at && { label: t('career.detail.posted'), value: formatTimestamp(j.created_at, locale.value), icon: CalendarClock },
     ].filter(Boolean)
+})
+
+// Same address as the footer and Contact page (editable in Page text → Navigation & footer).
+const email = computed(() => t('common.footer.contact.email').trim())
+const mailto = computed(() => {
+    const subject = `${t('career.detail.email_subject')}: ${job.value?.title || ''}`
+    return `mailto:${email.value}?subject=${encodeURIComponent(subject)}`
 })
 
 function scrollToForm() {
