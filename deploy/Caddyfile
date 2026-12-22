@@ -14,6 +14,10 @@
 }
 
 {$SITE_ADDRESS::80} {
+	# Send every other name (e.g. the domain without www) to CANONICAL_HOST, if it is set.
+	@not_canonical expression `"{$CANONICAL_HOST}" != "" && {host} != "{$CANONICAL_HOST}"`
+	redir @not_canonical https://{$CANONICAL_HOST}{uri} permanent
+
 	encode zstd gzip
 
 	# API (the "api" container)

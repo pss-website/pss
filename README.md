@@ -31,9 +31,16 @@ It runs as two Docker containers on one server:
 
 ### What you need
 
+- The website address is **<https://www.promotingskillsforsuccess.org/>**. The address without
+  `www` redirects to it.
 - A Linux server (e.g. Ubuntu 22.04 or 24.04) with at least **1 GB RAM** and **5 GB free disk**.
-- A **domain name** (e.g. `promotingskillsforsuccess.org`) whose DNS **A record** points to the
-  server's IP address. Without a domain you can still test with the IP address over plain HTTP.
+- The DNS **A records** of `promotingskillsforsuccess.org` and `www.promotingskillsforsuccess.org`
+  must point to that server. Today both point to **15.235.207.82**. That server runs nginx with
+  an older copy of the website (no API, no admin, no Careers database).
+  - Deploying **on 15.235.207.82**: the DNS is already correct. Do [Step 6](#step-6-free-ports-80-and-443-nginx)
+    carefully, because nginx is already there.
+  - Deploying **on another server**: change both A records to the new server's IP address. Change
+    only the A records: the MX records carry the email for info@promotingskillsforsuccess.org.
 - Ports **80** and **443** open in the server's firewall.
 
 All commands below are run on the server, in a terminal.
@@ -62,23 +69,17 @@ cd pss-website
 
 All later commands are run in this `pss-website` folder.
 
-### Step 3: Set your domain
+### Step 3: Create the settings file
 
 ```bash
 cp .env.example .env
-nano .env
 ```
 
-Set `SITE_ADDRESS` to your domain, for example:
+It is already filled in for www.promotingskillsforsuccess.org, so nothing needs to change.
 
-```ini
-SITE_ADDRESS=promotingskillsforsuccess.org, www.promotingskillsforsuccess.org
-```
-
-Save with `Ctrl+O`, `Enter`, then quit with `Ctrl+X`.
-
-> To test without a domain, keep `SITE_ADDRESS=:80` and open `http://<server-ip>` later.
-> Installing the app and offline mode need HTTPS, so they only work with a domain.
+> To try the site first with the server's IP address (plain HTTP, no certificate), open `.env`
+> with `nano .env`, set `SITE_ADDRESS=:80` and `CANONICAL_HOST=` (empty), and save with
+> `Ctrl+O`, `Enter`, `Ctrl+X`. Put the original values back before going live.
 
 ### Step 4: Build
 
@@ -98,13 +99,60 @@ Type a username (e.g. `admin`) and a password of **at least 10 characters**, twi
 password somewhere safe: it cannot be recovered, only replaced (see
 [Change the admin password](#change-the-admin-password)).
 
-### Step 6: Start the website
+### Step 6: Free ports 80 and 443 (nginx)
+
+Only one program can use ports 80 and 443. Check whether nginx (or Apache) is running:
+
+```bash
+sudo ss -ltnp | grep -E ':(80|443) '
+```
+
+If nothing is listed, go to Step 7. Otherwise choose **one** option:
+
+**Option A: Docker takes over (recommended if this server hosts only this website).**
+Caddy, inside Docker, then gets its own certificates; the old nginx site is no longer used.
+
+```bash
+sudo systemctl disable --now nginx
+```
+
+To undo it, run `docker compose down` and `sudo systemctl enable --now nginx`.
+
+**Option B: nginx stays in front (if nginx also serves other websites).**
+nginx keeps its certbot certificates and forwards this website to Docker.
+
+1. Open `.env` (`nano .env`) and change it to the following. nginx now handles HTTPS and
+   the `www` redirect, so Docker only listens on the server itself, over plain HTTP:
+
+   ```ini
+   SITE_ADDRESS=:80
+   CANONICAL_HOST=
+   HTTP_PORT=127.0.0.1:8080
+   HTTPS_PORT=127.0.0.1:8443
+   ```
+
+2. Replace the old nginx site for this domain with the one in this project:
+
+   ```bash
+   ls /etc/nginx/sites-enabled/          # find the old site file for promotingskillsforsuccess.org
+   sudo rm /etc/nginx/sites-enabled/<old-site-file>
+   sudo cp deploy/nginx-site.conf /etc/nginx/sites-available/pss
+   sudo ln -sf /etc/nginx/sites-available/pss /etc/nginx/sites-enabled/pss
+   sudo nginx -t                          # must say "syntax is ok" and "test is successful"
+   ```
+
+   If `nginx -t` reports a missing certificate file, run `sudo certbot certificates` and fix the
+   two `ssl_certificate` paths in `/etc/nginx/sites-available/pss`.
+
+3. Reload nginx **after** Step 7 has started Docker: `sudo systemctl reload nginx`.
+
+### Step 7: Start the website
 
 ```bash
 docker compose up -d
 ```
 
-### Step 7: Check it works
+### Step 8: Check it works
 
 ```bash
 docker compose ps
@@ -112,15 +160,18 @@ docker compose ps
 
 Both `web` and `api` should say `Up` (the API also shows `healthy`). Then open in a browser:
 
-| Address                        | What you should see                    |
-| ------------------------------ | -------------------------------------- |
-| `https://<your-domain>/`       | The home page                          |
-| `https://<your-domain>/admin`  | The admin sign-in page                 |
-| `https://<your-domain>/api/health` | `{"ok":true}`                      |
+| Address                                               | What you should see                    |
+| ----------------------------------------------------- | -------------------------------------- |
+| `https://www.promotingskillsforsuccess.org/`           | The home page                          |
+| `https://promotingskillsforsuccess.org/`               | Redirects to the `www` address         |
+| `https://www.promotingskillsforsuccess.org/admin`      | The admin sign-in page                 |
+| `https://www.promotingskillsforsuccess.org/api/health` | `{"ok":true}`                          |
 
-The HTTPS certificate is created on the first visit; this can take up to a minute. If the
-page does not load, see [Troubleshooting](#6-troubleshooting).
+With Option A, the certificates are created in the first minute; until then the browser may
+show a certificate warning. If the page does not load, see
+[Troubleshooting](#6-troubleshooting).
 
+Visitors who still have the old site open get the new one on their next visit.
 The site restarts automatically when the server reboots.
 
 ### Optional: bring existing data from another computer
@@ -226,7 +277,8 @@ Change `pss-data-2026-12-22.tar.gz` to the name of your backup file.
 
 1. Make a backup on the old server and copy the file to the new server's `pss-website/backups/`.
 2. Follow [section 1](#1-deploy-on-a-server-with-docker) on the new server, but **skip Step 5**.
-3. Restore the backup (above), then point the domain's DNS to the new server.
+3. Restore the backup (above), then change the two DNS A records to the new server (not the
+   MX records, which carry the email).
 
 ---
 
@@ -290,7 +342,7 @@ To test the Docker setup on your own computer, use other ports so they don't cla
 anything running locally:
 
 ```bash
-HTTP_PORT=8088 HTTPS_PORT=8443 docker compose up -d --build
+SITE_ADDRESS=:80 CANONICAL_HOST= HTTP_PORT=8088 HTTPS_PORT=8443 docker compose up -d --build
 docker compose run --rm api node set-admin.js
 docker compose restart api
 # open http://localhost:8088
@@ -309,13 +361,15 @@ docker compose down -v               # remove it again, with its test data
 | `.env` (from `.env.example`) | Your domain and ports                                            |
 | `Dockerfile`             | Builds the website and packages it with Caddy                        |
 | `deploy/Caddyfile`       | Web server rules: HTTPS, `/api` forwarding, caching, security headers |
+| `deploy/nginx-site.conf` | Only if nginx stays in front of Docker (Step 6, Option B)           |
 | `server/Dockerfile`      | Packages the API                                                     |
 
 ### Settings in `.env`
 
 | Setting        | Default | Meaning                                                                           |
 | -------------- | ------- | --------------------------------------------------------------------------------- |
-| `SITE_ADDRESS` | `:80`   | Your domain(s), comma separated. With a domain, HTTPS is automatic. `:80` = plain HTTP |
+| `SITE_ADDRESS` | `:80`   | Names the site answers to, comma separated. With names, HTTPS is automatic. `:80` = plain HTTP |
+| `CANONICAL_HOST` | (empty) | Main name; other names redirect to it (`www.promotingskillsforsuccess.org`) |
 | `HTTP_PORT`    | `80`    | Port on the server for HTTP                                                       |
 | `HTTPS_PORT`   | `443`   | Port on the server for HTTPS                                                      |
 
@@ -412,9 +466,8 @@ Run `docker compose logs api`. If it says *No admin account is set up*, do
 
 ### "Port is already allocated" when starting
 
-Another program (often Apache or nginx) uses port 80 or 443. Stop it
-(`sudo systemctl disable --now apache2` or `nginx`), or set other ports in `.env`
-(`HTTP_PORT=8080`) and forward traffic to them from that program.
+Another program (usually nginx) uses port 80 or 443. See
+[Step 6](#step-6-free-ports-80-and-443-nginx).
 
 ### Changes don't show after an update
 
