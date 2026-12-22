@@ -1,0 +1,409 @@
+{
+  "common": {
+    "pss": {
+      "short_name": "Promoting Skills for Success",
+      "name": "A Gateway for Life",
+      "description": "Empowering Youth through Digital Skills and Education"
+    },
+    "navbar": {
+      "home": "Accueil",
+      "about": "À Propos",
+      "team": "Notre Équipe",
+      "programs": "Programmes",
+      "impact": "Impact",
+      "get_involved": "S'impliquer",
+      "contact": "Contact",
+      "donate": "Faire un Don"
+    },
+    "footer": {
+      "quick_links": "Liens Rapides",
+      "contact": {
+        "title": "Informations de Contact",
+        "address_label": "Notre Adresse :",
+        "address": "BP511 St. 371, Village Orkide, Sangkat Obaek K'am, Khan Sen Sok, Phnom Penh, CAMBODGE.",
+        "phone_label": "Téléphone :",
+        "phone": "023 99 55 00",
+        "email_label": "E-mail :",
+        "email": "{'info@promotingskillsforsuccess.org'}"
+      },
+      "legal": "Documents",
+      "terms_and_conditions": "Conditions Générales",
+      "privacy_policy": "Politique de Confidentialité",
+      "copy": "Promoting Skills for Success Cambodia. Tous droits réservés."
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Autonomiser les Jeunes Cambodgiens par les Compétences et l'Éducation",
+      "subtitle": "Promoting Skills for Success (PSS) est une ONG locale enregistrée auprès du Ministère de l'Intérieur du Cambodge. Elle lutte contre la pauvreté en révélant le potentiel des jeunes défavorisés grâce à l'accès à l'éducation numérique.",
+      "button": "Faire un Don"
+    },
+    "partner": {
+      "title": "Nos Partenaires",
+      "subtitle": "Nous sommes fiers de collaborer avec un large éventail de partenaires qui partagent notre mission d'autonomiser les jeunes grâce aux compétences et à l'éducation numérique."
+    },
+    "impact": {
+      "eye_catching_title": "Notre Impact",
+      "title_line1": "Des Vies Réelles,",
+      "title_line2": "Un Changement Réel",
+      "description": "Chez PSS, en partenariat avec PNC et d'autres organisations, nous pensons que l'impact se mesure en résultats concrets : compétences acquises, avenirs transformés et communautés renforcées. Notre programme donne aux jeunes — notamment ceux issus de milieux ruraux et défavorisés — les compétences techniques et l'accompagnement professionnel nécessaires pour s'épanouir dans l'économie numérique.",
+      "quote": "\"Grâce à une prise en charge complète du logement, de l'alimentation, du matériel et des frais de santé, les étudiants peuvent se concentrer sur leur apprentissage et construire un avenir stable.\"",
+      "stat1_label": "Diplômés",
+      "stat1_value": "1800",
+      "stat1_sub": "Depuis 2005, fort de 20 ans d'expérience de PNC",
+      "stat2_label": "Emplois",
+      "stat2_value": "98",
+      "stat2_sub": "des diplômés travaillent dans le secteur informatique",
+      "stat3_label": "Taux de Placement",
+      "stat3_value": "93",
+      "stat3_sub": "trouvent un emploi dans les 2 mois suivant l'obtention du diplôme",
+      "stat4_label": "Genre et Inclusion",
+      "stat4_value": "50",
+      "stat4_sub": "Au moins 50 % de nos étudiants sont des filles. Tous sont des jeunes défavorisés, y compris des minorités ethniques.",
+      "tap_hint": "Appuyer"
+    },
+    "context": {
+      "eye_catching_title": "Contexte Cambodgien",
+      "title": "Les Défis que Rencontrent les Jeunes",
+      "s1_value": "75%",
+      "s1_label": "de la population cambodgienne vit dans les zones rurales et reculées",
+      "s1_source": "Source : MoP 2025",
+      "s2_value": "45%",
+      "s2_label": "de la population vit avec moins de 3 USD par jour",
+      "s2_source": "Source : PNUD 2023",
+      "s3_value": "17,9%",
+      "s3_label": "taux d'inscription dans l'enseignement supérieur au Cambodge",
+      "s3_source": "Source : MoEYS 2023-2024",
+      "s4_eyes_catching_title": "Écart Critique",
+      "s4_value": "31,2%",
+      "s4_label": "des inscriptions dans l'enseignement supérieur concernent les filières STEM. Les hommes sont 2,5 fois plus susceptibles que les femmes de choisir les STEM.",
+      "s4_title": "Inscriptions en STEM",
+      "s4_gap": "Écart de 2,5x",
+      "s4_men": "Hommes",
+      "s4_women": "Femmes",
+      "s4_source": "Source : MoEYS 2023-2024"
+    }
+  },
+  "about": {
+    "hero": {
+      "eyes_catching_title": "À Propos de Nous",
+      "title_line_01": "Promoting Skills for Success",
+      "title_line_02": "",
+      "subtitle": "PSS est le partenaire opérationnel local de <a style='color:#22bbea' href='https://www.passerellesnumeriques.org/' target='_blank' class='custom-link'>Passerelles Numériques Cambodia (PNC)</a>, fondé en 2005 à Phnom Penh, qui propose un programme de formation en informatique à temps plein de deux ans pour les jeunes issus de milieux défavorisés. Le programme combine l’apprentissage du développement logiciel aux compétences comportementales (soft skills), à l'anglais, aux activités de bien-être et à un soutien à l'insertion professionnelle. PSS apporte également un soutien technique à NomadLab, une solution open source d'infrastructure TIC utilisée comme outil pédagogique pour les clubs de jeunes, les étudiants, les enseignants et les détenus au Cambodge.",
+      "cta": "Découvrir notre impact"
+    },
+    "mission_vision": {
+      "eye_catching_title": "Notre Mission & Vision",
+      "mission_title": "Notre Mission",
+      "mission_desc": "Fournir une formation informatique de haute qualité, des compétences professionnelles et un soutien à l'emploi aux jeunes cambodgiens défavorisés, leur permettant d'accéder à un emploi de qualité et de bâtir des moyens de subsistance durables.",
+      "mission_point1": "Encourager et motiver les jeunes à poursuivre leurs études",
+      "mission_point2": "Offrir aux jeunes la possibilité de poursuivre des études supérieures et une spécialisation en Technologies de l'Information (TI)",
+      "mission_point3": "Contribuer aux efforts du Gouvernement Royal pour construire et développer le capital humain",
+      "mission_point4": "Soutenir la mise en œuvre de formations aux compétences et aux langues étrangères",
+      "vision_title": "Notre Vision",
+      "vision_desc": "PSS envisage un Cambodge où tous les jeunes, quelle que soit leur origine, ont accès à une éducation de qualité et aux opportunités pour réaliser leur plein potentiel dans l'économie numérique."
+    },
+    "director_message": {
+      "eye_catching_title": "Message de Notre Directeur",
+      "message_line1": "C'est un honneur pour moi de rejoindre Promoting Skills for Success (PSS) en tant que Directeur Exécutif. Aujourd'hui, au Cambodge, seul environ un jeune sur trois occupe un emploi correspondant à son niveau d'études. Pour les jeunes femmes, les défis sont encore plus importants. Entre les séquelles durables de la pandémie de Covid-19, les incertitudes économiques mondiales et les inégalités d'accès aux opportunités, trop de jeunes restent encore à l'écart des perspectives qui leur permettraient de réaliser leur potentiel.",
+      "message_line2": "Chez PSS, nous sommes convaincus que les compétences numériques constituent un puissant levier d'inclusion et d'émancipation. Nos programmes reposent sur l'excellence et associent une formation informatique de haut niveau au développement des compétences professionnelles recherchées par les employeurs d'aujourd'hui. En maintenant des standards de qualité exigeants, nous donnons à nos diplômés les moyens non seulement d'accéder à un emploi qualifié, mais aussi de construire des carrières durables et porteuses d'avenir.",
+      "message_line3": "Je me réjouis de travailler aux côtés de l'ensemble de nos partenaires, des acteurs locaux et des communautés que nous accompagnons afin d'amplifier notre impact. Votre soutien est essentiel pour offrir aux jeunes Cambodgiens, et en particulier aux jeunes femmes, les compétences et les opportunités dont ils ont besoin pour réussir dans l'économie numérique. Ensemble, continuons à construire un avenir plus inclusif et porteur d'espoir.",
+      "signature": "Directeur de PSS",
+      "director_name": "M. Hang Hybunna"
+    },
+    "core_values": {
+      "eye_catching_title": "Nous nous efforçons d'incarner et de transmettre ces valeurs à nos bénéficiaires",
+      "title": "Nos Valeurs Fondamentales",
+      "value1_title": "Confiance",
+      "value1_desc": "Nous construisons la confiance par une communication ouverte et une fiabilité constante, afin que nos étudiants et parties prenantes se sentent en sécurité dans leurs relations avec nous.",
+      "value2_title": "Responsabilité",
+      "value2_desc": "Nous inculquons un sens des responsabilités à nos étudiants, en les encourageant à s'approprier leur apprentissage et leur avenir, tout en étant redevables envers leur communauté.",
+      "value3_title": "Solidarité",
+      "value3_desc": "Nous promouvons la solidarité en favorisant un sentiment d'appartenance et d'entraide parmi nos étudiants, en les encourageant à se soutenir mutuellement et à collaborer vers des objectifs communs.",
+      "value4_title": "Respect",
+      "value4_desc": "Nous créons un environnement de respect mutuel, valorisant les origines et les contributions uniques de chaque individu, ce qui enrichit l'expérience d'apprentissage et l'esprit de communauté."
+    },
+    "journey": {
+      "title": "Notre Évolution Depuis 2005",
+      "year1": "2005",
+      "event1_title": "Fondation et Lancement du Premier Programme",
+      "event1": "Fondation du Centre de Formation aux Systèmes d'Information (CIST) et de Passerelles Numériques Cambodia ; lancement du premier programme de formation informatique de 2 ans avec 25 étudiants.",
+      "year2": "2009–2014",
+      "event2_title": "Expansion des Programmes de Formation",
+      "event2": "Mise en place d'un Programme de Gestion des Données de 6 mois, ayant formé plus de 400 diplômés, qui ont ensuite poursuivi leurs études et travaillé avec Digital Divide Data.",
+      "year3": "2015",
+      "event3_title": "Lancement de l'Outil de Saisie Khmer",
+      "event3": "L’Outil de Saisie Khmer (Plateforme Nationale d’Apprentissage Numérique) est une solution numérique nationale éprouvée et durable, qui favorise l’alphabétisation en khmer et le développement des compétences numériques.",
+      "event3_link": "https://khmer-typing.passerellesnumeriques.org",
+      "year4": "2019-2025",
+      "event4_title": "Introduction de NomadLab",
+      "event4": "NomadLab, plateforme de gestion et de déploiement sur tablettes et ordinateurs : une solution open source d'infrastructure TIC utilisée comme outil pédagogique pour les clubs de jeunes, les étudiants, les enseignants et les prisonniers au Cambodge, afin de favoriser l'accès au numérique et de développer les compétences numériques.",
+      "year5": "2024-2025",
+      "event5_title": "Programme de Développement des Compétences",
+      "event5": "Programme de Développement des Compétences (PDC), Éducation en Prison — une plateforme d'e-learning hors ligne pour permettre aux détenus d'accéder aux compétences numériques et de les développer.",
+      "year6": "2025",
+      "event6_title": "PSS Cambodia Devient une ONG Locale",
+      "event6": "PSS Cambodia devient une ONG locale, enregistrée auprès du Ministère des Affaires Sociales, du Travail et de l'Emploi."
+    },
+    "policies": {
+      "eyes_catching_title": "Responsabilité & Confiance",
+      "title": "Nos Politiques & Engagements",
+      "subtitle": "Nous nous engageons à respecter les plus hauts standards d’éthique, de sécurité et de transparence. Nos politiques fondamentales visent à protéger les communautés que nous accompagnons, nos collaborateurs ainsi que les généreux donateurs qui rendent notre mission possible.",
+      "policy1_title": "Politique de Protection de l'Enfance",
+      "policy1_desc": "Notre politique de protection de l'enfance chez PSS place la protection et le bien-être des jeunes au cœur de toutes nos activités. Nous appliquons des directives strictes pour garantir un environnement sûr, conformes aux normes internationales et aux meilleures pratiques…",
+      "policy2_title": "Politique de Sécurité au Travail",
+      "policy2_desc": "Nous nous engageons à promouvoir le bien-être de nos employés en créant un environnement de travail sûr, inclusif et bienveillant. Cela comprend non seulement la mise en œuvre de politiques strictes en matière de sécurité au travail, mais aussi la promotion d'une culture organisationnelle qui valorise la santé physique et mentale des employés.",
+      "policy3_title": "Politique Contre la Fraude, la Corruption et les Pots-de-vin",
+      "policy3_desc": "Notre politique contre la fraude, la corruption et les pots-de-vin chez PSS garantit la mise en œuvre de mesures rigoureuses visant à prévenir toute pratique contraire à l’éthique. Nous appliquons des procédures strictes et effectuons des audits réguliers afin d’assurer l’intégrité, la transparence et la redevabilité dans l’ensemble de nos opérations et de nos partenariats.",
+      "policy4_title": "Politique de Sécurité des Donateurs, d'Acceptation des Dons et de Confidentialité",
+      "policy4_desc": "Notre politique de sécurité des donateurs, d'acceptation des dons et de confidentialité garantit le traitement sécurisé et éthique des transactions financières et des informations des donateurs. Nous respectons des protocoles stricts pour assurer la transparence, protéger la vie privée des donateurs et maintenir la confiance de nos partenaires et parties prenantes.",
+      "cta": "Lire les Politiques Complètes"
+    }
+  },
+  "ourTeam": {
+    "hero": {
+      "eye_catching_title": "Direction & Gouvernance",
+      "title_line1": "L'Équipe PSS",
+      "subtitle": "Notre équipe réunit des décennies d'expérience en éducation, technologie et impact social pour s'assurer que chaque étudiant dispose du soutien nécessaire à sa réussite."
+    },
+    "executive_team": {
+      "title": "Rencontrez Notre Équipe de Direction",
+      "desc": "qui s'efforce d'accomplir son travail avec professionnalisme et un sens aigu des responsabilités.",
+      "director_name": "M. Hang Hybunna",
+      "director_role": "Directeur",
+      "ero_director_name": "Mme Leng Sreynich",
+      "ero_director_role": "Directrice des Relations Extérieures",
+      "admin_director_name": "Mme Sok Sreysros",
+      "admin_director_role": "Directrice de l'Administration et des Finances",
+      "selection_director_name": "M. Seang Thaina",
+      "selection_director_role": "Directeur de la Sélection des Étudiants et de l'Orientation Professionnelle",
+      "training_director_name": "Mme Hok Lihuy",
+      "training_director_role": "Directrice de la Formation",
+      "edu_director_name": "M. Hul Sim",
+      "edu_director_role": "Directeur de l'Éducation"
+    },
+    "board": {
+      "title": "Notre Conseil d'Administration",
+      "desc": "Assurant la supervision stratégique et la durabilité à long terme de notre mission.",
+      "member1_name": "M. Phou Sophorn",
+      "member1_role": "Président",
+      "member2_name": "M. Oun Soursdey",
+      "member2_role": "Membre",
+      "member3_name": "Mme Va Vannakserreyraksmey",
+      "member3_role": "Membre",
+      "member4_name": "Mme Heang Oumoy",
+      "member4_role": "Membre",
+      "member5_name": "M. Thun Chantha",
+      "member5_role": "Membre"
+    }
+  },
+  "programs": {
+    "hero": {
+      "eye_catching_title": "Notre Programme",
+      "title_line1": "Formation Informatique",
+      "title_line2": "de 2 Ans",
+      "subtitle": "Fort de 20 ans d’expérience de PNC, ce programme répond aux besoins du marché du travail en combinant formation en informatique, développement professionnel, compétences transversales, anglais, bien-être et accompagnement vers l’emploi. Il permet à des étudiants motivés de progresser de zéro jusqu’à une pleine préparation à l’insertion professionnelle."
+    },
+    "majors": {
+      "major1_title": "Programmation Web",
+      "major1_desc": "Le diplômé possédera de solides compétences en front-end et back-end, en gestion de bases de données et en déploiement. Il sera prêt à occuper des postes de Programmeur Web, Assurance Qualité, Analyste de Données Junior, Administrateur de Base de Données, etc.",
+      "cta": "Voir le Programme Détaillé",
+      "major1_career_path": "Débouchés Professionnels",
+      "major1_career1": "Programmeurs Web",
+      "major1_career2": "Assurance Qualité",
+      "major1_career3": "Analyste de Données Junior",
+      "major1_career4": "Administrateur de Base de Données",
+      "major2_title": "Administration Système, Réseau et Cybersécurité",
+      "major2_desc": "Les diplômés posséderont de solides compétences techniques et pratiques en support informatique, réseaux, administration système et cybersécurité. Leurs rôles potentiels incluent Administrateur Système, Ingénieur Réseau, Administrateur Cloud, Analyste en Cybersécurité, Ingénieur DevOps, Spécialiste Support IT, etc.",
+      "major2_career_path": "Débouchés Professionnels",
+      "major2_career1": "Administrateur Système",
+      "major2_career2": "Ingénieur Réseau",
+      "major2_career3": "Administrateur Cloud",
+      "major2_career4": "Analyste en Cybersécurité",
+      "major2_career5": "Ingénieur DevOps",
+      "major2_career6": "Spécialiste Support IT"
+    },
+    "subject_support": {
+      "english_pl": "Anglais & Préparation Professionnelle",
+      "english_pl_desc": "Les compétences techniques ouvrent des portes, mais ce sont les compétences professionnelles qui bâtissent une carrière. C’est pourquoi nous intégrons au quotidien des cours de langues et des ateliers de savoir-être afin de préparer les étudiants aux exigences du monde professionnel international.",
+      "english_bage_title": "Immersion en Anglais",
+      "english_bage_desc": "Communication professionnelle et anglais technique pour la documentation informatique.",
+      "pl_bage_title": "Compétences Transversales",
+      "pl_bage_desc": "Pensée critique, résolution de problèmes et intelligence émotionnelle.",
+      "metoring_title": "Mentorat Professionnel",
+      "metoring_desc": "Chaque étudiant est jumelé à un mentor qui l'accompagne dans ses choix de carrière, la préparation aux entretiens et les usages professionnels.",
+      "metoring_highlight": "Réseau Professionnel",
+      "employment_title": "Accompagnement vers l’emploi",
+      "employment_desc": "Des ateliers CV aux entretiens simulés, notre équipe offre un accompagnement continu jusqu'à ce que l'étudiant décroche son premier emploi de qualité."
+    },
+    "selection": {
+      "process_title": "Processus de Sélection",
+      "process_desc": "Chaque année, de janvier à octobre, nous sélectionnons 75 à 100 jeunes issus de milieux défavorisés et motivés à réduire la fracture numérique.",
+      "target_value": "50%",
+      "target_label": "Objectif de parité : 50 % de femmes dans les filières technologiques",
+      "step1": "Sensibilisation à travers le Cambodge",
+      "step2": "Examen Écrit",
+      "step3": "Entretiens Individuels",
+      "step4": "Évaluation du Contexte Social"
+    },
+    "life_support": {
+      "title": "Compétences de Vie & Bien-être",
+      "desc": "Une approche holistique de l'éducation",
+      "extra_course_title": "Clubs & Activités Parascolaires",
+      "extra_course_desc": "Développement personnel à travers la musique, le sport et des clubs spécialisés comme la photographie et la lecture.",
+      "subsistence_title": "Subsistance Complète",
+      "subsistence_desc": "Hébergement sécurisé, repas équilibrés et allocation mensuelle couvrant tous les besoins des étudiants.",
+      "health_title": "Santé & Accompagnement",
+      "health_desc": "Prise en charge des frais de santé et accompagnement socio-éducatif par notre équipe de pédagogues dévoués."
+    },
+    "join_us": {
+      "title": "Rejoignez notre communauté",
+      "desc": "Que ce soit en tant qu'étudiant, mentor ou partenaire, il y a une place pour vous.",
+      "cta": "Nous contacter"
+    }
+  },
+  "impact": {
+    "stories": {
+      "title": "Des histoires qui montrent ce qui est possible",
+      "subtitle": "Fondé sur 20 ans d'expérience de PNC :",
+      "desc_1": "Chaque promotion apporte un nouvel élan. Des étudiants qui commencent avec peu ou pas d'expérience aux diplômés qui bâtissent de vraies carrières dans le développement web et logiciel — notre impact se reflète dans les progrès quotidiens des individus et les bénéfices à long terme pour leurs familles.",
+      "desc_2_line_1": "Découvrez des témoignages directs et des actualités de tout PNC :",
+      "desc_2_line_2": "réussites de formation, moments de remise de diplômes et jalons qui illustrent comment l'éducation et les opportunités créent un changement durable."
+    },
+    "alumini": {
+      "title": "Histoires de Réussite",
+      "subtitle": "La Voix de nos Alumni & Partenaires",
+      "alumini_1": {
+        "title": "Une Seconde Chance dans la Vie",
+        "name": "Nang Chhitchhanut",
+        "class": "PROMOTION 2026",
+        "location": "Originaire de la Province de Battambang",
+        "intro": "À seulement 17 ans, Nang Chhitchhanut de la Province de Battambang a déjà traversé plus d'épreuves que la plupart. Sa famille s'est retrouvée lourdement endettée, et les disputes constantes à la maison rendaient difficile sa concentration sur les études.",
+        "quote_1": "Je me sentais souvent sans espoir. Je ne pensais pas pouvoir continuer mes études après le lycée. Nous n'avions pas d'argent, et mes notes n'étaient pas bonnes.",
+        "body_1": "Sa vie a commencé à changer lorsqu'elle a assisté à une séance d'information de Passerelles Numériques Cambodia (PNC). Apprendre l'existence du programme de bourse a ouvert une petite fenêtre d'espoir. Au début, elle hésitait, craignant que ce soit trop beau pour être vrai. Mais lorsqu'elle a découvert que plusieurs élèves de sa propre école avaient reçu la même bourse et occupaient désormais de bons emplois, elle et sa famille ont eu la certitude que PNC pouvait lui offrir un avenir meilleur.",
+        "quote_2": "PNC ne m'a pas seulement donné une éducation ; elle m'a donné confiance, discipline et sens.",
+        "body_2": "Chez PNC, Chhitchhanut s'est retrouvée dans un environnement d'apprentissage totalement différent. Elle a réalisé que ses mauvaises notes au lycée ne définissaient pas son potentiel. Les enseignants l'ont soutenue à chaque étape, non seulement avec des cours techniques mais aussi avec des compétences de vie et le renforcement de la confiance en soi. Pour sa famille, la bourse a représenté un soulagement. Venant d'un foyer modeste, le soutien intégral de PNC a allégé leurs inquiétudes. Ses parents n'ont plus à se battre pour financer ses études et peuvent se concentrer sur ses frères et sœurs plus jeunes.",
+        "impact": "Grâce au soutien du SDF, Chhitchhanut peut étudier sans difficulté financière. Elle rêve de devenir développeuse full-stack et cible déjà des entreprises pour son stage l'année prochaine.",
+        "closing_quote": "SDF et PNC ont changé ma vie. Sans eux, je serais encore prisonnière de la peur et de la pauvreté. Maintenant, je vois clairement mon avenir."
+      },
+      "alumini_2": {
+        "title": "Devenir l'Acteur de Son Propre Avenir",
+        "name": "Nea Piset",
+        "class": "PROMOTION 2026",
+        "location": "Originaire de la Province de Pursat",
+        "intro": "Nea Piset a perdu son père à l'âge de six ans seulement. Élevé par une mère seule qui peinait à subvenir à leurs besoins, la vie de Piset a été marquée par l'incertitude.",
+        "quote_1": "Parfois, je pensais que je devrais arrêter d'étudier et trouver un travail pour aider ma mère.",
+        "body_1": "Le destin a tourné lorsqu'il a été présenté à PNC et au programme de bourse soutenu par le Fonds de Développement des Compétences (SDF). S'installer en ville fut un défi ; il avait peur, ne connaissait personne et manquait de confiance pour s'exprimer.",
+        "quote_2": "Les enseignants nous ont toujours motivés. Ils ne se contentaient pas de nous enseigner des leçons ; ils nous guidaient dans la vie.",
+        "body_2": "L'approche unique de PNC l'a aidé à s'ouvrir. Autrefois timide et réservé, Piset est devenu un leader parmi ses camarades — proactif, bien élevé et fiable. Il saisit désormais toutes les occasions pour tisser des liens avec les anciens élèves et entrer en contact avec des entreprises lors des événements carrière.",
+        "impact": "Il a déjà commencé à explorer des opportunités de stage pour sa deuxième année, avec l'objectif de mettre ses connaissances informatiques en pratique.",
+        "closing_quote": "Sans PNC et SDF, le Piset d'aujourd'hui n'existerait pas. Ils ne m'ont pas seulement donné une éducation ; ils m'ont donné la chance de croire en moi-même."
+      },
+      "alumini_3": {
+        "name": "Poeun Sokunthea",
+        "class": "PROMOTION 2024",
+        "work_at": "Borey Golden Park",
+        "position": "Programme IT",
+        "intro": "PNC représente pour moi la croissance, l'opportunité et la préparation à ma future carrière. Elle m'a apporté les connaissances techniques et les compétences pratiques nécessaires pour réussir dans le secteur informatique.",
+        "qoute_1": "L'environnement d'apprentissage bienveillant, les projets pratiques et les activités de développement professionnel m'ont aidée à gagner en confiance et à m'adapter aux défis du monde réel.",
+        "body_1": "Plus important encore, PNC a défini non seulement mon parcours professionnel, mais aussi ma façon de penser. Je vois désormais les défis comme des opportunités de grandir. Je suis fière de faire partie d'une communauté qui croit en l'autonomisation des étudiants et en un impact durable sur eux. Au-delà des études, PNC m'a encouragée à penser de façon critique, à collaborer efficacement et à communiquer clairement — des compétences essentielles dans toute carrière. Le mentorat de mes instructeurs et le travail d'équipe avec mes camarades m'ont constamment poussée à me dépasser.",
+        "qoute_2": "Merci infiniment de m'avoir soutenue et de m'avoir offert cette partie de ma vie."
+      },
+      "partner": {
+        "name": "Peng Chanmony",
+        "work_at": "Daiichi Life",
+        "position": "Directeur Principal, Acquisition de Talents HRBP",
+        "intro": "Au nom de Daiichi Life, nous saluons fièrement notre partenariat avec PNC dans le développement des talents de demain.",
+        "qoute_1": "Au cours des trois dernières années consécutives, Daiichi Life a offert des opportunités de stage aux étudiants de PNC, leur permettant d'acquérir une précieuse exposition au secteur et des compétences pratiques.",
+        "body_1": "Cette initiative reflète notre engagement envers la responsabilité sociale des entreprises et le développement des talents. Nous sommes heureux de voir les étudiants de PNC évoluer grâce à ce programme, certains accédant même à des postes permanents.",
+        "qoute_2": "Nous espérons poursuivre cette collaboration enrichissante."
+      },
+      "cta_read_more": "Lire Plus",
+      "cta_read_less": "Lire Moins"
+    }
+  },
+  "getInvolved": {
+    "hero": {
+      "eyes_catching_title": "Soutenez Notre Mission",
+      "title_line1": "Aidez à Changer",
+      "title_line2": "la Vie d'un Jeune",
+      "subtitle": "Que vous fassiez un don, du bénévolat ou que vous vous associez à nous — chaque contribution crée un changement durable pour les jeunes cambodgiens."
+    },
+    "qr": {
+      "title": "Faire un Don via KHQR",
+      "subtitle": "Scannez le code QR avec votre application de banque mobile pour faire une contribution directe. Chaque riel va directement aux bourses et à la subsistance des étudiants.",
+      "confirm": {
+        "option_1": "Transfert Sécurisé & Instantané",
+        "option_2": "Sans Frais de Transaction"
+      }
+    },
+    "path_of_donation": {
+      "title": "Où Va Votre Don",
+      "subtitle": "Votre soutien impacte directement la vie de nos étudiants. Voici comment votre contribution est répartie :",
+      "total_budget": "Le coût total pour un étudiant est d'environ 3175 USD par an, couvrant tout, de l'enseignement informatique professionnel à leurs trois repas quotidiens et aux soins de santé.",
+      "training": {
+        "label": "FORMATION",
+        "desc": "Offrir à nos étudiants des compétences techniques et professionnelles adaptées au marché local.",
+        "value": "$1229",
+        "value_desc": "DU BUDGET"
+      },
+      "social_support": {
+        "label": "SOUTIEN SOCIAL",
+        "desc": "Couvrir les besoins fondamentaux des étudiants (alimentation, soins de santé, hébergement, etc.).",
+        "value": "$900",
+        "value_desc": "DU BUDGET"
+      },
+      "education": {
+        "label": "ÉDUCATION",
+        "desc": "Préparer les étudiants à une vie adulte autonome et responsable, en mettant l'accent sur la sensibilisation au genre.",
+        "value": "$450",
+        "value_desc": "DU BUDGET"
+      },
+      "selection": {
+        "label": "SÉLECTION",
+        "desc": "Sélectionner des étudiants défavorisés issus des zones rurales.",
+        "value": "$254",
+        "value_desc": "DU BUDGET"
+      },
+      "employment": {
+        "label": "EMPLOI",
+        "desc": "Accompagner nos étudiants vers l'emploi et le développement professionnel.",
+        "value": "$343",
+        "value_desc": "DU BUDGET"
+      }
+    }
+  },
+  "contact": {
+    "hero": {
+      "eye_catching_title": "Contactez-Nous",
+      "title_line1": "Nous Serions Ravis",
+      "title_line2": "d'Avoir de Vos Nouvelles.",
+      "subtitle": "Que vous ayez des questions, souhaitiez faire du bénévolat ou envisagiez un partenariat avec nous, nous sommes là pour échanger."
+    },
+    "contact_info": {
+      "title": "Rendez-Nous Visite",
+      "address_title": "Notre Adresse :",
+      "address": "BP 511, Phum Tropeang Chhuk (Borey Sorla) Sangtak, Rue 371, Phnom Penh, Cambodge",
+      "phone": "+855 123 456 789",
+      "email": "psscambodia.com"
+    },
+    "form": {
+      "name_label": "Votre Nom",
+      "email_label": "Votre E-mail",
+      "message_label": "Votre Message",
+      "submit_button": "Envoyer le Message",
+      "subject_label": "Sujet",
+      "subject_option_1": "Renseignement Général",
+      "subject_option_2": "Opportunités de Bénévolat",
+      "subject_option_3": "Opportunités de Partenariat",
+      "subject_option_4": "Questions sur les Dons"
+    }
+  },
+  "notFound": {
+    "label": "Page Introuvable",
+    "title": "Oups ! Nous ne trouvons pas cette page.",
+    "description": "La page que vous recherchez n'existe pas ou a été déplacée. Nous n'avons pas pu trouver la page demandée. Elle a peut-être été déplacée ou supprimée. Retournons à l'accueil.",
+    "button": "Retour à l'Accueil",
+    "back_button": "Retour"
+  }
+}
