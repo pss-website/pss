@@ -291,20 +291,25 @@
                                     :class="inputClass"></textarea>
                                 <span class="text-xs text-slate-400 mt-1 block text-right">{{ editing.summary.length }}/500</span>
                             </label>
-                            <label class="block">
+                            <div>
                                 <span :class="labelClass">About the role</span>
-                                <textarea v-model="editing.description" rows="5" :class="inputClass"></textarea>
-                            </label>
-                            <label class="block">
+                                <RichTextEditor v-model="editing.description" label="About the role"
+                                    placeholder="Describe the role, the team and what makes it special." :invalid="!!formErrors.description" />
+                                <span v-if="formErrors.description" class="text-xs text-red-600 mt-1 block">{{ fieldError(formErrors.description) }}</span>
+                            </div>
+                            <div>
                                 <span :class="labelClass">Responsibilities</span>
-                                <textarea v-model="editing.responsibilities" rows="5" placeholder="One per line" :class="inputClass"></textarea>
-                                <span class="text-xs text-slate-400 mt-1 block">One per line; each line becomes a bullet point.</span>
-                            </label>
-                            <label class="block">
+                                <RichTextEditor v-model="editing.responsibilities" label="Responsibilities" as-list
+                                    placeholder="Use the bullet list button to list the main tasks." :invalid="!!formErrors.responsibilities" />
+                                <span v-if="formErrors.responsibilities" class="text-xs text-red-600 mt-1 block">{{ fieldError(formErrors.responsibilities) }}</span>
+                            </div>
+                            <div>
                                 <span :class="labelClass">Requirements</span>
-                                <textarea v-model="editing.requirements" rows="5" placeholder="One per line" :class="inputClass"></textarea>
-                                <span class="text-xs text-slate-400 mt-1 block">One per line; each line becomes a bullet point.</span>
-                            </label>
+                                <RichTextEditor v-model="editing.requirements" label="Requirements" as-list
+                                    placeholder="Use the bullet list button to list skills, education and experience." :invalid="!!formErrors.requirements" />
+                                <span v-if="formErrors.requirements" class="text-xs text-red-600 mt-1 block">{{ fieldError(formErrors.requirements) }}</span>
+                                <span class="text-xs text-slate-400 mt-1.5 block">Bullet points show as check marks on the website. Tables, links and headings are supported.</span>
+                            </div>
                         </fieldset>
                     </div>
 
@@ -329,6 +334,7 @@ import {
 import { admin, ApiError } from '@/services/careerApi'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
+import RichTextEditor from '@/components/admin/RichTextEditor.vue'
 
 const EMPLOYMENT_TYPES = {
     full_time: 'Full-time',

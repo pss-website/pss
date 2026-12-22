@@ -51,36 +51,28 @@
             <div v-else-if="job" class="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-start">
                 <!-- Content -->
                 <div class="lg:col-span-2 space-y-6">
-                    <div v-if="job.description" :class="cardClass">
+                    <div v-if="descriptionHtml" :class="cardClass">
                         <h2 :class="headingClass">
                             <span :class="[iconClass, 'bg-sky-50 text-[#00AEEF]']"><FileText class="w-5 h-5" /></span>
                             {{ t('career.detail.about_role') }}
                         </h2>
-                        <p class="text-slate-600 leading-relaxed whitespace-pre-line">{{ job.description }}</p>
+                        <div class="rich-text" v-html="descriptionHtml"></div>
                     </div>
 
-                    <div v-if="responsibilities.length" :class="cardClass">
+                    <div v-if="responsibilitiesHtml" :class="cardClass">
                         <h2 :class="headingClass">
                             <span :class="[iconClass, 'bg-sky-50 text-[#00AEEF]']"><ListChecks class="w-5 h-5" /></span>
                             {{ t('career.detail.responsibilities') }}
                         </h2>
-                        <ul class="space-y-3">
-                            <li v-for="(line, i) in responsibilities" :key="i" class="flex gap-3 text-slate-600 leading-relaxed">
-                                <CheckCircle2 class="w-5 h-5 text-[#00AEEF] flex-shrink-0 mt-0.5" /> {{ line }}
-                            </li>
-                        </ul>
+                        <div class="rich-text rich-checks" v-html="responsibilitiesHtml"></div>
                     </div>
 
-                    <div v-if="requirements.length" :class="cardClass">
+                    <div v-if="requirementsHtml" :class="cardClass">
                         <h2 :class="headingClass">
                             <span :class="[iconClass, 'bg-orange-50 text-[#F6A240]']"><GraduationCap class="w-5 h-5" /></span>
                             {{ t('career.detail.requirements') }}
                         </h2>
-                        <ul class="space-y-3">
-                            <li v-for="(line, i) in requirements" :key="i" class="flex gap-3 text-slate-600 leading-relaxed">
-                                <CheckCircle2 class="w-5 h-5 text-[#F6A240] flex-shrink-0 mt-0.5" /> {{ line }}
-                            </li>
-                        </ul>
+                        <div class="rich-text rich-checks rich-checks-orange" v-html="requirementsHtml"></div>
                     </div>
 
                     <div id="apply" class="scroll-mt-28">
@@ -137,14 +129,15 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
-    ArrowLeft, ArrowRight, Briefcase, Building2, CalendarClock, CalendarDays, CheckCircle2, FileText, GraduationCap,
+    ArrowLeft, ArrowRight, Briefcase, Building2, CalendarClock, CalendarDays, FileText, GraduationCap,
     ListChecks, Mail, MapPin, RotateCw, SearchX, Send,
 } from 'lucide-vue-next'
 import Footer from '@/components/common/Footer.vue'
 import JobMeta from '@/components/career/JobMeta.vue'
 import ApplyForm from '@/components/career/ApplyForm.vue'
 import { daysLeft, formatDay, formatTimestamp } from '@/components/career/dates'
-import { getJob, toLines, ApiError } from '@/services/careerApi'
+import { getJob, ApiError } from '@/services/careerApi'
+import { renderRichText } from '@/services/richText'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -158,8 +151,10 @@ const loading = ref(true)
 const notFound = ref(false)
 const error = ref(false)
 
-const responsibilities = computed(() => toLines(job.value?.responsibilities))
-const requirements = computed(() => toLines(job.value?.requirements))
+// Formatted text, cleaned before display (older plain-text jobs are converted).
+const descriptionHtml = computed(() => renderRichText(job.value?.description))
+const responsibilitiesHtml = computed(() => renderRichText(job.value?.responsibilities, true))
+const requirementsHtml = computed(() => renderRichText(job.value?.requirements, true))
 
 const overview = computed(() => {
     const j = job.value

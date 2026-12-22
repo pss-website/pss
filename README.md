@@ -341,6 +341,9 @@ There is one admin account, a username and password.
 
 - Database file: `server/data/pss.db`; uploaded CVs: `server/data/uploads/` (both git-ignored; back them up).
 - Only jobs with status `published` and a deadline that has not passed appear publicly.
+- "About the role", "Responsibilities" and "Requirements" use a rich text editor (bold, headings,
+  lists, links, tables). The HTML is cleaned on the server (`server/richtext.js`) and again in the
+  browser before display. Older plain-text jobs still show correctly.
 - CVs: PDF/DOC/DOCX, max 5 MB. Deleting a job or application also deletes its CV files.
 
 ### Website content (all pages)

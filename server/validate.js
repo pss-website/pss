@@ -1,3 +1,5 @@
+import { cleanRichText } from './richtext.js'
+
 export const EMPLOYMENT_TYPES = ['full_time', 'part_time', 'contract', 'internship', 'volunteer']
 export const JOB_STATUSES = ['draft', 'published', 'closed']
 export const APPLICATION_STATUSES = ['new', 'reviewed', 'shortlisted', 'rejected', 'hired']
@@ -11,6 +13,17 @@ function text(body, field, { max, required = false }, errors) {
   if (required && !value) errors[field] = 'required'
   else if (value.length > max) errors[field] = `max ${max} characters`
   return value
+}
+
+const RICH_MAX = 50000
+
+function richText(body, field, asList, errors) {
+  const raw = typeof body?.[field] === 'string' ? body[field] : ''
+  if (raw.length > RICH_MAX) {
+    errors[field] = `max ${RICH_MAX} characters`
+    return ''
+  }
+  return cleanRichText(raw, { asList })
 }
 
 function oneOf(body, field, allowed, fallback, errors) {
@@ -27,9 +40,10 @@ export function parseJob(body) {
     location: text(body, 'location', { max: 150 }, errors),
     employment_type: oneOf(body, 'employment_type', EMPLOYMENT_TYPES, 'full_time', errors),
     summary: text(body, 'summary', { max: 500 }, errors),
-    description: text(body, 'description', { max: 10000 }, errors),
-    responsibilities: text(body, 'responsibilities', { max: 10000 }, errors),
-    requirements: text(body, 'requirements', { max: 10000 }, errors),
+    // Formatted text (HTML from the admin editor), cleaned before saving.
+    description: richText(body, 'description', false, errors),
+    responsibilities: richText(body, 'responsibilities', true, errors),
+    requirements: richText(body, 'requirements', true, errors),
     deadline: text(body, 'deadline', { max: 10 }, errors) || null,
     status: oneOf(body, 'status', JOB_STATUSES, 'draft', errors),
   }
