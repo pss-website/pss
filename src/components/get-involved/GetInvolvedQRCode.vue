@@ -34,7 +34,7 @@
                     class="bg-white p-6 rounded-[2rem] shadow-2xl relative group transition-transform hover:scale-105 duration-500">
                     <div
                         class="w-64 h-64 bg-slate-100 rounded-xl flex items-center justify-center border-2 border-dashed border-slate-300">
-                        <img src="@/assets/images/QR.png" alt="KHQR Code" class="w-full h-full opacity-80" />
+                        <img :src="$asset(ASSET_1)" alt="KHQR Code" class="w-full h-full opacity-80" />
                     </div>
                     <div class="mt-4 flex justify-center">
                         <span class="text-slate-900 font-black tracking-24 text-sm uppercase">($) Promotting Skills
@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import ASSET_1 from '@/assets/images/QR.png'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 </script>

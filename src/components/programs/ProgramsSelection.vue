@@ -20,9 +20,9 @@
                 <!-- Step image area -->
                 <div class="relative w-full h-44 bg-slate-50 overflow-hidden">
                     <img
-                        v-if="step.image"
-                        :src="step.image"
-                        :alt="t(step.label)"
+                        v-if="step.src"
+                        :src="step.src"
+                        :alt="step.label"
                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <!-- Placeholder when no image -->
@@ -43,10 +43,10 @@
                 <!-- Content -->
                 <div class="p-5 flex flex-col flex-1">
                     <p class="font-bold text-slate-800 text-base leading-snug group-hover:text-[#00AEEF] transition-colors">
-                        {{ t(step.label) }}
+                        {{ step.label }}
                     </p>
                     <!-- Connector line on desktop -->
-                    <div class="mt-auto pt-4 hidden lg:flex items-center gap-1" v-if="step.id < steps.length">
+                    <div class="mt-auto pt-4 hidden lg:flex items-center gap-1" v-if="step.number < steps.length">
                     </div>
                 </div>
 
@@ -74,41 +74,12 @@
 </template>
 
 <script setup>
-import STEP_1 from "@/assets/images/selections/STEP (1).png";
-import STEP_2 from "@/assets/images/selections/STEP (2).png";
-import STEP_3 from "@/assets/images/selections/STEP (3).png";
-import STEP_4 from "@/assets/images/selections/STEP (4).png";
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useList } from '@/content/lists'
 const { t } = useI18n()
 
-const steps = [
-    {
-        id: 1,
-        number: 1,
-        label: 'programs.selection.step1',
-        desc: 'programs.selection.step1_desc',
-        image: STEP_1,
-    },
-    {
-        id: 2,
-        number: 2,
-        label: 'programs.selection.step2',
-        desc: 'programs.selection.step2_desc',
-        image: STEP_2,
-    },
-    {
-        id: 3,
-        number: 3,
-        label: 'programs.selection.step3',
-        desc: 'programs.selection.step3_desc',
-        image: STEP_3,
-    },
-    {
-        id: 4,
-        number: 4,
-        label: 'programs.selection.step4',
-        desc: 'programs.selection.step4_desc',
-        image: STEP_4,
-    },
-]
+// Steps are edited in the admin (Website content > Lists > Selection steps); numbered in order.
+const list = useList('selection')
+const steps = computed(() => list.value.map((step, i) => ({ ...step, number: i + 1 })))
 </script>

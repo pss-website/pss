@@ -5,7 +5,7 @@
 
         <div class="space-y-4">
           <div class="flex items-center space-x-2">
-            <img src="@/assets/images/pss_logo.png" alt="PSS Logo" class="w-16 h-16">
+            <img :src="$asset(ASSET_1)" alt="PSS Logo" class="w-16 h-16">
             <div class="text-white">
               <p class="text-lg font-bold leading-none">{{ t('common.pss.short_name') }}</p>
               <p class="text-sm"> {{ t('common.pss.name') }}</p>
@@ -54,6 +54,12 @@
                 {{ t("common.navbar.get_involved") }}
               </router-link>
             </li>
+            <li>
+              <router-link to="/careers"
+                class="text-slate-50 hover:text-slate-300 transition-colors duration-200 text-sm">
+                {{ t("common.navbar.career") }}
+              </router-link>
+            </li>
           </ul>
         </div>
 
@@ -81,13 +87,13 @@
           <h3 class="text-lg font-semibold mb-6 border-b border-white/20 pb-2 inline-block">{{ t('common.footer.legal')
             }}</h3>
           <ul class="space-y-3">
-            <li><a class="hover:font-bold" :href="SAFETY_WORKPLACE_DOC" target="_blank">>> {{
+            <li><a class="hover:font-bold" :href="$asset(SAFETY_WORKPLACE_DOC)" target="_blank">>> {{
               t("about.policies.policy1_title") }}</a></li>
-            <li><a class="hover:font-bold" :href="ANTI_FRAUD_DOC" target="_blank">>> {{
+            <li><a class="hover:font-bold" :href="$asset(ANTI_FRAUD_DOC)" target="_blank">>> {{
               t("about.policies.policy2_title") }}</a></li>
-            <li><a class="hover:font-bold" :href="DONOR_PRIVACY_DOC" target="_blank">>> {{
+            <li><a class="hover:font-bold" :href="$asset(DONOR_PRIVACY_DOC)" target="_blank">>> {{
               t("about.policies.policy3_title") }}</a></li>
-            <li><a class="hover:font-bold" :href="CHILD_SAFETY_DOC" target="_blank">>> {{
+            <li><a class="hover:font-bold" :href="$asset(CHILD_SAFETY_DOC)" target="_blank">>> {{
               t("about.policies.policy4_title") }}</a></li>
           </ul>
         </div>
@@ -104,6 +110,7 @@
 </template>
 
 <script setup>
+import ASSET_1 from '@/assets/images/pss_logo.png'
 import { useI18n } from 'vue-i18n';
 import { Mail, Phone } from 'lucide-vue-next';
 

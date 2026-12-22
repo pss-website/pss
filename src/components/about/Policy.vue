@@ -21,7 +21,7 @@
 
           <div
             class="w-full lg:w-1/2 aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-xl lg:rounded-3xl overflow-hidden relative flex flex-col items-center justify-center text-center p-6 select-none transition-transform duration-500 group-hover:scale-[1.01]">
-            <img :src="policy.image" :alt="policy.title" class="w-full h-full object-cover rounded-xl lg:rounded-3xl" />
+            <img :src="$asset(policy.image)" :alt="policy.title" class="w-full h-full object-cover rounded-xl lg:rounded-3xl" />
             <div
               class="absolute inset-0 opacity-10 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px]">
             </div>
@@ -42,7 +42,7 @@
             </p>
 
             <div class="pt-2">
-              <a :href="policy.link"
+              <a :href="$asset(policy.link)"
                 class="inline-flex items-center text-sm font-semibold text-secondary hover:text-secondary transition-colors duration-200 group/btn"
                 :aria-label="`Learn more about our ${policy.title} policy`" target="_blank">
                 <span>{{ t('about.policies.cta') }}</span>

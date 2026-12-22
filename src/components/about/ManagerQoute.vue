@@ -24,7 +24,7 @@
                 <div class="flex items-center gap-6">
                     <div class="relative">
                         <div class="w-20 h-20 rounded-full overflow-hidden ring-4 ring-sky-100 shadow-lg">
-                            <img src="@/assets/images/staffs/BUNNA - SQAURE.png" alt="Director" />
+                            <img :src="$asset(ASSET_1)" alt="Director" />
                         </div>
                         <div
                             class="absolute -bottom-2 -right-2 bg-orange-400 w-8 h-8 rounded-full border-4 border-white flex items-center justify-center">
@@ -44,6 +44,7 @@
 </template>
 
 <script setup>
+import ASSET_1 from '@/assets/images/staffs/BUNNA - SQAURE.png'
 import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 </script>

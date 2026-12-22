@@ -299,6 +299,79 @@ npm run deploy
 
 ---
 
+## Careers Backend (API + Database)
+
+The Careers pages (`/careers`, `/careers/:id`) and the admin page (`/admin/careers`) load data from a
+small Node.js API in [`server/`](server/), backed by a SQLite database. GitHub Pages only serves
+static files, so the API must be hosted separately (any Node host: VPS, Render, Railway, etc.).
+
+### Local development
+
+```bash
+npm run server:install          # once: install backend dependencies
+cp server/.env.example server/.env   # once
+npm run set-admin               # once: choose the admin username and password
+npm run server                  # terminal 1: API on http://localhost:3000
+npm run dev                     # terminal 2: website; /api is proxied to the API
+```
+
+Open `http://localhost:5173/pss_cambodia_website/admin` (website content) or `/admin/careers`
+(jobs), sign in with the admin account, and create a job with status **Published** to show it on
+the Careers page.
+
+### Admin account
+
+There is one admin account, a username and password.
+
+- `npm run set-admin` creates the account or changes it. It asks for the username and the
+  password twice; the password needs at least 10 characters. It signs out all open sessions.
+  Restart the API afterwards.
+- Only a scrypt hash of the password is stored (`ADMIN_PASSWORD_HASH` in `server/.env`). A
+  forgotten password cannot be recovered: run `npm run set-admin` again to set a new one.
+- Signing in lasts 8 hours, or until the browser tab is closed. One sign-in covers both admin pages.
+- After 10 wrong sign-ins from one IP address within 15 minutes, sign-in from that address is
+  blocked for 15 minutes.
+
+### Data
+
+| Table          | Contents                                                              |
+| -------------- | --------------------------------------------------------------------- |
+| `jobs`         | Job posts (title, department, location, type, description, deadline, status) |
+| `applications` | Applications (name, email, phone, cover letter, CV file, review status) |
+
+- Database file: `server/data/pss.db`; uploaded CVs: `server/data/uploads/` (both git-ignored; back them up).
+- Only jobs with status `published` and a deadline that has not passed appear publicly.
+- CVs: PDF/DOC/DOCX, max 5 MB. Deleting a job or application also deletes its CV files.
+
+### Website content (all pages)
+
+`/admin/content` (same admin account) edits the website without code changes:
+
+- **Page text**: every text of every page, in English, French and Khmer. Edits are stored in the
+  `content` table and applied on top of `src/i18n/*.json` when the site loads. "Restore original"
+  removes an edit.
+- **Images & documents**: any file in `src/assets/images` or `src/assets/doc` can be replaced by an
+  upload (images: PNG/JPG/WEBP/GIF, documents: PDF, max 10 MB). Stored in `server/data/media/`.
+  Templates show these files through `$asset(...)`; use it for any new image or document too.
+
+- **Team, partners & stories**: add, remove, reorder and edit the Board of Directors, Executive Team,
+  Advisory Team (name and role in EN/FR/KH, photo), the home page partner logos (logo, optional
+  name and website) and the Impact page alumni/partner stories (photo and all story text in EN/FR/KH). Stored in the `lists` table; until a list is saved there, the built-in list
+  from `src/content/lists.js` is shown.
+
+If the API is unreachable the site shows the built-in text, images and lists.
+
+### Production
+
+1. Deploy `server/` with `npm install`, run `npm run set-admin` there (or set `ADMIN_USERNAME`
+   and `ADMIN_PASSWORD_HASH` yourself), then `npm start`. Also set `PORT` and
+   `CORS_ORIGINS=https://<username>.github.io` (see `server/.env.example`). Use HTTPS so the
+   password is not sent in plain text.
+2. Build the website with the API address:
+   `VITE_API_URL=https://<your-api-host>/api npm run deploy`
+
+---
+
 ## Rollback Procedures
 
 ### Rollback to Previous GitHub Pages Deployment

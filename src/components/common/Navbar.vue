@@ -1,28 +1,28 @@
 <template>
     <div ref="navRef" class="relative">
-        <nav class="flex w-full items-center justify-between text-white px-4 sm:px-8 md:px-24 py-3 gap-4">
+        <nav class="flex w-full items-center justify-between text-white px-4 sm:px-8 md:px-24 xl:px-6 2xl:px-24 py-3 gap-4">
             <div class="flex items-center gap-3 flex-shrink-0">
-                <img src="@/assets/images/pss_logo.png" alt="PSS Logo" class="w-10 h-10 sm:w-12 sm:h-12">
+                <img :src="$asset(ASSET_1)" alt="PSS Logo" class="w-10 h-10 sm:w-12 sm:h-12">
                 <div>
                     <h1 class="font-bold text-base sm:text-lg leading-none">{{ t('common.pss.short_name') }}</h1>
                     <p class="text-xs">{{ t('common.pss.name') }}</p>
                 </div>
             </div>
 
-            <ul class="hidden lg:flex gap-1 xl:gap-2 flex-1 justify-center">
+            <ul class="hidden xl:flex gap-0 2xl:gap-1 flex-1 justify-center">
                 <li v-for="item in menuItems" :key="item.to">
                     <router-link :to="item.to"
-                        class="px-2 py-2 text-sm xl:text-base rounded-lg hover:bg-primary-light hover:transition duration-300">
+                        class="px-1.5 2xl:px-2 py-2 text-sm 2xl:text-base whitespace-nowrap rounded-lg hover:bg-primary-light hover:transition duration-300">
                         {{ t(item.label) }}
                     </router-link>
                 </li>
             </ul>
 
-            <div class="hidden lg:flex gap-2 items-center flex-shrink-0">
+            <div class="hidden xl:flex gap-2 items-center flex-shrink-0">
                 <div class="relative">
                     <button type="button" @click="toggleLanguageDropdown"
                         class="px-3 py-2 text-sm bg-primary rounded-xl hover:bg-primary-light transition-colors duration-300 flex items-center gap-1">
-                        <img :src="currentLanguageIcon" :alt="currentLanguageName + ' Flag'" class="w-5 h-5 rounded-full">
+                        <img :src="$asset(currentLanguageIcon)" :alt="currentLanguageName + ' Flag'" class="w-5 h-5 rounded-full">
                         <span>{{ currentLanguageName }}</span>
                         <svg class="w-4 h-4 ml-1 transition-transform duration-300" :class="isLanguageDropdownOpen ? 'rotate-180' : ''" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
@@ -36,7 +36,7 @@
                             <button v-for="lang in languages" :key="lang.code" type="button" @click="selectLanguage(lang.code)"
                                 class="w-full px-4 py-3 text-left hover:bg-slate-100 transition flex items-center justify-between border-b border-slate-200 last:border-b-0">
                                 <div class="flex items-center gap-3">
-                                    <img :src="lang.icon" :alt="lang.name" class="w-5 h-5 rounded-full">
+                                    <img :src="$asset(lang.icon)" :alt="lang.name" class="w-5 h-5 rounded-full">
                                     <span class="text-sm font-medium">{{ lang.name }}</span>
                                 </div>
                                 <svg v-if="locale === lang.code" class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
@@ -54,7 +54,7 @@
             </div>
 
             <button type="button" @click.stop="toggleMenu"
-                class="lg:hidden flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl hover:bg-primary-light transition duration-300 z-[110]">
+                class="xl:hidden flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl hover:bg-primary-light transition duration-300 z-[110]">
                 <div class="relative w-6 h-6">
                     <span class="absolute block h-0.5 w-6 bg-white transform transition duration-300 ease-in-out" :class="isMenuOpen ? 'rotate-45 translate-y-2.5' : 'translate-y-1'"></span>
                     <span class="absolute block h-0.5 w-6 bg-white transform transition duration-300 ease-in-out translate-y-2.5" :class="isMenuOpen ? 'opacity-0' : 'opacity-100'"></span>
@@ -65,7 +65,7 @@
 
         <Transition name="mobile-menu">
             <div v-if="isMenuOpen"
-                class="lg:hidden absolute top-full left-0 w-full bg-primary-dark text-white px-4 py-6 space-y-4 rounded-b-3xl shadow-2xl border-t border-primary-light z-[100]">
+                class="xl:hidden absolute top-full left-0 w-full bg-primary-dark text-white px-4 py-6 space-y-4 rounded-b-3xl shadow-2xl border-t border-primary-light z-[100]">
                 <div class="flex flex-col gap-1">
                     <router-link v-for="(item, index) in menuItems" 
                         :key="item.to" 
@@ -80,7 +80,7 @@
                     <button type="button" @click="toggleLanguageDropdownMobile"
                         class="w-full px-4 py-3 bg-primary/20 border border-primary-light/20 rounded-xl flex items-center justify-between text-sm">
                         <div class="flex items-center gap-2">
-                            <img :src="currentLanguageIcon" :alt="currentLanguageName + ' Flag'" class="w-5 h-5 rounded-full">
+                            <img :src="$asset(currentLanguageIcon)" :alt="currentLanguageName + ' Flag'" class="w-5 h-5 rounded-full">
                             <span>{{ currentLanguageName }}</span>
                         </div>
                         <svg class="w-4 h-4 transition-transform duration-300" :class="isLanguageDropdownOpenMobile ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -94,7 +94,7 @@
                                 @click="selectLanguage(lang.code, true)"
                                 class="w-full px-4 py-3 text-left hover:bg-primary-light/20 transition flex items-center justify-between border-b border-white/5 last:border-b-0 text-sm">
                                 <div class="flex items-center gap-3">
-                                    <img :src="lang.icon" :alt="lang.name" class="w-5 h-5 rounded-full">
+                                    <img :src="$asset(lang.icon)" :alt="lang.name" class="w-5 h-5 rounded-full">
                                     <span>{{ lang.name }}</span>
                                 </div>
                                 <svg v-if="locale === lang.code" class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
@@ -115,6 +115,7 @@
 </template>
 
 <script setup>
+import ASSET_1 from '@/assets/images/pss_logo.png'
 import { useI18n } from 'vue-i18n'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import engFlag from '@/assets/images/icons/eng_flag.png'
@@ -134,6 +135,7 @@ const menuItems = [
     { to: '/programs', label: 'common.navbar.programs' },
     { to: '/impact', label: 'common.navbar.impact' },
     { to: '/get-involved', label: 'common.navbar.get_involved' },
+    { to: '/careers', label: 'common.navbar.career' },
     { to: '/contact', label: 'common.navbar.contact' },
 ]
 

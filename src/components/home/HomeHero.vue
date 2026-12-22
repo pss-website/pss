@@ -2,7 +2,7 @@
   <section ref="heroSection" class="relative w-full h-screen overflow-hidden bg-[#003366]">
     <img 
       ref="heroBg"
-      src="@/assets/images/bg_hero.webp"
+      :src="$asset(ASSET_1)"
       alt=""
       aria-hidden="true"
       width="1375"
@@ -52,6 +52,7 @@
 </template>
 
 <script setup>
+import ASSET_1 from '@/assets/images/bg_hero.webp'
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 

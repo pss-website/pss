@@ -12,6 +12,7 @@
       "programs": "Programs",
       "impact": "Impact",
       "get_involved": "Get Involved",
+      "career": "Careers",
       "contact": "Contact",
       "donate": "Donate Now"
     },
@@ -411,5 +412,82 @@
     "description": "The page you’re looking for doesn’t exist or has been relocated. We couldn’t find the page you requested. It may have been moved or deleted. Let’s head back home.",
     "button": "Take Me Home",
     "back_button": "Go Back"
+  },
+  "career": {
+    "hero": {
+      "eye_catching_title": "Join Our Team",
+      "title_line1": "Build the Future",
+      "title_line2": "With PSS.",
+      "subtitle": "Explore open positions at PSS and help us empower Cambodian youth through education and skills.",
+      "cta": "See open positions",
+      "open_label": "Open positions"
+    },
+    "list": {
+      "title": "Open Positions",
+      "empty_title": "No open positions right now",
+      "empty_text": "Please check back later, or contact us to hear about future opportunities.",
+      "loading": "Loading positions...",
+      "error": "We could not load the open positions.",
+      "retry": "Try again",
+      "view_details": "View details",
+      "deadline": "Deadline",
+      "no_deadline": "Open until filled",
+      "subtitle": "Find a role that fits your skills and join our mission.",
+      "all": "All",
+      "days_left": "days left",
+      "last_day": "Last day to apply"
+    },
+    "types": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "contract": "Contract",
+      "internship": "Internship",
+      "volunteer": "Volunteer"
+    },
+    "detail": {
+      "back": "Back to all positions",
+      "about_role": "About the Role",
+      "responsibilities": "Responsibilities",
+      "requirements": "Requirements",
+      "apply_title": "Apply for this Position",
+      "apply_subtitle": "Fill in the form below and attach your CV.",
+      "not_found": "This position is no longer open.",
+      "overview": "Job overview",
+      "type": "Employment type",
+      "department": "Department",
+      "location": "Location",
+      "posted": "Posted",
+      "apply_now": "Apply now"
+    },
+    "form": {
+      "full_name": "Full Name",
+      "email": "Email",
+      "phone": "Phone Number",
+      "cover_letter": "Cover Letter",
+      "cover_letter_placeholder": "Tell us a little about yourself and why you are interested in this role.",
+      "cv": "CV (PDF, DOC, DOCX - max 5MB)",
+      "optional": "(optional)",
+      "submit": "Submit Application",
+      "submitting": "Submitting...",
+      "success_title": "Thank you!",
+      "success_text": "We have received your application. Our team will review it and contact you if your profile matches.",
+      "error": "We could not submit your application. Please try again.",
+      "drop": "Click to upload or drag your CV here",
+      "remove": "Remove"
+    },
+    "why": {
+      "eyebrow": "Why PSS",
+      "title": "Work that changes lives",
+      "impact_title": "Make a real impact",
+      "impact_text": "Help disadvantaged Cambodian youth gain the skills for a better future.",
+      "growth_title": "Learn and grow",
+      "growth_text": "Develop your skills through training, mentoring and new challenges.",
+      "team_title": "A caring team",
+      "team_text": "Work with passionate people who support each other every day."
+    },
+    "cta": {
+      "title": "Don't see the right role?",
+      "text": "Get in touch. We are always happy to hear from people who share our mission."
+    }
   }
 }

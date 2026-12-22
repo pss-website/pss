@@ -13,7 +13,7 @@
             <div class="reveal relative">
                 <div
                     class="aspect-video rounded-[3rem] bg-slate-200 overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-700">
-                    <img src="@/assets/images/impact/IMPACT (2).png" alt="Testimony" class="w-full h-full object-cover" />
+                    <img :src="$asset(ASSET_1)" alt="Testimony" class="w-full h-full object-cover" />
                 </div>
             </div>
         </div>
@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import ASSET_1 from '@/assets/images/impact/IMPACT (2).png'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 </script>

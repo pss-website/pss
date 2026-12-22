@@ -5,17 +5,18 @@ import { useI18n } from 'vue-i18n';
 // module-scoped placeholders for GSAP (loaded dynamically)
 let gsap;
 let ScrollTrigger;
-import GRADUATE from "@/assets/images/impact/IMPACT (1).png";
-import WORK from "@/assets/images/impact/IMPACT (2).png";
-import VOLUNTEER from "@/assets/images/impact/IMPACT (3).png";
-import GENDER from "@/assets/images/impact/IMPACT (4).png";
-import { 
-  GraduationCap, 
-  Briefcase, 
-  Clock, 
+import {
+  GraduationCap,
+  Briefcase,
+  Clock,
   Users,
-  Pointer 
+  Heart,
+  Globe,
+  Award,
+  Star,
+  Pointer
 } from 'lucide-vue-next';
+import { useList } from '@/content/lists';
 
 
 const { t } = useI18n();
@@ -24,40 +25,10 @@ const sectionRef = ref(null);
 // Track the index of the active flipped card on mobile/tablet
 const activeCardIndex = ref(null);
 
-const stats = [
-  { 
-    value: t('home.impact.stat1_value'), 
-    suffix: '+', 
-    labelKey: 'home.impact.stat1_label', 
-    subKey: 'home.impact.stat1_sub',
-    icon: GraduationCap,
-    image: GRADUATE
-  },
-  { 
-    value: t('home.impact.stat2_value'), 
-    suffix: '%', 
-    labelKey: 'home.impact.stat2_label', 
-    subKey: 'home.impact.stat2_sub',
-    icon: Briefcase,
-    image: WORK
-  },
-  { 
-    value: t('home.impact.stat3_value'), 
-    suffix: '%', 
-    labelKey: 'home.impact.stat3_label', 
-    subKey: 'home.impact.stat3_sub',
-    icon: Clock,
-    image: VOLUNTEER
-  },
-  { 
-    value: t('home.impact.stat4_value'), 
-    suffix: '%', 
-    labelKey: 'home.impact.stat4_label', 
-    subKey: 'home.impact.stat4_sub',
-    icon: Users,
-    image: GENDER
-  }
-];
+// Numbers are edited in the admin (Website content > Lists > Impact numbers).
+const stats = useList('impactStats');
+const ICONS = { graduation: GraduationCap, briefcase: Briefcase, clock: Clock, users: Users, heart: Heart, globe: Globe, award: Award, star: Star };
+const iconFor = (name) => ICONS[name] || Star;
 
 // Reusable count-up animation function
 const animateCounter = (counterElement, targetValue) => {
@@ -170,7 +141,7 @@ onMounted(async () => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div 
           v-for="(stat, index) in stats" 
-          :key="index"
+          :key="stat.id"
           class="flip-card-perspective h-72 w-full group cursor-pointer"
           @mouseenter="handleCardHover($event, stat)"
           @click="handleCardClick($event, index, stat)"
@@ -185,8 +156,8 @@ onMounted(async () => {
             
             <div class="flip-card-front absolute inset-0 backface-hidden rounded-2xl overflow-hidden shadow-lg">
               <img 
-                :src="stat.image" 
-                :alt="t(stat.labelKey)" 
+                :src="stat.src" 
+                :alt="stat.label" 
                 class="w-full h-full object-cover transform scale-100 lg:group-hover:scale-105 transition-transform duration-500"
               />
               
@@ -198,9 +169,9 @@ onMounted(async () => {
               <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-6 flex flex-col justify-end">
                 <div class="flex items-center space-x-3 text-white">
                   <div class="p-2 bg-white/20 backdrop-blur-md rounded-lg">
-                    <component :is="stat.icon" :size="22" />
+                    <component :is="iconFor(stat.icon)" :size="22" />
                   </div>
-                  <h4 class="text-lg font-bold tracking-wide">{{ t(stat.labelKey) }}</h4>
+                  <h4 class="text-lg font-bold tracking-wide">{{ stat.label }}</h4>
                 </div>
               </div>
             </div>
@@ -208,7 +179,7 @@ onMounted(async () => {
             <div class="flip-card-back absolute inset-0 backface-hidden bg-white p-8 rounded-2xl shadow-lg flex flex-col justify-between rotate-y-180">
               <div>
                 <div class="mb-4 inline-block p-3 bg-blue-50 rounded-lg text-[#22bbea]">
-                  <component :is="stat.icon" :size="28" />
+                  <component :is="iconFor(stat.icon)" :size="28" />
                 </div>
                 
                 <div class="flex items-baseline space-x-1">
@@ -216,11 +187,11 @@ onMounted(async () => {
                   <span class="text-3xl font-bold text-gray-900">{{ stat.suffix }}</span>
                 </div>
                 
-                <h4 class="text-xl font-bold text-gray-800 mt-2">{{ t(stat.labelKey) }}</h4>
+                <h4 class="text-xl font-bold text-gray-800 mt-2">{{ stat.label }}</h4>
               </div>
               
               <p class="text-gray-500 text-sm leading-snug">
-                {{ t(stat.subKey) }}
+                {{ stat.description }}
               </p>
             </div>
 

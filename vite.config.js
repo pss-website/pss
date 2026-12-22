@@ -13,6 +13,12 @@ export default defineConfig({
     tailwindcss(),
   ],
   base: '/pss_cambodia_website/',
+  server: {
+    // Forward API calls to the backend in server/ during development.
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

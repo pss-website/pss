@@ -12,6 +12,7 @@
       "programs": "Programmes",
       "impact": "Impact",
       "get_involved": "S'impliquer",
+      "career": "Carrières",
       "contact": "Contact",
       "donate": "Faire un Don"
     },
@@ -405,5 +406,82 @@
     "description": "La page que vous recherchez n'existe pas ou a été déplacée. Nous n'avons pas pu trouver la page demandée. Elle a peut-être été déplacée ou supprimée. Retournons à l'accueil.",
     "button": "Retour à l'Accueil",
     "back_button": "Retour"
+  },
+  "career": {
+    "hero": {
+      "eye_catching_title": "Rejoignez notre équipe",
+      "title_line1": "Construisez l'avenir",
+      "title_line2": "avec PSS.",
+      "subtitle": "Découvrez les postes ouverts chez PSS et aidez-nous à donner aux jeunes Cambodgiens les moyens de réussir grâce à l'éducation et aux compétences.",
+      "cta": "Voir les postes ouverts",
+      "open_label": "Postes ouverts"
+    },
+    "list": {
+      "title": "Postes ouverts",
+      "empty_title": "Aucun poste ouvert pour le moment",
+      "empty_text": "Revenez plus tard ou contactez-nous pour connaître nos futures opportunités.",
+      "loading": "Chargement des postes...",
+      "error": "Impossible de charger les postes ouverts.",
+      "retry": "Réessayer",
+      "view_details": "Voir les détails",
+      "deadline": "Date limite",
+      "no_deadline": "Ouvert jusqu'à ce que le poste soit pourvu",
+      "subtitle": "Trouvez un poste qui correspond à vos compétences et rejoignez notre mission.",
+      "all": "Tous",
+      "days_left": "jours restants",
+      "last_day": "Dernier jour pour postuler"
+    },
+    "types": {
+      "full_time": "Temps plein",
+      "part_time": "Temps partiel",
+      "contract": "Contrat",
+      "internship": "Stage",
+      "volunteer": "Bénévolat"
+    },
+    "detail": {
+      "back": "Retour à tous les postes",
+      "about_role": "À propos du poste",
+      "responsibilities": "Responsabilités",
+      "requirements": "Profil recherché",
+      "apply_title": "Postuler à ce poste",
+      "apply_subtitle": "Remplissez le formulaire ci-dessous et joignez votre CV.",
+      "not_found": "Ce poste n'est plus ouvert.",
+      "overview": "Aperçu du poste",
+      "type": "Type de contrat",
+      "department": "Département",
+      "location": "Lieu",
+      "posted": "Publié le",
+      "apply_now": "Postuler maintenant"
+    },
+    "form": {
+      "full_name": "Nom complet",
+      "email": "E-mail",
+      "phone": "Numéro de téléphone",
+      "cover_letter": "Lettre de motivation",
+      "cover_letter_placeholder": "Parlez-nous un peu de vous et de ce qui vous intéresse dans ce poste.",
+      "cv": "CV (PDF, DOC, DOCX - 5 Mo max)",
+      "optional": "(facultatif)",
+      "submit": "Envoyer la candidature",
+      "submitting": "Envoi en cours...",
+      "success_title": "Merci !",
+      "success_text": "Nous avons bien reçu votre candidature. Notre équipe l’examinera et vous contactera si votre profil correspond.",
+      "error": "Impossible d'envoyer votre candidature. Veuillez réessayer.",
+      "drop": "Cliquez pour téléverser ou glissez votre CV ici",
+      "remove": "Retirer"
+    },
+    "why": {
+      "eyebrow": "Pourquoi PSS",
+      "title": "Un travail qui change des vies",
+      "impact_title": "Avoir un réel impact",
+      "impact_text": "Aidez les jeunes Cambodgiens défavorisés à acquérir les compétences pour un avenir meilleur.",
+      "growth_title": "Apprendre et évoluer",
+      "growth_text": "Développez vos compétences grâce à la formation, au mentorat et à de nouveaux défis.",
+      "team_title": "Une équipe bienveillante",
+      "team_text": "Travaillez avec des personnes passionnées qui s'entraident chaque jour."
+    },
+    "cta": {
+      "title": "Vous ne trouvez pas le poste idéal ?",
+      "text": "Contactez-nous. Nous sommes toujours heureux d'échanger avec des personnes qui partagent notre mission."
+    }
   }
 }

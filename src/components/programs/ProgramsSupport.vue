@@ -22,7 +22,7 @@
                     <div class="relative w-full h-44 bg-slate-800 overflow-hidden shrink-0">
                         <img
                             v-if="englishImage"
-                            :src="englishImage"
+                            :src="$asset(englishImage)"
                             alt="English"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
                         />
@@ -57,7 +57,7 @@
                     <div class="relative w-full h-44 bg-slate-800 overflow-hidden shrink-0">
                         <img
                             v-if="plImage"
-                            :src="plImage"
+                            :src="$asset(plImage)"
                             alt="PL"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
                         />
@@ -94,7 +94,7 @@
                     <div class="relative w-full h-52 bg-slate-800 overflow-hidden shrink-0">
                         <img
                             v-if="mentoringImage"
-                            :src="mentoringImage"
+                            :src="$asset(mentoringImage)"
                             alt="Mentoring"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-70"
                         />
@@ -135,7 +135,7 @@
                     <div class="relative w-full h-52 bg-slate-100 overflow-hidden shrink-0">
                         <img
                             v-if="employmentImage"
-                            :src="employmentImage"
+                            :src="$asset(employmentImage)"
                             alt="Employment"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
