@@ -1,6 +1,5 @@
-# Web container: builds the Vue website and serves it with Caddy.
-# Caddy also forwards /api/* to the API container and gets HTTPS certificates automatically
-# (see deploy/Caddyfile).
+# Web container: builds the Vue website and serves it with Caddy, which also forwards /api/*
+# to the API container (see deploy/Caddyfile). nginx on the server handles HTTPS in front of it.
 
 # 1. Build the website
 FROM node:22-bookworm-slim AS build

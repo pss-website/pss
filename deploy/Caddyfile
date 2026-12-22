@@ -1,23 +1,17 @@
-# Caddy web server for the PSS website (used by the "web" container).
-#
-# SITE_ADDRESS (set in .env) decides how the site is served:
-#   example.org                    -> HTTPS with a free certificate, obtained and renewed automatically
-#   example.org, www.example.org   -> several names
-#   :80                            -> plain HTTP on any address (testing, or behind another proxy)
+# Caddy web server for the PSS website (the "web" container).
+# It serves plain HTTP on port 80 inside the container. On the server, nginx sits in front:
+# it handles HTTPS and the www redirect, then forwards here (see deploy/nginx-site.conf).
 
 {
 	admin off
+	auto_https off
 	servers {
-		# Accept the visitor's IP from proxies on private networks (e.g. a load balancer).
+		# Accept the visitor's IP from nginx (it reaches the container from a private address).
 		trusted_proxies static private_ranges
 	}
 }
 
-{$SITE_ADDRESS::80} {
-	# Send every other name (e.g. the domain without www) to CANONICAL_HOST, if it is set.
-	@not_canonical expression `"{$CANONICAL_HOST}" != "" && {host} != "{$CANONICAL_HOST}"`
-	redir @not_canonical https://{$CANONICAL_HOST}{uri} permanent
-
+:80 {
 	encode zstd gzip
 
 	# API (the "api" container)

@@ -1,7 +1,8 @@
 # PSS Cambodia website: two containers.
-#   web  - Caddy: serves the website, forwards /api to the API, handles HTTPS
+#   web  - Caddy: serves the website and forwards /api to the API
 #   api  - Node.js API + SQLite database
-# Settings come from .env (copy .env.example). See README.md, "Deploy with Docker".
+# nginx on the server handles HTTPS and forwards www.promotingskillsforsuccess.org to the web
+# container on 127.0.0.1:WEB_PORT (deploy/nginx-site.conf). See README.md.
 
 name: pss-website
 
@@ -13,14 +14,10 @@ services:
     depends_on:
       - api
     ports:
-      - "${HTTP_PORT:-80}:80"
-      - "${HTTPS_PORT:-443}:443"
-      - "${HTTPS_PORT:-443}:443/udp"
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
-      CANONICAL_HOST: ${CANONICAL_HOST:-}
+      # Only reachable from the server itself (nginx), not from the internet.
+      - "127.0.0.1:${WEB_PORT:-8380}:80"
     volumes:
-      - caddy-data:/data # HTTPS certificates
+      - caddy-data:/data
       - caddy-config:/config
 
   api:
