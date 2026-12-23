@@ -1,6 +1,6 @@
 // Date helpers for the Careers pages.
 
-const DATE_LOCALES = { en: 'en-GB', fr: 'fr-FR', kh: 'km-KH' }
+export const DATE_LOCALES = { en: 'en-GB', fr: 'fr-FR', kh: 'km-KH' }
 
 /** "2027-01-05" -> "5 January 2027" in the site language. */
 export function formatDay(ymd, locale) {

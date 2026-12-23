@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-white">
     
-    <header class="fixed w-full top-0 z-50 bg-primary shadow-md">
+    <header v-if="!$route.meta.bare" class="fixed w-full top-0 z-50 bg-primary shadow-md">
       <Navbar />
     </header>
 
@@ -11,7 +11,7 @@
 
     <Transition name="fade">
       <button
-        v-show="showButton"
+        v-show="showButton && !$route.meta.bare"
         @click="scrollToTop"
         class="fixed bottom-8 right-8 z-50 p-4 rounded-full bg-primary text-white shadow-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center"
         aria-label="Back to top"
@@ -28,7 +28,7 @@
       </button>
     </Transition>
 
-    <PwaPrompt />
+    <PwaPrompt v-if="!$route.meta.bare" />
 
   </div>
 </template>

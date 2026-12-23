@@ -14,10 +14,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "admin-path": "npm --prefix server run admin-path --"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.4",
+    "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extension-table": "^3.35.3",
     "@tiptap/extensions": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
@@ -25,7 +27,9 @@
     "@tiptap/vue-3": "^3.35.3",
     "dompurify": "^3.5.2",
     "gsap": "^3.15.0",
+    "jsqr": "^1.4.0",
     "lucide-vue-next": "^1.0.0",
+    "qrcode": "^1.5.4",
     "vue": "^3.5.18",
     "vue-i18n": "^11.4.0",
     "vue-router": "^4.5.1"

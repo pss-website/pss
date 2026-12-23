@@ -46,6 +46,9 @@ const keyByUrl = new Map(ASSETS.map((a) => [a.url, a.key]))
 const urlByKey = new Map(ASSETS.map((a) => [a.key, a.url]))
 
 /** Replaced files: asset key -> uploaded file name. Reactive, so pages update when it changes. */
+/** Website switches set in the admin (blog, events: show their links and pages). */
+export const siteSettings = reactive({ blog: false, events: false })
+
 export const media = reactive({})
 
 export const mediaUrl = (file) => `${API_URL}/media/${encodeURIComponent(file)}`
@@ -150,6 +153,8 @@ function apply(data) {
   Object.assign(media, data?.media || {})
   for (const k of Object.keys(lists)) delete lists[k]
   Object.assign(lists, data?.lists || {})
+  siteSettings.blog = !!data?.settings?.blog
+  siteSettings.events = !!data?.settings?.events
 }
 
 // ---------- loading ----------

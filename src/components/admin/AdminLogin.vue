@@ -38,12 +38,28 @@
 
                 <div>
                     <span class="w-12 h-12 rounded-2xl bg-sky-50 text-primary flex items-center justify-center mb-4">
-                        <LockKeyhole class="w-6 h-6" />
+                        <Smartphone v-if="codeStep" class="w-6 h-6" />
+                        <LockKeyhole v-else class="w-6 h-6" />
                     </span>
-                    <h1 class="text-2xl font-black text-slate-900">{{ title }}</h1>
-                    <p class="text-sm text-slate-500 mt-1">Sign in with the admin account to continue.</p>
+                    <h1 class="text-2xl font-black text-slate-900">{{ codeStep ? 'Enter your code' : title }}</h1>
+                    <p class="text-sm text-slate-500 mt-1">
+                        {{ codeStep
+                            ? 'Open your authenticator app and type the 6-digit code shown for PSS Cambodia.'
+                            : 'Sign in with the admin account to continue.' }}
+                    </p>
                 </div>
 
+                <template v-if="codeStep">
+                    <label class="block">
+                        <span :class="labelClass">6-digit code</span>
+                        <input ref="codeInput" v-model="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                            maxlength="7" required placeholder="000 000"
+                            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-2xl font-black tracking-[0.4em] placeholder:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+                            :class="error && errClass" @input="onCodeInput" />
+                    </label>
+                </template>
+
+                <template v-else>
                 <p v-if="notice" class="flex items-start gap-2 text-sm bg-amber-50 text-amber-800 rounded-xl px-3.5 py-2.5">
                     <Clock class="w-4 h-4 mt-0.5 flex-shrink-0" /> {{ notice }}
                 </p>
@@ -74,6 +90,7 @@
                         <TriangleAlert class="w-3.5 h-3.5" /> Caps Lock is on
                     </span>
                 </label>
+                </template>
 
                 <p v-if="error" role="alert" class="flex items-start gap-2 text-sm bg-red-50 text-red-700 rounded-xl px-3.5 py-2.5">
                     <CircleAlert class="w-4 h-4 mt-0.5 flex-shrink-0" /> {{ error }}
@@ -82,12 +99,20 @@
                 <button type="submit" :disabled="busy"
                     class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-white font-bold shadow-sm shadow-primary/30 hover:bg-primary-light transition disabled:opacity-70">
                     <LoaderCircle v-if="busy" class="w-4 h-4 animate-spin" />
-                    {{ busy ? 'Signing in...' : 'Sign in' }}
+                    {{ busy ? (codeStep ? 'Checking...' : 'Signing in...') : (codeStep ? 'Verify' : 'Sign in') }}
                     <ArrowRight v-if="!busy" class="w-4 h-4" />
                 </button>
 
-                <p class="text-xs text-slate-400 text-center">
-                    Forgot the password? It can be reset on the server with <code class="font-mono text-slate-500">npm run set-admin</code>.
+                <button v-if="codeStep" type="button" class="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition"
+                    @click="backToPassword">
+                    <ArrowLeft class="w-4 h-4" /> Back
+                </button>
+
+                <p v-if="codeStep" class="text-xs text-slate-400 text-center">
+                    Lost your phone? Whoever manages the server can turn two-step sign-in off with <code class="font-mono text-slate-500">set-admin</code>.
+                </p>
+                <p v-else class="text-xs text-slate-400 text-center">
+                    Forgot the password? Whoever manages the server can reset it with <code class="font-mono text-slate-500">set-admin</code>.
                 </p>
             </form>
         </div>
@@ -95,9 +120,9 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import {
-    ArrowRight, Check, CircleAlert, Clock, Eye, EyeOff, KeyRound, LoaderCircle, LockKeyhole, TriangleAlert, User,
+    ArrowLeft, ArrowRight, Check, CircleAlert, Clock, Eye, EyeOff, KeyRound, LoaderCircle, LockKeyhole, Smartphone, TriangleAlert, User,
 } from 'lucide-vue-next'
 import { signIn } from '@/services/adminAuth'
 import { asset } from '@/content'
@@ -126,15 +151,47 @@ const usernameInput = ref(null)
 
 const checkCaps = (e) => { capsLock.value = !!e.getModifierState?.('CapsLock') }
 
+// Two-step sign-in: after a correct password, the code from the authenticator app.
+const codeStep = ref(false)
+const code = ref('')
+const codeInput = ref(null)
+
+function onCodeInput() {
+    error.value = ''
+    const digits = code.value.replace(/\D/g, '').slice(0, 6)
+    code.value = digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits
+    if (digits.length === 6 && !busy.value) submit() // pasted or typed in full: no need to press Verify
+}
+
+function backToPassword() {
+    codeStep.value = false
+    code.value = ''
+    password.value = ''
+    error.value = ''
+}
+
 async function submit() {
     error.value = ''
     busy.value = true
     try {
-        await signIn(username.value.trim(), password.value)
+        const result = await signIn(username.value.trim(), password.value, codeStep.value ? code.value.replace(/\D/g, '') : undefined)
+        if (result.twoStepRequired) {
+            codeStep.value = true
+            busy.value = false
+            await nextTick()
+            codeInput.value?.focus()
+            return
+        }
         password.value = ''
+        code.value = ''
         emit('signed-in')
     } catch (err) {
         error.value = err.status ? err.message : `Cannot reach the server: ${err.message}`
+        if (codeStep.value) {
+            code.value = ''
+            await nextTick()
+            codeInput.value?.focus()
+        }
     } finally {
         busy.value = false
     }

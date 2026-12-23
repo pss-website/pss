@@ -66,9 +66,27 @@ export function openDatabase(dataDir) {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    -- Website switches set in the admin, e.g. blog_enabled = '1'.
+    CREATE TABLE IF NOT EXISTS settings (
+      key        TEXT PRIMARY KEY,
+      value      TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
     CREATE INDEX IF NOT EXISTS idx_applications_job ON applications(job_id);
   `)
 
   return db
+}
+
+export function getSetting(db, key, fallback = '') {
+  return db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value ?? fallback
+}
+
+export function setSetting(db, key, value) {
+  db.prepare(
+    `INSERT INTO settings (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+  ).run(key, String(value))
 }

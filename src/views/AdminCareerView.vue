@@ -19,10 +19,14 @@
                                 :class="tab === 'applications' ? 'bg-white text-secondary' : 'bg-secondary text-white'"
                                 :title="`${totals.new} new`">{{ totals.new }}</span>
                         </button>
-                        <router-link to="/admin/content" :class="ghostBtn">Website content</router-link>
+                        <router-link :to="{ name: 'admin-content' }" :class="ghostBtn">Website content</router-link>
+                        <router-link :to="{ name: 'admin-blog' }" :class="ghostBtn">News &amp; Events</router-link>
+                        <button type="button" :class="ghostBtn" @click="securityOpen = true">Security</button>
                         <button type="button" :class="ghostBtn" @click="logout">Sign out</button>
                     </div>
                 </div>
+
+                <SecurityDialog :open="securityOpen" @close="securityOpen = false" @session-expired="onSecuritySessionExpired" />
 
                 <p v-if="notice" class="mb-4 rounded-xl px-4 py-3 text-sm"
                     :class="notice.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'">
@@ -334,6 +338,7 @@ import {
 import { admin, ApiError } from '@/services/careerApi'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
+import SecurityDialog from '@/components/admin/SecurityDialog.vue'
 import RichTextEditor from '@/components/admin/RichTextEditor.vue'
 
 const EMPLOYMENT_TYPES = {
@@ -429,6 +434,14 @@ function clearData() {
 function logout() {
     signOut()
     clearData()
+}
+
+const securityOpen = ref(false)
+function onSecuritySessionExpired() {
+    securityOpen.value = false
+    signOut({ server: false })
+    clearData()
+    loginNotice.value = 'Your session has expired. Please sign in again.'
 }
 
 // ---------- dates ----------

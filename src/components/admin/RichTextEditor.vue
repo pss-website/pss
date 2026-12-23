@@ -2,7 +2,8 @@
     <div class="rich-editor rounded-xl border bg-white transition focus-within:ring-2 focus-within:ring-primary/40 focus-within:border-primary"
         :class="invalid ? 'border-red-400' : 'border-slate-200'">
         <!-- Toolbar -->
-        <div v-if="editor" class="flex flex-wrap items-center gap-0.5 px-1.5 py-1.5 border-b border-slate-100 bg-slate-50/70 rounded-t-xl"
+        <div v-if="editor" class="flex flex-wrap items-center gap-0.5 px-1.5 py-1.5 border-b border-slate-100 rounded-t-xl"
+            :class="stickyToolbar ? 'sticky top-0 z-10 bg-slate-50/95 backdrop-blur' : 'bg-slate-50/70'"
             role="toolbar" :aria-label="`${label} formatting`" @mousedown.prevent>
             <button v-for="b in groups.text" :key="b.title" type="button" :title="b.title" :aria-pressed="b.active?.() || false"
                 :class="btn(b.active?.())" @click="b.run()"><component :is="b.icon" class="w-4 h-4" /></button>
@@ -14,6 +15,13 @@
                 <Link2 class="w-4 h-4" />
             </button>
             <button type="button" title="Insert table" :class="btn(false)" @click="insertTable"><Table2 class="w-4 h-4" /></button>
+            <template v-if="uploadImage">
+                <button type="button" title="Insert image" :class="btn(false)" :disabled="imageBusy" @click="imageInput.click()">
+                    <LoaderCircle v-if="imageBusy" class="w-4 h-4 animate-spin" />
+                    <ImagePlus v-else class="w-4 h-4" />
+                </button>
+                <input ref="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" @change="addImage" />
+            </template>
             <span :class="divider"></span>
             <button type="button" title="Undo" :class="btn(false)" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()">
                 <Undo2 class="w-4 h-4" />
@@ -21,6 +29,8 @@
             <button type="button" title="Redo" :class="btn(false)" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()">
                 <Redo2 class="w-4 h-4" />
             </button>
+
+            <p v-if="imageError" role="alert" class="w-full px-1.5 pt-1 text-xs font-bold text-red-600">{{ imageError }}</p>
 
             <!-- Table tools, shown while the cursor is in a table -->
             <div v-if="editor.isActive('table')" class="w-full flex flex-wrap items-center gap-1 pt-1.5 mt-1 border-t border-slate-100">
@@ -30,18 +40,20 @@
             </div>
         </div>
 
-        <EditorContent :editor="editor" class="rich-text text-[15px]" />
+        <EditorContent :editor="editor" class="rich-text text-[15px]" :class="tall && 'rich-editor-tall'" />
     </div>
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
 import { Placeholder } from '@tiptap/extensions'
+import { Image } from '@tiptap/extension-image'
 import {
-    Bold, Heading3, Heading4, Italic, Link2, List, ListOrdered, Pilcrow, Quote, Redo2, Strikethrough, Table2, Underline, Undo2,
+    Bold, Heading2, Heading3, Heading4, ImagePlus, Italic, Link2, List, ListOrdered, LoaderCircle, Pilcrow, Quote, Redo2, Strikethrough, Table2,
+    Underline, Undo2,
 } from 'lucide-vue-next'
 import { toRichHtml } from '@/services/richText'
 
@@ -51,6 +63,11 @@ const props = defineProps({
     placeholder: { type: String, default: '' },
     asList: { type: Boolean, default: false }, // older plain text: one bullet per line
     invalid: { type: Boolean, default: false },
+    // async (file) => image address. When given, the toolbar gets an "Insert image" button.
+    uploadImage: { type: Function, default: null },
+    headingLevels: { type: Array, default: () => [3, 4] }, // the two heading sizes offered in the toolbar
+    stickyToolbar: { type: Boolean, default: false }, // keep the toolbar visible while scrolling a long text
+    tall: { type: Boolean, default: false }, // more room to write (blog posts)
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -69,13 +86,14 @@ const editor = useEditor({
     content: toRichHtml(props.modelValue, props.asList),
     extensions: [
         StarterKit.configure({
-            heading: { levels: [3, 4] },
+            heading: { levels: [2, 3, 4] }, // all kept when loading a text; the toolbar offers headingLevels
             code: false,
             codeBlock: false,
             link: { openOnClick: false, autolink: true, defaultProtocol: 'https', protocols: ['mailto', 'tel'] },
         }),
         TableKit.configure({ table: { resizable: false } }),
         Placeholder.configure({ placeholder: () => props.placeholder }),
+        ...(props.uploadImage ? [Image.configure({ inline: false, allowBase64: false })] : []),
     ],
     editorProps: { attributes: { 'aria-label': props.label, role: 'textbox', 'aria-multiline': 'true' } },
     onUpdate: ({ editor: ed }) => {
@@ -94,6 +112,7 @@ watch(() => props.modelValue, (value) => {
     ed.commands.setContent(toRichHtml(value, props.asList), { emitUpdate: false })
 })
 
+const HEADING_ICONS = { 2: Heading2, 3: Heading3, 4: Heading4 }
 const run = (fn) => () => fn(editor.value.chain().focus()).run()
 const groups = computed(() => {
     const ed = editor.value
@@ -107,8 +126,12 @@ const groups = computed(() => {
         ],
         blocks: [
             { title: 'Paragraph', icon: Pilcrow, run: run((c) => c.setParagraph()), active: () => ed.isActive('paragraph') && !ed.isActive('listItem') },
-            { title: 'Heading', icon: Heading3, run: run((c) => c.toggleHeading({ level: 3 })), active: () => ed.isActive('heading', { level: 3 }) },
-            { title: 'Small heading', icon: Heading4, run: run((c) => c.toggleHeading({ level: 4 })), active: () => ed.isActive('heading', { level: 4 }) },
+            ...props.headingLevels.map((level, i) => ({
+                title: i === 0 ? 'Heading' : 'Small heading',
+                icon: HEADING_ICONS[level],
+                run: run((c) => c.toggleHeading({ level })),
+                active: () => ed.isActive('heading', { level }),
+            })),
             { title: 'Bullet list', icon: List, run: run((c) => c.toggleBulletList()), active: () => ed.isActive('bulletList') },
             { title: 'Numbered list', icon: ListOrdered, run: run((c) => c.toggleOrderedList()), active: () => ed.isActive('orderedList') },
             { title: 'Quote', icon: Quote, run: run((c) => c.toggleBlockquote()), active: () => ed.isActive('blockquote') },
@@ -127,6 +150,26 @@ const tableTools = [
 
 function insertTable() {
     editor.value.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+}
+
+const imageInput = ref(null)
+const imageBusy = ref(false)
+const imageError = ref('')
+
+async function addImage(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    imageError.value = ''
+    imageBusy.value = true
+    try {
+        const src = await props.uploadImage(file)
+        editor.value.chain().focus().setImage({ src, alt: '' }).run()
+    } catch (err) {
+        imageError.value = err.message || 'The image could not be uploaded.'
+    } finally {
+        imageBusy.value = false
+    }
 }
 
 function setLink() {

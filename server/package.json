@@ -10,13 +10,15 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "set-admin": "node set-admin.js"
+    "set-admin": "node set-admin.js",
+    "admin-path": "node admin-path.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.2.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "multer": "^2.0.2",
+    "qrcode": "^1.5.4",
     "sanitize-html": "^2.19.0"
   }
 }

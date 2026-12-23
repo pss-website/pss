@@ -54,6 +54,18 @@
                 {{ t("common.navbar.get_involved") }}
               </router-link>
             </li>
+            <li v-if="siteSettings.blog">
+              <router-link to="/blog"
+                class="text-slate-50 hover:text-slate-300 transition-colors duration-200 text-sm">
+                {{ t("common.navbar.blog") }}
+              </router-link>
+            </li>
+            <li v-if="siteSettings.events">
+              <router-link to="/events"
+                class="text-slate-50 hover:text-slate-300 transition-colors duration-200 text-sm">
+                {{ t("common.navbar.events") }}
+              </router-link>
+            </li>
             <li>
               <router-link to="/careers"
                 class="text-slate-50 hover:text-slate-300 transition-colors duration-200 text-sm">
@@ -120,6 +132,7 @@ import { useI18n } from 'vue-i18n';
 import { Mail, Phone } from 'lucide-vue-next';
 import FacebookIcon from '@/components/common/FacebookIcon.vue';
 import { useFacebook } from '@/composables/useFacebook';
+import { siteSettings } from '@/content';
 
 import SAFETY_WORKPLACE_DOC from '@/assets/doc/policies/PSS POLICY ON THE PREVENTION OF DISCRIMINATION AND HARASSMENT AT WORK.pdf';
 import ANTI_FRAUD_DOC from '@/assets/doc/policies/PSS POLICY ANTI FRAUD, CORRUPTION AND CONFLICTS OF INTEREST.pdf';

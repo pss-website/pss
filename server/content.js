@@ -1,5 +1,6 @@
 // Routes for editable page content: text (all languages) and replaceable images/documents.
 import express from 'express'
+import { getSetting } from './db.js'
 import multer from 'multer'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -11,7 +12,7 @@ const MAX_VALUE = 20000
 const MAX_CHANGES = 1000
 
 // Allowed replacement types, by the extension of the original asset.
-const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.gif']
+export const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.gif']
 const DOC_EXTS = ['.pdf']
 
 // Checks the file's first bytes so a renamed file can't pass as an image or PDF.
@@ -24,7 +25,7 @@ const SIGNATURES = {
   '.pdf': [[0x25, 0x50, 0x44, 0x46]],
 }
 
-function hasSignature(file, ext) {
+export function hasSignature(file, ext) {
   const fd = fs.openSync(file, 'r')
   const buf = Buffer.alloc(8)
   fs.readSync(fd, buf, 0, 8, 0)
@@ -204,11 +205,17 @@ export function contentRoutes({ db, requireAdmin, mediaDir }) {
       db
         .prepare(
           `SELECT MAX(t) AS v FROM (SELECT MAX(updated_at) AS t FROM content
-             UNION ALL SELECT MAX(updated_at) FROM media UNION ALL SELECT MAX(updated_at) FROM lists)`,
+             UNION ALL SELECT MAX(updated_at) FROM media UNION ALL SELECT MAX(updated_at) FROM lists
+             UNION ALL SELECT MAX(updated_at) FROM settings)`,
         )
         .get().v || ''
+    // Website switches every page needs (e.g. whether the Blog link is in the menu).
+    const settings = {
+      blog: getSetting(db, 'blog_enabled', '0') === '1',
+      events: getSetting(db, 'blog_enabled', '0') === '1', // one switch for News & Events
+    }
     res.set('Cache-Control', 'no-cache')
-    res.json({ version, texts, media, lists })
+    res.json({ version, texts, media, lists, settings })
   })
 
   // Uploaded files have random, never-reused names, so they can be cached forever.

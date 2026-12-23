@@ -15,7 +15,7 @@ It runs as two Docker containers on one server:
                         ▼
                        web  (Caddy)  ── serves the website
                         └── /api ──► api  (Node.js + SQLite)
-                                        └── volume "pss-data": database, CVs, uploads, admin account
+                                        └── volume "pss-data": database (incl. admin account), CVs, uploads
 ```
 
 ## Contents
@@ -67,14 +67,26 @@ cd pss-website
 
 All later commands are run in this `pss-website` folder.
 
-### Step 3: Choose the port
+### Step 3: Settings: admin address and port
 
 ```bash
 cp .env.example .env
+nano .env
+```
+
+**Admin address.** `ADMIN_PATH=pss-admin` is the **starting** address of the admin pages:
+`https://www.promotingskillsforsuccess.org/pss-admin` (`/admin` shows "page not found"). You can
+put a harder-to-guess one here (3-64 lowercase letters, numbers, `-` or `_`). It is used once, when
+the admin account is created in Step 5; after that the admin changes it in the website. Save with
+`Ctrl+O`, `Enter`, then quit with `Ctrl+X`.
+
+**Port.** Check that port 8380 is free:
+
+```bash
 sudo ss -ltnp | grep :8380
 ```
 
-If the second command prints **nothing**, port 8380 is free: go to Step 4.
+If this prints **nothing**, port 8380 is free: go to Step 4.
 
 If it prints a line, another app uses 8380. Choose another number (e.g. 8381), then put it in
 both places:
@@ -96,9 +108,10 @@ The first build takes a few minutes.
 docker compose run --rm api node set-admin.js
 ```
 
-Type a username (e.g. `admin`) and a password of **at least 10 characters**, twice. Keep the
-password somewhere safe: it cannot be recovered, only replaced (see
-[Change the admin password](#change-the-admin-password)).
+Type a username (e.g. `admin`) and a password of **at least 10 characters**, twice. Give the
+username and password to the person who manages the website. They can change the password
+themselves later, from the admin pages. A forgotten password cannot be recovered, only reset with
+this same command (see [Change the admin password](#change-the-admin-password)).
 
 ### Step 6: Start the website
 
@@ -164,7 +177,8 @@ Open in a browser:
 | ------------------------------------------------------ | ------------------------------ |
 | `https://www.promotingskillsforsuccess.org/`           | The home page                  |
 | `https://promotingskillsforsuccess.org/`               | Redirects to the `www` address |
-| `https://www.promotingskillsforsuccess.org/admin`      | The admin sign-in page         |
+| `https://www.promotingskillsforsuccess.org/pss-admin`  | The admin sign-in page         |
+| `https://www.promotingskillsforsuccess.org/admin`      | "Page not found"               |
 | `https://www.promotingskillsforsuccess.org/api/health` | `{"ok":true}`                  |
 
 Visitors who still have the old site open get the new one on their next visit. The containers
@@ -192,7 +206,8 @@ server so you don't start empty:
    docker compose start api
    ```
 
-The admin account from the old computer comes along too (it is stored in `server/.env`).
+The admin account from the old computer comes along too. For the live site, set a new password
+afterwards (see [Change the admin password](#change-the-admin-password)).
 
 ---
 
@@ -212,12 +227,57 @@ Data is kept. Visitors with the site open see an "Update" button to load the new
 
 ### Change the admin password
 
+**The admin does it in the website:** sign in, click **Security** (top right, next to
+**Sign out**), tab **Password**, type the current password and the new one twice. The new password
+works at once. Other browsers signed in with the account are signed out; the one used stays
+signed in.
+
+**Forgotten password, lost phone, or to change the username:** reset it on the server:
+
 ```bash
 docker compose run --rm api node set-admin.js
-docker compose restart api
 ```
 
-This also signs out everyone who is signed in.
+It works at once, without a restart, and signs everyone out. It also turns two-step sign-in off;
+the admin can turn it on again afterwards.
+
+### Two-step sign-in (recommended)
+
+With two-step sign-in on, signing in needs the password **and** a 6-digit code from an app on the
+admin's phone. Someone who steals or guesses the password still cannot sign in.
+
+To turn it on, the admin:
+
+1. Installs an authenticator app on their phone: **Google Authenticator** or
+   **Microsoft Authenticator** (free).
+2. Signs in, clicks **Security**, tab **Two-step sign-in**, types the password, **Continue**.
+3. In the app, adds an account and scans the QR code shown, then types the 6-digit code the app
+   shows and clicks **Turn on**.
+
+From then on, after the password the sign-in page asks for the code from the app. A new code
+appears every 30 seconds; each code works only once.
+
+To turn it off: **Security** → **Two-step sign-in** → **Turn off** (needs the password and a code).
+If the phone is lost, reset the account on the server (see above).
+
+### Change the admin address
+
+**The admin does it in the website:** **Security** → tab **Address**, type the new address
+(e.g. `office-pss-2027`) and the password, **Change address**. It works at once, without a
+rebuild: the old address shows "page not found", other browsers are signed out, and the admin
+continues at the new address. Bookmark it.
+
+The address is **not** in the website's code: the browser asks the server whether an unknown
+address is the admin one, and the server answers only yes or no (60 wrong guesses per 15 minutes
+per IP, then always no). So the address can only be found by guessing: choose one that is hard to
+guess.
+
+**Forgot the address?** Look it up, or change it, on the server:
+
+```bash
+docker compose run --rm api node admin-path.js                 # shows it
+docker compose run --rm api node admin-path.js office-pss-2027 # changes it (signs everyone out)
+```
 
 ### See status and logs
 
@@ -274,6 +334,7 @@ Change `pss-data-2026-12-22.tar.gz` to the name of your backup file.
 
 1. Make a backup on the old server and copy the file to the new server's `pss-website/backups/`.
 2. Follow [section 1](#1-deploy-on-a-server-with-docker) on the new server, but **skip Step 5**.
+   The admin address comes back with the backup.
 3. Restore the backup (above), then change the two DNS A records to the new server (not the
    MX records, which carry the email).
 
@@ -281,21 +342,86 @@ Change `pss-data-2026-12-22.tar.gz` to the name of your backup file.
 
 ## 3. Using the admin area
 
-Go to `https://<your-domain>/admin` and sign in. One sign-in lasts 8 hours or until the browser
-tab is closed.
+Go to the admin address, `https://www.promotingskillsforsuccess.org/pss-admin` unless it was
+changed ([Change the admin address](#change-the-admin-address)), and sign in. One sign-in lasts 8 hours or until the browser tab is closed.
 
 | Page                 | Address           | What you can do                                                                                   |
 | -------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
-| Website content      | `/admin/content`  | Edit any text on any page in English, Khmer and French; replace images and PDFs; edit the team, partner logos, alumni stories, programs and impacts |
-| Careers              | `/admin/careers`  | Post, edit, hide and delete jobs; read applications and download CVs                              |
+| Website content      | `/pss-admin/content` | Edit any text on any page in English, Khmer and French; replace images and PDFs; edit the team, partner logos, alumni stories, programs and impacts |
+| Careers              | `/pss-admin/careers` | Post, edit, hide and delete jobs; read applications and download CVs                              |
+| News & Events        | `/pss-admin/blog`    | One on/off switch for both. **News** tab: write posts in English, Khmer and French, manage categories. **Events** tab: create events with an agenda, see who registered, mark who came, export to Excel |
 
 Good to know:
 
+- **Security** (top right): change the password, turn
+  [two-step sign-in](#two-step-sign-in-recommended) on or off, and change the admin address.
 - **Restore original** undoes an edit and brings back the built-in text, image or list.
 - Jobs show on the Careers page only when their status is **Published** and the deadline has not
   passed.
 - "About the role", "Responsibilities" and "Requirements" use a rich text editor (bold, headings,
   lists, links, tables).
+- **News & Events on/off:** one switch for both. While it is **off** (the default), visitors see
+  no "News & Events" link, and `/blog` and `/events` show "page not found". The signed-in admin
+  can still open them to preview (a dark "Preview" bar shows at the bottom). Switching it **on**
+  shows "News & Events" in the menu (with News and Events under it) and both links in the footer
+  at once. Switching off again hides them; nothing is deleted.
+- **Blog posts:** a **Draft** is hidden; **Published** shows from the publish date (a later date
+  schedules the post). English title and text are required; Khmer and French are optional and
+  fall back to English. Optional cover image, images inside the text (up to 8 MB each). Events
+  with dates, agenda and registration go in the **Events** tab instead. **Preview** in the editor
+  shows the post in each language before saving.
+- **Photo album:** for events with many photos, add up to 60 in **Photo album** (select many at
+  once). They show as a grid under the text; visitors open any photo full screen and swipe or use
+  the arrow keys. Two or more images in a row inside the text also show as a grid.
+- **Pin to top:** to show an important post first, turn on **Pin to top** in the post's
+  settings, or choose **Pin to top** in its ⋯ menu. Pinned posts come before all others on the
+  Blog page (the most recently pinned becomes the big featured story) and carry a "Pinned" label.
+  **Unpin** puts the post back in date order.
+- **Categories** (News, Events, Workshops, Digital Fresk, Climate Fresk, Gender Awareness at
+  first): rename, recolour, reorder, add or remove them with **Categories**. A category that
+  still has posts can't be removed.
+- **Events:** each event has a date (and optional last day, times, place and map link), a
+  description, an **Agenda** and **Registration**
+  settings: number of seats (empty = no limit), last day to register, and what happens when it's
+  full (**waiting list** or **close**). Add up to 10 extra questions to the form: **Short text**,
+  **One choice** (e.g. Gender: Male / Female, with an optional "Other" box to write in),
+  or **Yes / No** with up to 3 extra boxes shown after "Yes", each required or not (e.g.
+  **Generation**, required, and **Class**, optional). Every form always asks full name, gender,
+  email, phone and organisation / institution (required) and position / role (optional). The eye button hides a question from the
+  form without deleting it (e.g. Dietary requirements), so it can be shown again later. **Duplicate** in the ⋯ menu copies an event for the next session.
+- **Agenda:** sessions and breaks, each with times, a title and short description (3 languages),
+  speaker and room. Items are grouped under **Morning** (before 12:00), **Afternoon** (12:00 to
+  17:00) and **Evening** from their start time. For an event over several days, set its **Last
+  day**: the agenda then has a tab per day (Day 1, Day 2...) in the admin and on the website.
+  Breaks show as quiet, slim rows. Each session can have **Objectives** (one per line, up to 10),
+  shown as a checklist.
+- **Agenda PDF:** **Download PDF** on the event page opens the agenda as an A4 document (PSS
+  letterhead, one table per day, objectives, page numbers) in English, Khmer or French. The
+  print window opens: choose **Save as PDF**. The address is `/events/<event>/agenda`.
+- **Registrations:** free, and accepted straight away while seats are left. Each person gets a
+  6-character code and a QR code to show at the entrance; **Save ticket** saves them as an
+  image for the phone's photos. The same phone or email can't register twice for an
+  event. When someone registered is cancelled or deleted, the first person on the waiting list
+  moves up automatically and is marked "Moved up from the waiting list": call them, because the
+  website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
+  registrations you no longer need (deleting an event deletes its registrations too).
+- **Check-in at the door:** in **Registrations**, the **Door volunteers** strip shows the
+  event's 6-digit PIN. **Copy link and PIN** and send it to the volunteers; they open the link
+  (`/checkin/<event>`) on a phone, enter the PIN and check people in four ways:
+  - **Scan** the QR code on the person's ticket with the phone camera;
+  - **Code**: type the 6 characters (it checks in by itself after the 6th);
+  - **Search** by name, phone or organisation (only the last 3 digits of phones are shown);
+  - **Walk-in**: add someone who didn't register (name, gender, phone, organisation).
+
+  Each check-in can be undone. The admin, already signed in, opens it from the **Check-in**
+  button without a PIN. The PIN only opens check-in for that one event, not the admin area;
+  **New PIN** signs out every volunteer (do it after the event). The camera needs HTTPS:
+  it works on the live website and on `localhost`, not on a plain `http://` address. The
+  **Came** column fills in by itself, and you can still tick it by hand.
+- **Attendance sheet:** the **Attendance sheet** button (also **Sheet** on the check-in screen)
+  prints everyone registered on landscape A4: name, gender, organisation, position, phone, code,
+  a tick box and a signature column, plus empty rows for walk-ins. Keep it as a backup if the
+  internet is down. It has phone numbers: keep the paper safe and shred it after the event.
 - Applicants can upload a CV (PDF, DOC or DOCX, up to 5 MB) or email
   <info@promotingskillsforsuccess.org> instead.
 - Replaced images: PNG, JPG, WEBP or GIF; documents: PDF; up to 10 MB each.
@@ -325,7 +451,8 @@ npm run dev                          # terminal 2: website on http://localhost:5
 ```
 
 Open `http://localhost:5173/pss_cambodia_website/`. The admin is at
-`http://localhost:5173/pss_cambodia_website/admin`.
+`http://localhost:5173/pss_cambodia_website/admin` (the local admin address starts as `admin`; see
+it with `npm run admin-path`, or change it in **Security**).
 
 Other commands:
 
@@ -333,7 +460,8 @@ Other commands:
 | ------------------- | -------------------------------------------------------------------- |
 | `npm run build`     | Builds the website into `dist/`                                      |
 | `npm run preview`   | Serves the built site on `http://localhost:4173` (to test the PWA)   |
-| `npm run set-admin` | Sets or changes the local admin account                              |
+| `npm run set-admin` | Creates the local admin account, or resets its password              |
+| `npm run admin-path` | Shows the local admin address (`npm run admin-path -- new-address` changes it) |
 
 To test the Docker setup on your own computer, use other ports so they don't clash with
 anything running locally:
@@ -341,7 +469,6 @@ anything running locally:
 ```bash
 WEB_PORT=8088 docker compose up -d --build
 docker compose run --rm api node set-admin.js
-docker compose restart api
 # open http://localhost:8088
 docker compose down -v               # remove it again, with its test data
 ```
@@ -365,17 +492,18 @@ docker compose down -v               # remove it again, with its test data
 
 | Setting    | Default | Meaning |
 | ---------- | ------- | ------- |
+| `ADMIN_PATH` | `pss-admin` | Starting address of the admin pages, used when the account is created. Then changed in the admin |
 | `WEB_PORT` | `8380`  | Port on 127.0.0.1 where nginx reaches the website. Must match `proxy_pass` in `deploy/nginx-site.conf` |
 
 ### Where data is stored
 
 | Docker volume      | Contents                                                                 |
 | ------------------ | ------------------------------------------------------------------------ |
-| `pss-data`         | `pss.db` (database), `uploads/` (CVs), `media/` (replaced images and PDFs), `.env` (admin account) |
+| `pss-data`         | `pss.db` (database), `uploads/` (CVs), `media/` (replaced images and PDFs), `blog/` (blog images), `events/` (event images), `.env` (optional settings) |
 | `pss-caddy-data`   | Caddy working files (nothing to back up)                                 |
 | `pss-caddy-config` | Caddy runtime settings                                                   |
 
-In local development the same data is in `server/data/` and `server/.env` (both ignored by git).
+In local development the same data is in `server/data/` (ignored by git).
 
 ### Database tables
 
@@ -386,6 +514,12 @@ In local development the same data is in `server/data/` and `server/.env` (both 
 | `content`      | Edited page text (overrides `src/i18n/*.json`)                            |
 | `media`        | Replaced images and documents                                             |
 | `lists`        | Edited team, partner and story lists (overrides `src/content/lists.js`)   |
+| `blog_posts`   | Blog posts (texts in 3 languages, category, status, dates, cover, pinned)  |
+| `blog_categories` | Blog categories (names in 3 languages, colour, order)                 |
+| `events`       | Events (texts in 3 languages, dates, place, agenda, registration settings, check-in PIN) |
+| `event_registrations` | People who registered (name, gender, phone, email, organisation, position, answers, status, check-in time) |
+| `settings`     | Site switches (`blog_enabled`: the News & Events switch)                  |
+| `admin_account` | The admin username, password hash, two-step secret and admin address (one row) |
 | `sessions`     | Admin sign-ins                                                            |
 
 If the API cannot be reached, the website shows its built-in text, images and lists.
@@ -393,8 +527,17 @@ If the API cannot be reached, the website shows its built-in text, images and li
 ### Security
 
 - Only a scrypt hash of the admin password is stored, never the password itself.
+- Optional two-step sign-in with an authenticator app (TOTP); each code works only once.
+- The admin address is kept on the server, not in the website's code, and can only be found by
+  guessing (limited per IP). The admin pages ask search engines not to list them. The real
+  protection stays the sign-in, checked by the server on every admin request.
+- Changing the password in the admin asks for the current password, and wrong tries count towards
+  the sign-in limit, so a computer left signed in is not enough to take over the account.
 - Rich text from the job editor is cleaned on the server and again in the browser, so it cannot
   contain scripts.
+- Door volunteers sign in with the event's check-in PIN: it opens check-in for that event only,
+  wrong PINs are limited per IP, sign-ins last 18 hours and end when a new PIN is made or the
+  API restarts.
 - Caddy sends `nosniff`, `SAMEORIGIN` and referrer-policy headers, and the API container runs
   as a non-root user.
 
@@ -427,7 +570,10 @@ pss-website/
 └── server/                                         The API (Node.js, Express, SQLite)
     ├── index.js                                    Jobs and applications
     ├── content.js                                  Website content (text, media, lists)
-    ├── auth.js, set-admin.js                       Admin account and sign-in
+    ├── blog.js                                     Blog posts, categories, images, on/off switch
+    ├── events.js                                   Events, agenda, registrations, waiting list, on/off switch
+    ├── auth.js, totp.js                            Admin account, sign-in, two-step codes, admin address
+    ├── set-admin.js, admin-path.js                 Server commands: reset the account, show/change the address
     └── Dockerfile
 ```
 
@@ -470,6 +616,15 @@ may mention promotingskillsforsuccess. Then run `sudo nginx -t && sudo systemctl
 nginx is limiting the upload size. Check that `client_max_body_size 12m;` is in
 `/etc/nginx/sites-available/pss`, then reload nginx.
 
+### The admin address shows "page not found"
+
+- The address may have been changed in **Security**. Look it up on the server:
+  `docker compose run --rm api node admin-path.js`.
+- After many mistyped addresses, the server answers "no" for 15 minutes from that connection. Wait,
+  or try from another network.
+- Editing `ADMIN_PATH` in `.env` does not change an existing address: use **Security** or
+  `admin-path.js`.
+
 ### "Port is already allocated" when starting
 
 Another app uses port 8380. Choose another port: see [Step 3](#step-3-choose-the-port).
@@ -478,9 +633,15 @@ Another app uses port 8380. Choose another port: see [Step 3](#step-3-choose-the
 
 Click **Update** in the notice at the bottom of the page, or reload with `Ctrl+Shift+R`.
 
+### Lost the phone with the authenticator app
+
+Reset the account on the server: `docker compose run --rm api node set-admin.js`. This turns
+two-step sign-in off; sign in with the password, then turn it on again with the new phone.
+
 ### Forgot the admin password
 
-Set a new one: see [Change the admin password](#change-the-admin-password).
+Reset it on the server: `docker compose run --rm api node set-admin.js`. See
+[Change the admin password](#change-the-admin-password).
 
 ### Sign-in says "Too many attempts"
 

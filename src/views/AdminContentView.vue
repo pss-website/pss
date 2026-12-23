@@ -11,10 +11,14 @@
                         <button type="button" :class="tab === 'text' ? primaryBtn : ghostBtn" @click="setTab('text')">Page text</button>
                         <button type="button" :class="tab === 'lists' ? primaryBtn : ghostBtn" @click="setTab('lists')">Lists</button>
                         <button type="button" :class="tab === 'media' ? primaryBtn : ghostBtn" @click="setTab('media')">Images &amp; documents</button>
-                        <router-link to="/admin/careers" :class="ghostBtn">Careers</router-link>
+                        <router-link :to="{ name: 'admin-career' }" :class="ghostBtn">Careers</router-link>
+                        <router-link :to="{ name: 'admin-blog' }" :class="ghostBtn">News &amp; Events</router-link>
+                        <button type="button" :class="ghostBtn" @click="securityOpen = true">Security</button>
                         <button type="button" :class="ghostBtn" @click="logout">Sign out</button>
                     </div>
                 </div>
+
+                <SecurityDialog :open="securityOpen" @close="securityOpen = false" @session-expired="onSecuritySessionExpired" />
 
                 <p v-if="notice" class="mb-4 rounded-xl px-4 py-3 text-sm"
                     :class="notice.type === 'error' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'">
@@ -227,6 +231,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import { ApiError } from '@/services/api'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
+import SecurityDialog from '@/components/admin/SecurityDialog.vue'
 import { Eye, FileText, RotateCcw, Search, Upload } from 'lucide-vue-next'
 import {
     ASSETS, LOCALES, asset, contentAdmin, defaultTexts, media, refreshContent, textOverrides,
@@ -285,6 +290,13 @@ function onSignedIn() {
 
 function logout() {
     signOut()
+}
+
+const securityOpen = ref(false)
+function onSecuritySessionExpired() {
+    securityOpen.value = false
+    signOut({ server: false })
+    loginNotice.value = EXPIRED
 }
 
 // ---------- text ----------

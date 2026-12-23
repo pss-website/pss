@@ -11,6 +11,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 const BASE = `/${(process.env.BASE_PATH || '/pss_cambodia_website/').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/')
 const DAY = 24 * 60 * 60
 
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -62,7 +63,7 @@ export default defineConfig({
           },
           // Edited text/lists and open jobs: always fresh when online, last copy when offline.
           {
-            urlPattern: ({ url }) => url.pathname === '/api/content' || url.pathname.startsWith('/api/jobs'),
+            urlPattern: ({ url }) => url.pathname === '/api/content' || url.pathname.startsWith('/api/jobs') || url.pathname === '/api/blog' || url.pathname.startsWith('/api/blog/posts/') || url.pathname === '/api/events' || /^\/api\/events\/[^/]+$/.test(url.pathname),
             handler: 'NetworkFirst',
             options: { cacheName: 'pss-api', networkTimeoutSeconds: 5, expiration: { maxEntries: 50, maxAgeSeconds: 30 * DAY }, cacheableResponse: { statuses: [0, 200] } },
           },

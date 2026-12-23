@@ -1,4 +1,4 @@
-// Formatted job text (About the role, Responsibilities, Requirements) is stored as HTML.
+// Formatted text (job descriptions, blog posts) is stored as HTML.
 // Everything is cleaned here before it is saved, so only safe formatting reaches the website.
 import sanitizeHtml from 'sanitize-html'
 
@@ -20,6 +20,15 @@ const OPTIONS = {
   },
 }
 
+// Blog posts may also contain images, but only ones uploaded to the blog (no outside images).
+export const BLOG_IMAGE_SRC = /^(?:https?:\/\/[^/\s]+)?\/api\/blog\/images\/[a-f0-9-]+\.(?:png|jpe?g|webp|gif)$/i
+const IMAGE_OPTIONS = {
+  ...OPTIONS,
+  allowedTags: [...OPTIONS.allowedTags, 'img'],
+  allowedAttributes: { ...OPTIONS.allowedAttributes, img: ['src', 'alt', 'title'] },
+  exclusiveFilter: (frame) => frame.tag === 'img' && !BLOG_IMAGE_SRC.test(frame.attribs.src || ''),
+}
+
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 export const looksLikeHtml = (value) => /<([a-z][a-z0-9]*)\b[^>]*>/i.test(value)
 
@@ -39,9 +48,9 @@ export function plainToHtml(text, asList) {
 }
 
 /** Returns clean HTML, or '' when there is no visible content. */
-export function cleanRichText(value, { asList = false } = {}) {
+export function cleanRichText(value, { asList = false, allowImages = false } = {}) {
   if (!value) return ''
-  const html = looksLikeHtml(value) ? sanitizeHtml(value, OPTIONS) : plainToHtml(value, asList)
+  const html = looksLikeHtml(value) ? sanitizeHtml(value, allowImages ? IMAGE_OPTIONS : OPTIONS) : plainToHtml(value, asList)
   const visible = html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
-  return visible || /<(table|hr)\b/i.test(html) ? html : ''
+  return visible || /<(table|hr|img)\b/i.test(html) ? html : ''
 }

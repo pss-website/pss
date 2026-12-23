@@ -24,6 +24,9 @@ services:
     build: ./server
     image: pss-website-api
     restart: unless-stopped
+    environment:
+      # Starting address of the admin pages; after that the admin changes it in Security.
+      ADMIN_PATH: ${ADMIN_PATH:-pss-admin}
     volumes:
       - pss-data:/data # database, uploads, admin account: back this up
 

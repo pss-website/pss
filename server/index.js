@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url'
 import { openDatabase } from './db.js'
 import { contentRoutes } from './content.js'
 import { createAuth } from './auth.js'
+import { blogRoutes } from './blog.js'
+import { eventRoutes } from './events.js'
+import { checkinRoutes } from './checkin.js'
 import {
   APPLICATION_STATUSES,
   hasErrors,
@@ -27,19 +30,12 @@ try {
 }
 
 const PORT = Number(process.env.PORT) || 3000
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || ''
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || ''
 const DATA_DIR = path.resolve(__dirname, process.env.DATA_DIR || 'data')
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:5173')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean)
-
-if (!ADMIN_USERNAME || !ADMIN_PASSWORD_HASH) {
-  console.error('No admin account is set up. Run "npm run set-admin" (in server/) to choose a username and password.')
-  process.exit(1)
-}
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
 const db = openDatabase(DATA_DIR)
@@ -71,11 +67,19 @@ function removeFile(name) {
 }
 
 // Admin sign-in (username + password) and the check used by every admin route.
-const { requireAdmin, router: authRoutes } = createAuth({
+// An account from the older setup (ADMIN_USERNAME / ADMIN_PASSWORD_HASH in .env) is moved into
+// the database the first time.
+const { requireAdmin, isAdmin, router: authRoutes, hasAccount } = createAuth({
   db,
-  username: ADMIN_USERNAME,
-  passwordHash: ADMIN_PASSWORD_HASH,
+  legacyUsername: process.env.ADMIN_USERNAME || '',
+  legacyPasswordHash: process.env.ADMIN_PASSWORD_HASH || '',
+  // Starting address of the admin pages; after that the admin changes it in Security.
+  initialAdminPath: process.env.ADMIN_PATH || 'admin',
 })
+if (!hasAccount()) {
+  console.error('No admin account is set up. Run "npm run set-admin" (in server/) to choose a username and password.')
+  process.exit(1)
+}
 app.use('/api', authRoutes)
 
 // Simple in-memory limit: at most 5 successful applications per IP per 10 minutes.
@@ -269,6 +273,10 @@ app.use('/api/admin', admin)
 
 // Editable page text and images (see content.js).
 app.use('/api', contentRoutes({ db, requireAdmin, mediaDir: path.join(DATA_DIR, 'media') }))
+app.use('/api', blogRoutes({ db, requireAdmin, blogDir: path.join(DATA_DIR, 'blog') }))
+const checkin = checkinRoutes({ db, isAdmin })
+app.use('/api', eventRoutes({ db, requireAdmin, eventsDir: path.join(DATA_DIR, 'events'), onPinChange: checkin.forgetEvent }))
+app.use('/api', checkin.router)
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
 
