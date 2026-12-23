@@ -114,9 +114,31 @@
             <p v-if="!days.length" class="mt-8 text-slate-500">—</p>
 
             <!-- Footer -->
-            <footer class="mt-10 pt-3 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-[8pt] text-slate-400">
-                <span>Promoting Skills for Success · info@promotingskillsforsuccess.org · facebook.com/pss.cam</span>
-                <span>{{ pageUrl }}</span>
+            <footer class="doc-footer mt-10">
+                <div class="brand-bar h-[2px] rounded-full mb-4"></div>
+                <div class="flex items-stretch gap-5">
+                    <!-- Event online -->
+                    <div class="flex-1 min-w-0 flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                        <img v-if="qr" :src="qr" alt="" class="w-[20mm] h-[20mm] flex-shrink-0 rounded-md bg-white p-1 border border-slate-200" />
+                        <div class="min-w-0">
+                            <p class="text-[7.5pt] font-black uppercase tracking-[0.18em] text-[#00AEEF]">{{ tl('events.pdf.online_title') }}</p>
+                            <p class="mt-1 text-[9pt] font-semibold text-slate-700 leading-snug">{{ tl('events.pdf.online_text') }}</p>
+                            <p class="mt-1 text-[8pt] text-slate-500 break-all leading-snug">{{ shortUrl }}</p>
+                        </div>
+                    </div>
+                    <!-- Contact -->
+                    <div class="w-[62mm] flex-shrink-0 flex flex-col justify-center">
+                        <div class="flex items-center gap-2 mb-2">
+                            <img :src="logo" alt="" class="w-6 h-6 object-contain" />
+                            <p class="text-[9pt] font-black text-slate-900 leading-tight">Promoting Skills for Success</p>
+                        </div>
+                        <ul class="space-y-1 text-[8pt] text-slate-600">
+                            <li class="flex items-center gap-2"><Mail class="w-3 h-3 text-[#00AEEF] flex-shrink-0" />info@promotingskillsforsuccess.org</li>
+                            <li class="flex items-center gap-2"><Globe class="w-3 h-3 text-[#00AEEF] flex-shrink-0" />www.promotingskillsforsuccess.org</li>
+                            <li class="flex items-center gap-2"><FacebookIcon class="w-3 h-3 text-[#00AEEF] flex-shrink-0" />facebook.com/pss.cam</li>
+                        </ul>
+                    </div>
+                </div>
             </footer>
         </article>
     </div>
@@ -126,7 +148,9 @@
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, FileDown } from 'lucide-vue-next'
+import QRCode from 'qrcode'
+import { ArrowLeft, FileDown, Globe, Mail } from 'lucide-vue-next'
+import FacebookIcon from '@/components/common/FacebookIcon.vue'
 import { getEvent } from '@/services/eventsApi'
 import { agendaPeriods, dateRange, dayCount, dayDate, objectivesOf, timeRange } from '@/components/events/events'
 import logo from '@/assets/images/pss_logo.png'
@@ -146,6 +170,12 @@ const text = (field) => (field ? field[lang.value] || field.en || '' : '')
 const ev = ref(null)
 const loading = ref(true)
 const pageUrl = computed(() => `${window.location.origin}${import.meta.env.BASE_URL}events/${route.params.slug}`.replace(/([^:])\/\//g, '$1/'))
+
+const shortUrl = computed(() => pageUrl.value.replace(/^https?:\/\//, ''))
+const qr = ref('')
+watch(pageUrl, async (url) => {
+    try { qr.value = await QRCode.toDataURL(url, { width: 240, margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0f172a', light: '#ffffff' } }) } catch { qr.value = '' }
+}, { immediate: true })
 
 const totalDays = computed(() => (ev.value ? dayCount(ev.value) : 1))
 const days = computed(() => {
@@ -253,7 +283,8 @@ onBeforeUnmount(() => { document.title = oldTitle })
         print-color-adjust: exact;
     }
     .agenda-print .row,
-    .agenda-print .facts {
+    .agenda-print .facts,
+    .agenda-print .doc-footer {
         break-inside: avoid;
     }
     .agenda-print tr.period {

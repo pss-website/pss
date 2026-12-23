@@ -588,7 +588,9 @@
       "time": "Time",
       "venue": "Venue",
       "session": "Session",
-      "who": "Facilitator / room"
+      "who": "Facilitator / room",
+      "online_title": "View this event online",
+      "online_text": "Scan the code for the latest details and to register."
     },
     "register": {
       "title": "Register",

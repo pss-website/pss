@@ -582,7 +582,9 @@
       "time": "Heure",
       "venue": "Lieu",
       "session": "Session",
-      "who": "Intervenant / salle"
+      "who": "Intervenant / salle",
+      "online_title": "Voir cet événement en ligne",
+      "online_text": "Scannez le code pour les dernières infos et pour vous inscrire."
     },
     "register": {
       "title": "Inscription",
