@@ -1,10 +1,13 @@
 // Routes for editable page content: text (all languages) and replaceable images/documents.
 import express from 'express'
-import { getSetting } from './db.js'
+import { getSetting, setSetting } from './db.js'
 import multer from 'multer'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+
+/** The Get Involved page is off until the admin switches it on (setting get_involved_enabled). */
+const getInvolvedEnabled = (db) => getSetting(db, 'get_involved_enabled', '0') === '1'
 
 export const LOCALES = ['en', 'fr', 'kh']
 const KEY_RE = /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$/
@@ -213,6 +216,7 @@ export function contentRoutes({ db, requireAdmin, mediaDir }) {
     const settings = {
       blog: getSetting(db, 'blog_enabled', '0') === '1',
       events: getSetting(db, 'blog_enabled', '0') === '1', // one switch for News & Events
+      getInvolved: getInvolvedEnabled(db), // the Get Involved / Donate page
     }
     res.set('Cache-Control', 'no-cache')
     res.json({ version, texts, media, lists, settings })
@@ -233,6 +237,13 @@ export function contentRoutes({ db, requireAdmin, mediaDir }) {
 
   const admin = express.Router()
   admin.use(requireAdmin)
+
+  // Body: { enabled: true|false }. Shows or hides the Get Involved page and its Donate buttons.
+  admin.put('/settings/get-involved', express.json(), (req, res) => {
+    if (typeof req.body?.enabled !== 'boolean') return res.status(400).json({ error: 'enabled must be true or false' })
+    setSetting(db, 'get_involved_enabled', req.body.enabled ? '1' : '0')
+    res.json({ enabled: getInvolvedEnabled(db) })
+  })
 
   // Body: { changes: [{ locale, key, value }] }. value null (or missing) = restore the built-in text.
   admin.put('/content', express.json({ limit: '2mb' }), (req, res) => {

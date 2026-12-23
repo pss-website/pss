@@ -48,7 +48,7 @@
                 {{ t("common.navbar.impact") }}
               </router-link>
             </li>
-            <li>
+            <li v-if="siteSettings.getInvolved">
               <router-link to="/get-involved"
                 class="text-slate-50 hover:text-slate-300 transition-colors duration-200 text-sm">
                 {{ t("common.navbar.get_involved") }}

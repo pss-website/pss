@@ -11,6 +11,7 @@
                     <div class="flex flex-wrap gap-2">
                         <router-link :to="{ name: 'admin-content' }" :class="ghostBtn">Website content</router-link>
                         <router-link :to="{ name: 'admin-career' }" :class="ghostBtn">Careers</router-link>
+                        <AdminMessagesLink />
                         <button type="button" :class="ghostBtn" @click="securityOpen = true">Security</button>
                         <button type="button" :class="ghostBtn" @click="logout">Sign out</button>
                     </div>
@@ -74,6 +75,7 @@ import { blogAdmin } from '@/services/blogApi'
 import { adminToken as token, signOut } from '@/services/adminAuth'
 import { siteSettings } from '@/content'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
+import AdminMessagesLink from '@/components/admin/AdminMessagesLink.vue'
 import SecurityDialog from '@/components/admin/SecurityDialog.vue'
 import AdminBlogView from './AdminBlogView.vue'
 import AdminEventsView from './AdminEventsView.vue'

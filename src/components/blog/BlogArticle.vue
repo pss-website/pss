@@ -52,7 +52,7 @@
         <div :class="wide ? 'max-w-7xl mx-auto px-6 py-12 md:py-16 lg:grid lg:grid-cols-[3rem_minmax(0,1fr)_17rem] xl:grid-cols-[3rem_minmax(0,1fr)_19rem] lg:gap-10 xl:gap-14' : 'py-10'">
             <!-- Share rail -->
             <aside v-if="wide && shareUrl" class="hidden lg:block">
-                <div class="sticky top-36 flex flex-col items-center gap-3">
+                <div class="sticky top-36 z-10 flex flex-col items-center gap-3">
                     <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 [writing-mode:vertical-rl] rotate-180 mb-1">{{ t('blog.post.share') }}</span>
                     <a v-for="s in shareLinks" :key="s.name" :href="s.href" target="_blank" rel="noopener noreferrer" :aria-label="s.name" :title="s.name"
                         class="w-11 h-11 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:text-white hover:border-transparent transition" :class="s.hover">
@@ -63,6 +63,14 @@
                         :class="copied ? 'bg-green-500 border-green-500 text-white' : 'border-slate-200 text-slate-500 hover:bg-slate-900 hover:border-slate-900 hover:text-white'">
                         <component :is="copied ? Check : LinkIcon" class="w-4 h-4" />
                     </button>
+                    <template v-if="siteSettings.getInvolved">
+                        <span class="w-6 h-px bg-slate-200 my-1" aria-hidden="true"></span>
+                        <router-link to="/get-involved" class="rail-donate group relative w-11 h-11 rounded-full flex items-center justify-center text-white"
+                            :aria-label="t('common.navbar.donate')">
+                            <Heart class="rail-heart w-4 h-4" fill="currentColor" stroke-width="0" />
+                            <span class="pointer-events-none absolute left-full ml-3 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 transition">{{ t('common.navbar.donate_short') }}</span>
+                        </router-link>
+                    </template>
                 </div>
             </aside>
 
@@ -107,6 +115,11 @@
                         <component :is="copied ? Check : LinkIcon" class="w-4 h-4" />
                         <span aria-live="polite">{{ copied ? t('blog.post.copied') : t('blog.post.copy_link') }}</span>
                     </button>
+                    <router-link v-if="siteSettings.getInvolved" to="/get-involved"
+                        class="rail-donate inline-flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-full text-white text-sm font-bold">
+                        <span class="w-7 h-7 rounded-full bg-white text-orange-500 flex items-center justify-center"><Heart class="rail-heart w-3.5 h-3.5" fill="currentColor" stroke-width="0" /></span>
+                        {{ t('common.navbar.donate_short') }}
+                    </router-link>
                 </div>
 
                 <!-- Author -->
@@ -157,8 +170,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-    ArrowDown, ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Images, Link as LinkIcon, Send,
+    ArrowDown, ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Heart, Images, Link as LinkIcon, Send,
 } from 'lucide-vue-next'
+import { siteSettings } from '@/content'
 import FacebookIcon from '@/components/common/FacebookIcon.vue'
 import { formatDay } from '@/components/career/dates'
 import { imageUrl } from '@/services/blogApi'
@@ -297,3 +311,36 @@ async function copyLink() {
 }
 
 </script>
+
+<style scoped>
+/* Donate next to the share buttons */
+.rail-donate {
+    background: linear-gradient(135deg, #ffb35c 0%, #ff9933 45%, #ff7a1a 100%);
+    box-shadow: 0 8px 18px -8px rgb(194 65 12 / 0.7);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.rail-donate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px -8px rgb(194 65 12 / 0.8);
+}
+.rail-donate:focus-visible {
+    outline: 3px solid #ff9933;
+    outline-offset: 3px;
+}
+.rail-heart {
+    animation: rail-beat 2.4s ease-in-out infinite;
+}
+.rail-donate:hover .rail-heart {
+    animation-duration: 0.9s;
+}
+@keyframes rail-beat {
+    0%, 40%, 100% { transform: scale(1); }
+    10% { transform: scale(1.2); }
+    20% { transform: scale(0.95); }
+    30% { transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rail-heart { animation: none; }
+    .rail-donate, .rail-donate:hover { transition: none; transform: none; }
+}
+</style>

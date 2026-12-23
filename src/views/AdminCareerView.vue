@@ -21,6 +21,7 @@
                         </button>
                         <router-link :to="{ name: 'admin-content' }" :class="ghostBtn">Website content</router-link>
                         <router-link :to="{ name: 'admin-blog' }" :class="ghostBtn">News &amp; Events</router-link>
+                        <AdminMessagesLink />
                         <button type="button" :class="ghostBtn" @click="securityOpen = true">Security</button>
                         <button type="button" :class="ghostBtn" @click="logout">Sign out</button>
                     </div>
@@ -338,6 +339,7 @@ import {
 import { admin, ApiError } from '@/services/careerApi'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
+import AdminMessagesLink from '@/components/admin/AdminMessagesLink.vue'
 import SecurityDialog from '@/components/admin/SecurityDialog.vue'
 import RichTextEditor from '@/components/admin/RichTextEditor.vue'
 

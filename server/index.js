@@ -12,6 +12,7 @@ import { createAuth } from './auth.js'
 import { blogRoutes } from './blog.js'
 import { eventRoutes } from './events.js'
 import { checkinRoutes } from './checkin.js'
+import { messageRoutes } from './messages.js'
 import {
   APPLICATION_STATUSES,
   hasErrors,
@@ -277,6 +278,7 @@ app.use('/api', blogRoutes({ db, requireAdmin, blogDir: path.join(DATA_DIR, 'blo
 const checkin = checkinRoutes({ db, isAdmin })
 app.use('/api', eventRoutes({ db, requireAdmin, eventsDir: path.join(DATA_DIR, 'events'), onPinChange: checkin.forgetEvent }))
 app.use('/api', checkin.router)
+app.use('/api', messageRoutes({ db, requireAdmin }))
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
 

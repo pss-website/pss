@@ -349,6 +349,7 @@ changed ([Change the admin address](#change-the-admin-address)), and sign in. On
 | -------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
 | Website content      | `/pss-admin/content` | Edit any text on any page in English, Khmer and French; replace images and PDFs; edit the team, partner logos, alumni stories, programs and impacts |
 | Careers              | `/pss-admin/careers` | Post, edit, hide and delete jobs; read applications and download CVs                              |
+| Messages             | `/pss-admin/messages` | Read messages sent from the Contact page form, reply by email, mark them done, delete them |
 | News & Events        | `/pss-admin/blog`    | One on/off switch for both. **News** tab: write posts in English, Khmer and French, manage categories. **Events** tab: create events with an agenda, see who registered, mark who came, export to Excel |
 
 Good to know:
@@ -365,6 +366,23 @@ Good to know:
   can still open them to preview (a dark "Preview" bar shows at the bottom). Switching it **on**
   shows "News & Events" in the menu (with News and Events under it) and both links in the footer
   at once. Switching off again hides them; nothing is deleted.
+- **Messages:** the Contact page form saves each message on the server. **Messages** in the
+  admin menu shows how many are new (a red bubble, the number in the browser tab title, and a pop-up
+  when one arrives while the admin is open; it checks every 30 seconds). Opening a message marks it read; **Reply by email** opens
+  your email app with the sender's address and their message quoted (the website itself sends no
+  emails, so nobody is notified: check Messages regularly). **Mark as done** when it is handled,
+  and delete messages you no longer need. Spam protection: 5 messages per visitor per 10 minutes,
+  200 per hour in total. Messages sent within seconds of opening the page with a hidden field filled
+  in (what bots do) go to the **Spam** filter instead of the inbox: they are kept, and **Not spam**
+  moves one back.
+- **Get Involved / Donate on/off:** the donation page (`/get-involved`) is reached from the orange
+  **Donate** button in the top bar (a heart on phones), a floating **Donate** button that appears
+  bottom right when visitors scroll, the footer link and the home page button (it is not in the
+  menu). In **Website content** > **Page text** > **Get Involved**, the switch at the top hides
+  all of them, and
+  `/get-involved` shows "page not found", also when signed in; **Preview page** next to the switch
+  shows it to the admin only. It is **off**
+  by default: switch it on when the page is ready. The text and QR code are kept while it is off.
 - **Blog posts:** a **Draft** is hidden; **Published** shows from the publish date (a later date
   schedules the post). English title and text are required; Khmer and French are optional and
   fall back to English. Optional cover image, images inside the text (up to 8 MB each). Events
@@ -518,7 +536,8 @@ In local development the same data is in `server/data/` (ignored by git).
 | `blog_categories` | Blog categories (names in 3 languages, colour, order)                 |
 | `events`       | Events (texts in 3 languages, dates, place, agenda, registration settings, check-in PIN) |
 | `event_registrations` | People who registered (name, gender, phone, email, organisation, position, answers, status, check-in time) |
-| `settings`     | Site switches (`blog_enabled`: the News & Events switch)                  |
+| `contact_messages` | Messages from the Contact page (name, email, subject, message, status new / read / done) |
+| `settings`     | Site switches (`blog_enabled`: News & Events; `get_involved_enabled`: Get Involved / Donate) |
 | `admin_account` | The admin username, password hash, two-step secret and admin address (one row) |
 | `sessions`     | Admin sign-ins                                                            |
 

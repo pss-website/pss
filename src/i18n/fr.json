@@ -18,7 +18,9 @@
       "news_events": "Actualités & Événements",
       "news": "Actualités",
       "contact": "Contact",
-      "donate": "Faire un Don"
+      "donate": "Faire un Don",
+      "donate_short": "Faire un don",
+      "donate_tagline": "Soutenez l’avenir d’un jeune"
     },
     "footer": {
       "quick_links": "Liens Rapides",
@@ -409,7 +411,36 @@
       "subject_option_1": "Renseignement Général",
       "subject_option_2": "Opportunités de Bénévolat",
       "subject_option_3": "Opportunités de Partenariat",
-      "subject_option_4": "Questions sur les Dons"
+      "subject_option_4": "Questions sur les Dons",
+      "title": "Envoyez-nous un message",
+      "subtitle": "Écrivez-nous ici et nous vous répondrons par e-mail.",
+      "name_placeholder": "Votre nom complet",
+      "email_placeholder": "Votre adresse e-mail",
+      "message_placeholder": "Comment pouvons-nous vous aider ?",
+      "required": "Veuillez remplir ce champ.",
+      "email_invalid": "Veuillez saisir une adresse e-mail valide.",
+      "sent_title": "Merci, votre message a été envoyé",
+      "sent_text": "Notre équipe le lira et vous répondra dès que possible à cette adresse :",
+      "again": "Écrire un autre message",
+      "privacy": "Nous utilisons vos informations uniquement pour répondre à votre message.",
+      "sending": "Envoi...",
+      "error_send": "Votre message n’a pas pu être envoyé. Veuillez réessayer, ou écrivez-nous à",
+      "error_rate": "Vous avez envoyé plusieurs messages en peu de temps. Veuillez patienter quelques minutes et réessayer."
+    },
+    "methods": {
+      "title": "Comment nous joindre",
+      "call": "Appelez-nous",
+      "call_action": "Appeler",
+      "email": "Écrivez-nous",
+      "email_action": "Envoyer un e-mail",
+      "visit": "Venez nous voir",
+      "visit_action": "Itinéraire",
+      "facebook": "Facebook",
+      "facebook_action": "Envoyez-nous un message"
+    },
+    "map": {
+      "title": "Nous trouver",
+      "open": "Ouvrir dans Google Maps"
     }
   },
   "notFound": {

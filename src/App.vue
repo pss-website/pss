@@ -13,7 +13,8 @@
       <button
         v-show="showButton && !$route.meta.bare"
         @click="scrollToTop"
-        class="fixed bottom-8 right-8 z-50 p-4 rounded-full bg-primary text-white shadow-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center"
+        :class="showDonate ? 'bottom-24 right-5 sm:bottom-28 sm:right-8' : 'bottom-8 right-8'"
+        class="fixed z-50 p-4 rounded-full bg-primary text-white shadow-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center"
         aria-label="Back to top"
       >
         <svg 
@@ -28,17 +29,26 @@
       </button>
     </Transition>
 
+    <FloatingDonate :show="showDonate" />
+
     <PwaPrompt v-if="!$route.meta.bare" />
 
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { useRoute } from 'vue-router';
 import Navbar from './components/common/Navbar.vue';
+import FloatingDonate from './components/common/FloatingDonate.vue';
+import { siteSettings } from './content';
 import PwaPrompt from './components/common/PwaPrompt.vue';
 
 const showButton = ref(false);
+const route = useRoute();
+
+// Floating Donate button: once the visitor scrolls, on every public page except the Donate page itself.
+const showDonate = computed(() => showButton.value && siteSettings.getInvolved && !route.meta.bare && !route.meta.admin && route.name !== 'get-involved');
 
 const handleScroll = () => {
   showButton.value = window.scrollY > 300;

@@ -1,10 +1,10 @@
 <template>
     <div ref="navRef" class="relative">
         <nav class="flex w-full items-center justify-between text-white px-4 sm:px-8 md:px-24 xl:px-6 2xl:px-24 py-3 gap-4">
-            <div class="flex items-center gap-3 flex-shrink-0">
-                <img :src="$asset(ASSET_1)" alt="PSS Logo" class="w-10 h-10 sm:w-12 sm:h-12">
-                <div>
-                    <h1 class="font-bold text-base sm:text-lg leading-none">{{ t('common.pss.short_name') }}</h1>
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 xl:flex-shrink-0">
+                <img :src="$asset(ASSET_1)" alt="PSS Logo" class="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0">
+                <div class="min-w-0">
+                    <h1 class="font-bold text-[15px] sm:text-lg leading-tight sm:leading-none">{{ t('common.pss.short_name') }}</h1>
                     <p class="text-xs">{{ t('common.pss.name') }}</p>
                 </div>
             </div>
@@ -69,20 +69,20 @@
                     </Transition>
                 </div>
 
-                <router-link to="/get-involved"
-                    class="px-3 py-2 text-sm bg-secondary rounded-xl hover:bg-secondary-light transition-colors duration-300">
-                    {{ t('common.navbar.donate') }}
-                </router-link>
+                <DonateButton v-if="siteSettings.getInvolved" class="ml-1" />
             </div>
 
+            <div class="xl:hidden flex items-center gap-2 flex-shrink-0">
+            <DonateButton v-if="siteSettings.getInvolved" variant="compact" @navigate="closeMenu" />
             <button type="button" @click.stop="toggleMenu"
-                class="xl:hidden flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl hover:bg-primary-light transition duration-300 z-[110]">
+                class="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl hover:bg-primary-light transition duration-300 z-[110]">
                 <div class="relative w-6 h-6">
                     <span class="absolute block h-0.5 w-6 bg-white transform transition duration-300 ease-in-out" :class="isMenuOpen ? 'rotate-45 translate-y-2.5' : 'translate-y-1'"></span>
                     <span class="absolute block h-0.5 w-6 bg-white transform transition duration-300 ease-in-out translate-y-2.5" :class="isMenuOpen ? 'opacity-0' : 'opacity-100'"></span>
                     <span class="absolute block h-0.5 w-6 bg-white transform transition duration-300 ease-in-out" :class="isMenuOpen ? '-rotate-45 translate-y-2.5' : 'translate-y-4'"></span>
                 </div>
             </button>
+            </div>
         </nav>
 
         <Transition name="mobile-menu">
@@ -130,10 +130,6 @@
                         </div>
                     </Transition>
 
-                    <router-link to="/get-involved" @click="closeMenu"
-                        class="w-full px-4 py-3 bg-secondary text-center font-bold rounded-xl hover:brightness-110 transition-all duration-300 text-sm shadow-lg">
-                        {{ t('common.navbar.donate') }}
-                    </router-link>
                 </div>
             </div>
         </Transition>
@@ -150,6 +146,7 @@ import engFlag from '@/assets/images/icons/eng_flag.png'
 import khFlag from '@/assets/images/icons/kh_flag.png'
 import frFlag from '@/assets/images/icons/french_flag.png'
 import { siteSettings } from '@/content'
+import DonateButton from './DonateButton.vue'
 
 const { t, locale } = useI18n()
 const navRef = ref(null)
@@ -182,7 +179,6 @@ const menuItems = computed(() => [
     { to: '/team', label: 'common.navbar.team' },
     { to: '/programs', label: 'common.navbar.programs' },
     { to: '/impact', label: 'common.navbar.impact' },
-    { to: '/get-involved', label: 'common.navbar.get_involved' },
     ...newsAndEvents.value,
     { to: '/careers', label: 'common.navbar.career' },
     { to: '/contact', label: 'common.navbar.contact' },

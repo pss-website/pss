@@ -117,7 +117,7 @@ const router = createRouter({
 // address matches no page, the server is asked whether its first part is the admin address; if
 // so, the admin pages are added under it. See src/services/adminPath.js.
 
-const ADMIN_ROUTE_NAMES = ['admin-career', 'admin-content', 'admin-blog', 'admin-events', 'admin-root', 'admin-career-old']
+const ADMIN_ROUTE_NAMES = ['admin-career', 'admin-content', 'admin-blog', 'admin-events', 'admin-messages', 'admin-root', 'admin-career-old']
 
 /** Puts the admin pages at /<path> (replacing any earlier address). */
 export function setAdminRoutes(path) {
@@ -127,6 +127,7 @@ export function setAdminRoutes(path) {
   router.addRoute({ path: `${base}/content`, name: 'admin-content', component: () => import('../views/AdminContentView.vue'), meta: { admin: true } })
   router.addRoute({ path: `${base}/blog`, name: 'admin-blog', component: () => import('../views/AdminNewsEventsView.vue'), meta: { admin: true, tabs: 'news-events' } })
   router.addRoute({ path: `${base}/events`, name: 'admin-events', component: () => import('../views/AdminNewsEventsView.vue'), meta: { admin: true, tabs: 'news-events' } })
+  router.addRoute({ path: `${base}/messages`, name: 'admin-messages', component: () => import('../views/AdminMessagesView.vue'), meta: { admin: true } })
   router.addRoute({ path: base, name: 'admin-root', redirect: { name: 'admin-content' } })
   router.addRoute({ path: `${base}/career`, name: 'admin-career-old', redirect: { name: 'admin-career' } }) // old address
   adminBase.value = base

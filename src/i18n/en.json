@@ -18,7 +18,9 @@
       "news_events": "News & Events",
       "news": "News",
       "contact": "Contact",
-      "donate": "Donate Now"
+      "donate": "Donate Now",
+      "donate_short": "Donate",
+      "donate_tagline": "Support a student’s future"
     },
     "footer": {
       "quick_links": "Quick Links",
@@ -415,7 +417,36 @@
       "subject_option_1": "General Inquiry",
       "subject_option_2": "Volunteer Opportunities",
       "subject_option_3": "Partnership Opportunities",
-      "subject_option_4": "Donation Questions"
+      "subject_option_4": "Donation Questions",
+      "title": "Send us a message",
+      "subtitle": "Write to us here and we will reply to your email address.",
+      "name_placeholder": "Your full name",
+      "email_placeholder": "Your email address",
+      "message_placeholder": "How can we help you?",
+      "required": "Please fill in this field.",
+      "email_invalid": "Please enter a valid email address.",
+      "sent_title": "Thank you, your message was sent",
+      "sent_text": "Our team will read it and reply to your email address as soon as possible:",
+      "again": "Write another message",
+      "privacy": "We use your details only to reply to your message.",
+      "sending": "Sending...",
+      "error_send": "Your message could not be sent. Please try again, or email us at",
+      "error_rate": "You have sent several messages in a short time. Please wait a few minutes and try again."
+    },
+    "methods": {
+      "title": "How to reach us",
+      "call": "Call us",
+      "call_action": "Call now",
+      "email": "Email us",
+      "email_action": "Write to us",
+      "visit": "Visit us",
+      "visit_action": "Get directions",
+      "facebook": "Facebook",
+      "facebook_action": "Send us a message"
+    },
+    "map": {
+      "title": "Find us",
+      "open": "Open in Google Maps"
     }
   },
   "notFound": {

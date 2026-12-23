@@ -13,6 +13,7 @@
                         <button type="button" :class="tab === 'media' ? primaryBtn : ghostBtn" @click="setTab('media')">Images &amp; documents</button>
                         <router-link :to="{ name: 'admin-career' }" :class="ghostBtn">Careers</router-link>
                         <router-link :to="{ name: 'admin-blog' }" :class="ghostBtn">News &amp; Events</router-link>
+                        <AdminMessagesLink />
                         <button type="button" :class="ghostBtn" @click="securityOpen = true">Security</button>
                         <button type="button" :class="ghostBtn" @click="logout">Sign out</button>
                     </div>
@@ -32,11 +33,38 @@
                             class="w-full text-left px-3 py-2 rounded-xl text-sm font-bold transition flex justify-between items-center"
                             :class="section === s.id && !search ? 'bg-primary text-white' : 'hover:bg-slate-100'">
                             <span>{{ s.label }}</span>
+                            <span v-if="s.id === 'getInvolved' && !siteSettings.getInvolved" class="ml-auto mr-1.5 px-1.5 rounded-md text-[10px] font-black uppercase"
+                                :class="section === s.id && !search ? 'bg-white/20' : 'bg-slate-100 text-slate-500'">Off</span>
                             <span v-if="dirtyCount(s.id)" class="w-2 h-2 rounded-full bg-secondary" title="Unsaved changes"></span>
                         </button>
                     </nav>
 
                     <div class="space-y-5 min-w-0">
+                        <!-- Get Involved (the Donate page) can be switched off -->
+                        <section v-if="section === 'getInvolved' && !search" class="rounded-[1.5rem] border p-5 flex flex-col md:flex-row md:items-center gap-4 transition"
+                            :class="siteSettings.getInvolved ? 'bg-green-50/70 border-green-100' : 'bg-white border-slate-200'">
+                            <span class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" :class="siteSettings.getInvolved ? 'bg-green-500 text-white' : 'bg-slate-100 text-slate-500'">
+                                <component :is="siteSettings.getInvolved ? Eye : EyeOff" class="w-6 h-6" />
+                            </span>
+                            <div class="flex-1 min-w-0">
+                                <h2 class="font-black text-slate-900">{{ siteSettings.getInvolved ? 'Get Involved is on' : 'Get Involved is off' }}</h2>
+                                <p class="text-sm text-slate-600 mt-0.5">
+                                    <template v-if="siteSettings.getInvolved">Visitors see the Donate button in the top bar, the floating Donate button when they scroll, the footer link and the button on the home page.</template>
+                                    <template v-else>Hidden from visitors: no Donate buttons (top bar and floating), no footer link, no home page button, and /get-involved shows "page not found" (also when you are signed in). You can still edit it and use Preview page.</template>
+                                </p>
+                            </div>
+                            <router-link v-if="!siteSettings.getInvolved" :to="{ path: '/get-involved', query: { preview: '1' } }" :class="[ghostBtn, 'self-start md:self-auto whitespace-nowrap']">Preview page</router-link>
+                            <button type="button" role="switch" :aria-checked="siteSettings.getInvolved" :disabled="switchingGetInvolved" aria-label="Get Involved page on the website"
+                                class="self-start md:self-auto inline-flex items-center gap-3 pl-2 pr-4 py-2 rounded-2xl font-bold text-sm border transition disabled:opacity-60"
+                                :class="siteSettings.getInvolved ? 'bg-green-600 border-green-600 text-white hover:bg-green-700' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'"
+                                @click="toggleGetInvolved">
+                                <span class="relative w-11 h-6 rounded-full transition" :class="siteSettings.getInvolved ? 'bg-white/30' : 'bg-slate-200'">
+                                    <span class="absolute top-0.5 w-5 h-5 rounded-full shadow transition-all bg-white" :class="siteSettings.getInvolved ? 'left-[1.375rem]' : 'left-0.5'"></span>
+                                </span>
+                                {{ switchingGetInvolved ? 'Saving...' : siteSettings.getInvolved ? 'On' : 'Off' }}
+                            </button>
+                        </section>
+
                         <!-- Language tabs -->
                         <div class="flex flex-wrap items-center gap-3">
                             <div class="inline-flex bg-white border border-slate-200 rounded-2xl p-1 gap-1" role="tablist" aria-label="Language">
@@ -232,12 +260,13 @@ import { ApiError } from '@/services/api'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
 import SecurityDialog from '@/components/admin/SecurityDialog.vue'
-import { Eye, FileText, RotateCcw, Search, Upload } from 'lucide-vue-next'
+import { Eye, EyeOff, FileText, RotateCcw, Search, Upload } from 'lucide-vue-next'
 import {
-    ASSETS, LOCALES, asset, contentAdmin, defaultTexts, media, refreshContent, textOverrides,
+    ASSETS, LOCALES, asset, contentAdmin, defaultTexts, media, refreshContent, siteSettings, textOverrides,
 } from '@/content'
 import { LIST_TEXT_KEYS } from '@/content/lists'
 import AdminListsEditor from '@/components/admin/AdminListsEditor.vue'
+import AdminMessagesLink from '@/components/admin/AdminMessagesLink.vue'
 
 const SECTIONS = [
     { id: 'common', label: 'Navigation & footer', page: '/' },
@@ -293,6 +322,24 @@ function logout() {
 }
 
 const securityOpen = ref(false)
+
+// ---------- Get Involved on / off ----------
+
+const switchingGetInvolved = ref(false)
+async function toggleGetInvolved() {
+    const next = !siteSettings.getInvolved
+    if (!next && !confirm('Switch off Get Involved? Visitors will no longer see the page or the Donate button.')) return
+    switchingGetInvolved.value = true
+    try {
+        const { enabled } = await contentAdmin.setGetInvolved(token.value, next)
+        siteSettings.getInvolved = enabled // the menu updates at once
+        flash(enabled ? 'Get Involved is on: visitors can see it now.' : 'Get Involved is off: it is hidden from visitors.')
+    } catch (err) {
+        handleError(err)
+    } finally {
+        switchingGetInvolved.value = false
+    }
+}
 function onSecuritySessionExpired() {
     securityOpen.value = false
     signOut({ server: false })

@@ -30,7 +30,7 @@
           </p>
 
           <div class="hero-cta opacity-0 translate-y-4 pt-2">
-            <router-link 
+            <router-link v-if="siteSettings.getInvolved"
               to="/get-involved" 
               class="inline-block px-8 py-4 bg-secondary text-white rounded-xl hover:bg-secondary/80 hover:scale-105 transition-all duration-300 font-bold shadow-lg shadow-secondary/20"
             >
@@ -55,6 +55,7 @@
 import ASSET_1 from '@/assets/images/bg_hero.webp'
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { siteSettings } from '@/content';
 
 const { t } = useI18n();
 
