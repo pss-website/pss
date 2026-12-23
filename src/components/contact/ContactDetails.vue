@@ -1,7 +1,7 @@
 <template>
     <!-- Four ways to reach PSS in one panel, each section a one-tap action. -->
     <section class="relative px-6 -mt-10 md:-mt-14 max-w-7xl mx-auto" :aria-label="t('contact.methods.title')">
-        <div class="rounded-3xl bg-white border border-slate-200/70 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.28)] overflow-hidden
+        <div class="rounded-3xl bg-white border border-slate-200/70 shadow-panel overflow-hidden
                     grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[0.85fr_1.3fr_1.45fr_1fr]
                     divide-y divide-slate-100 sm:divide-y-0 xl:divide-x">
             <a v-for="(m, i) in methods" :key="m.id" :href="m.href" :target="m.external ? '_blank' : undefined"

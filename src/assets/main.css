@@ -14,6 +14,14 @@
   --color-text-secondary: #4b5563;
   --color-text-muted: #9ca3af;
   --color-text-light: #ffffff;
+
+  /* shadow scale: one soft, neutral system for cards, panels, floating bits and buttons */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 4px 12px -4px rgb(15 23 42 / 0.08);
+  --shadow-card-hover: 0 2px 4px 0 rgb(15 23 42 / 0.04), 0 16px 32px -12px rgb(15 23 42 / 0.16);
+  --shadow-panel: 0 1px 3px 0 rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.12);
+  --shadow-float: 0 4px 8px -2px rgb(15 23 42 / 0.06), 0 20px 40px -16px rgb(15 23 42 / 0.22);
+  --shadow-btn: 0 1px 2px 0 rgb(15 23 42 / 0.10), 0 4px 10px -4px rgb(15 23 42 / 0.18);
+  --shadow-btn-hover: 0 2px 4px 0 rgb(15 23 42 / 0.10), 0 10px 20px -8px rgb(15 23 42 / 0.26);
 }
 
 * {

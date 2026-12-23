@@ -17,18 +17,18 @@
                     {{ t('career.hero.subtitle') }}
                 </p>
                 <a href="#open-positions" @click.prevent="scrollToJobs"
-                    class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-secondary text-white font-bold shadow-lg shadow-orange-200 hover:bg-secondary-light hover:-translate-y-0.5 transition">
+                    class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-secondary text-white font-bold shadow-btn hover:shadow-btn-hover hover:bg-secondary-light hover:-translate-y-0.5 transition">
                     {{ t('career.hero.cta') }} <ArrowDown class="w-4 h-4" />
                 </a>
             </div>
 
             <div class="relative max-w-xl mx-auto w-full lg:pl-6">
-                <img :src="$asset(mainImage)" alt="" class="w-full aspect-[4/3] object-cover rounded-[2rem] md:rounded-[2.5rem] shadow-2xl shadow-slate-200" />
+                <img :src="$asset(mainImage)" alt="" class="w-full aspect-[4/3] object-cover rounded-[2rem] md:rounded-[2.5rem] shadow-float" />
                 <img :src="$asset(sideImage)" alt=""
-                    class="hidden sm:block absolute -bottom-10 -left-4 lg:-left-6 w-44 md:w-52 aspect-[4/3] object-cover rounded-3xl border-[6px] border-white shadow-xl" />
+                    class="hidden sm:block absolute -bottom-10 -left-4 lg:-left-6 w-44 md:w-52 aspect-[4/3] object-cover rounded-3xl border-[6px] border-white shadow-float" />
 
                 <div v-if="count !== null"
-                    class="absolute -top-6 right-4 md:-right-4 bg-white rounded-3xl shadow-xl shadow-slate-200/70 px-5 py-4 flex items-center gap-3">
+                    class="absolute -top-6 right-4 md:-right-4 bg-white rounded-3xl shadow-float px-5 py-4 flex items-center gap-3">
                     <span class="w-11 h-11 rounded-2xl bg-sky-50 text-[#00AEEF] flex items-center justify-center">
                         <Briefcase class="w-5 h-5" />
                     </span>

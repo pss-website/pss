@@ -33,7 +33,7 @@
 
                 <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold" :class="post.cover ? 'text-white/80' : 'text-slate-500'">
                     <span class="inline-flex items-center gap-3">
-                        <img :src="logo" alt="" class="w-10 h-10 rounded-full bg-white p-0.5 shadow" />
+                        <img :src="logo" alt="" class="w-10 h-10 rounded-full bg-white p-0.5 shadow-sm" />
                         <span class="leading-tight">
                             <span class="block text-[11px] uppercase tracking-wider opacity-70">{{ t('blog.post.published_by') }}</span>
                             <span class="font-bold" :class="post.cover ? 'text-white' : 'text-slate-800'">PSS Cambodia</span>

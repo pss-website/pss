@@ -1,5 +1,5 @@
 <template>
-    <div class="relative overflow-hidden bg-slate-50 rounded-[2rem] md:rounded-[2.5rem] border border-slate-100">
+    <div class="relative overflow-hidden bg-white rounded-3xl border border-slate-200/70 shadow-panel">
         <div class="h-1.5 bg-gradient-to-r from-[#00AEEF] via-sky-400 to-[#F6A240]" aria-hidden="true"></div>
 
         <div v-if="submitted" class="text-center px-8 py-14" role="status">
@@ -16,7 +16,7 @@
 
         <form v-else class="p-6 md:p-10 space-y-6" novalidate @submit.prevent="submit">
             <div class="flex items-start gap-4">
-                <span class="w-12 h-12 rounded-2xl bg-white text-[#F6A240] shadow-sm flex items-center justify-center flex-shrink-0">
+                <span class="w-12 h-12 rounded-2xl bg-orange-50 text-[#F6A240] flex items-center justify-center flex-shrink-0">
                     <Send class="w-5 h-5" />
                 </span>
                 <div>
@@ -94,7 +94,7 @@
             </p>
 
             <button type="submit" :disabled="submitting"
-                class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-secondary text-white font-bold text-lg shadow-lg shadow-orange-200 hover:bg-secondary-light hover:-translate-y-0.5 transition disabled:opacity-60 disabled:hover:translate-y-0">
+                class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-secondary text-white font-bold text-lg shadow-btn hover:shadow-btn-hover hover:bg-secondary-light hover:-translate-y-0.5 transition disabled:opacity-60 disabled:hover:translate-y-0">
                 <LoaderCircle v-if="submitting" class="w-5 h-5 animate-spin" />
                 <Send v-else class="w-5 h-5" />
                 {{ submitting ? t('career.form.submitting') : t('career.form.submit') }}

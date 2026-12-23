@@ -16,7 +16,7 @@
                         {{ t('events.detail.back') }}
                     </router-link>
                     <div class="flex flex-col md:flex-row md:items-end gap-6 md:gap-10">
-                        <div class="w-24 flex-shrink-0 rounded-3xl bg-white text-center overflow-hidden shadow-2xl">
+                        <div class="w-24 flex-shrink-0 rounded-3xl bg-white text-center overflow-hidden shadow-float">
                             <p class="bg-[#F6A240] text-white text-xs font-black uppercase tracking-widest py-1.5">{{ tile.month }}</p>
                             <p class="text-4xl font-black text-slate-900 leading-none pt-3">{{ tile.day }}</p>
                             <p class="text-xs font-bold text-slate-400 uppercase pb-3 pt-1">{{ tile.weekday }}</p>
@@ -39,7 +39,7 @@
             <div class="px-6 py-10 md:py-16 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] gap-10 lg:gap-14 items-start">
                 <!-- Key facts (first on phones) -->
                 <aside class="lg:order-2 lg:sticky lg:top-28 space-y-4">
-                    <div class="rounded-[1.75rem] border border-slate-100 bg-white shadow-xl shadow-slate-200/50 overflow-hidden">
+                    <div class="rounded-[1.75rem] border border-slate-100 bg-white shadow-panel overflow-hidden">
                         <dl class="p-6 space-y-5">
                             <div class="flex gap-4">
                                 <span :class="factIcon"><CalendarDays class="w-5 h-5" /></span>
@@ -84,7 +84,7 @@
                         </dl>
                         <div class="px-6 pb-6 space-y-3">
                             <a v-if="['open', 'waitlist'].includes(reg.state)" href="#register" @click.prevent="toRegister"
-                                class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F6A240] text-white font-black shadow-lg shadow-orange-200 hover:-translate-y-0.5 transition">
+                                class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#F6A240] text-white font-black shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 transition">
                                 <Ticket class="w-5 h-5" /> {{ reg.state === 'waitlist' ? t('events.register.submit_waitlist') : t('events.list.register') }}
                             </a>
                             <div v-if="!ev.past" class="relative" data-cal-menu>
@@ -122,6 +122,9 @@
                     <RegisterForm :key="ev.slug" :event="ev" :calendar="calendar" :disabled="draft" @refresh="load(true)" @registered="load(true)" />
                 </div>
             </div>
+
+            <!-- ============ Related events ============ -->
+            <RelatedEvents :key="`related-${ev.slug}`" :event="ev" />
         </template>
 
         <!-- ============ Loading / not found / error ============ -->
@@ -171,6 +174,7 @@ import NotFound from '@/views/NotFound.vue'
 import PreviewBanner from '@/components/blog/PreviewBanner.vue'
 import RegisterForm from '@/components/events/RegisterForm.vue'
 import AgendaView from '@/components/events/AgendaView.vue'
+import RelatedEvents from '@/components/events/RelatedEvents.vue'
 import {
     colorOf, dateRange, dateTile, downloadIcs, fillOf, googleCalendarUrl, pick, regBadge, shortDate, timeRange,
 } from '@/components/events/events'

@@ -20,7 +20,7 @@
             <button v-for="d in days" :id="`agenda-tab-${d.n}`" :key="d.n" type="button" role="tab" :aria-selected="day === d.n" :aria-controls="`agenda-day-${d.n}`"
                 :tabindex="day === d.n ? 0 : -1"
                 class="flex-shrink-0 text-left rounded-2xl border px-5 py-3 transition min-w-[8.5rem]"
-                :class="day === d.n ? 'bg-slate-900 border-slate-900 text-white shadow-lg shadow-slate-300/50' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'"
+                :class="day === d.n ? 'bg-slate-900 border-slate-900 text-white shadow-btn' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'"
                 @click="day = d.n" @keydown="onTabKey">
                 <span class="block text-xs font-black uppercase tracking-widest" :class="day === d.n ? 'text-[#F6A240]' : 'text-[#00AEEF]'">{{ t('events.detail.day') }} {{ d.n }}</span>
                 <span class="block font-bold mt-0.5 first-letter:uppercase">{{ dayLabel(d.date, locale) }}</span>

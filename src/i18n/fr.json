@@ -567,7 +567,10 @@
       "afternoon": "Après-midi",
       "evening": "Soir",
       "objectives": "Objectifs",
-      "download_pdf": "Télécharger le PDF"
+      "download_pdf": "Télécharger le PDF",
+      "related_title": "Autres événements",
+      "related_subtitle": "D’autres ateliers et formations qui pourraient vous intéresser.",
+      "related_all": "Tous les événements"
     },
     "pdf": {
       "title": "Programme",
@@ -687,7 +690,14 @@
       "or_email": "Vous préférez l'e-mail ?",
       "email_text": "Vous pouvez aussi envoyer votre CV et votre lettre de motivation à",
       "email_subject": "Candidature",
-      "email_button": "Envoyer par e-mail"
+      "email_button": "Envoyer par e-mail",
+      "share": "Partager cette offre",
+      "copy_link": "Copier le lien",
+      "link_copied": "Lien copié",
+      "apply_before": "Postuler avant le",
+      "closes_today": "Se termine aujourd’hui",
+      "days_to_apply": "jours pour postuler",
+      "job_details": "Détails du poste"
     },
     "form": {
       "full_name": "Nom complet",

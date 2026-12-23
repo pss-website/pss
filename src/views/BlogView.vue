@@ -148,7 +148,7 @@
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <a :href="facebook.url.value" target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-slate-900 font-bold shadow-lg hover:-translate-y-0.5 transition">
+                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-slate-900 font-bold shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 transition">
                         <FacebookIcon class="w-5 h-5 text-[#1877F2]" /> {{ t('blog.cta.button') }}
                     </a>
                     <router-link to="/contact"

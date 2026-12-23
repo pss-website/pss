@@ -1,5 +1,5 @@
 <template>
-    <div id="register" class="scroll-mt-28 rounded-[2rem] bg-white border border-slate-200/70 overflow-hidden shadow-[0_24px_70px_-30px_rgba(15,23,42,0.35)]">
+    <div id="register" class="scroll-mt-28 rounded-[2rem] bg-white border border-slate-200/70 overflow-hidden shadow-panel">
         <!-- ===== Done: a ticket with the code ===== -->
         <div v-if="done" class="relative bg-gradient-to-b from-emerald-50/80 via-white to-white px-5 py-10 sm:p-12 text-center" role="status" aria-live="polite">
             <span class="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-5 ring-8"
@@ -9,7 +9,7 @@
             <h3 class="text-2xl sm:text-3xl font-black text-slate-900">{{ t(done.status === 'waitlist' ? 'events.register.done_waitlist_title' : 'events.register.done_title') }}</h3>
             <p class="mt-2 text-slate-600 max-w-md mx-auto leading-relaxed">{{ t(done.status === 'waitlist' ? 'events.register.done_waitlist_text' : 'events.register.done_text') }}</p>
 
-            <div class="mt-8 mx-auto max-w-lg text-left rounded-3xl bg-white border border-slate-200 shadow-xl shadow-slate-200/60 overflow-hidden flex flex-col sm:flex-row">
+            <div class="mt-8 mx-auto max-w-lg text-left rounded-3xl bg-white border border-slate-200 shadow-panel overflow-hidden flex flex-col sm:flex-row">
                 <div class="flex-1 min-w-0 p-6">
                     <p class="font-black text-slate-900 leading-snug line-clamp-2">{{ eventTitle }}</p>
                     <ul class="mt-4 space-y-2 text-sm text-slate-600">
@@ -19,7 +19,7 @@
                     </ul>
                 </div>
                 <div class="relative sm:w-52 flex flex-col items-center justify-center gap-2 p-6 bg-slate-900 text-white border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-slate-300">
-                    <div class="w-32 h-32 rounded-2xl bg-white p-2 shadow-lg">
+                    <div class="w-32 h-32 rounded-2xl bg-white p-2 shadow-card">
                         <img v-if="qr" :src="qr" :alt="`QR ${done.code}`" class="w-full h-full" />
                     </div>
                     <span class="text-[10px] font-black uppercase tracking-widest text-white/60 mt-1">{{ t('events.register.code') }}</span>
@@ -29,7 +29,7 @@
             <p class="mt-4 text-sm text-slate-500 flex items-center justify-center gap-1.5"><ScanLine class="w-4 h-4 text-[#00AEEF]" /> {{ t('events.register.ticket_hint') }}</p>
 
             <button type="button" :disabled="saving"
-                class="mt-6 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 text-white font-black shadow-lg shadow-slate-300 hover:-translate-y-0.5 transition disabled:opacity-60"
+                class="mt-6 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 text-white font-black shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 transition disabled:opacity-60"
                 @click="downloadTicket">
                 <Loader2 v-if="saving" class="w-5 h-5 animate-spin" /><ImageDown v-else class="w-5 h-5" /> {{ t('events.register.save_ticket') }}
             </button>
@@ -260,8 +260,8 @@
                     <ShieldCheck class="w-4 h-4 text-emerald-500 flex-shrink-0" /> {{ t('events.register.privacy') }}
                 </p>
                 <button type="submit" :disabled="sending || disabled"
-                    class="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl text-white font-black text-base shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-60 disabled:hover:translate-y-0 focus:outline-none focus-visible:ring-4"
-                    :class="waitlist ? 'bg-orange-500 shadow-orange-200 focus-visible:ring-orange-200' : 'bg-[#F6A240] shadow-orange-200 hover:bg-[#f39a2f] focus-visible:ring-orange-200'">
+                    class="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl text-white font-black text-base shadow-btn transition hover:-translate-y-0.5 hover:shadow-btn-hover disabled:opacity-60 disabled:hover:translate-y-0 focus:outline-none focus-visible:ring-4"
+                    :class="waitlist ? 'bg-orange-500 focus-visible:ring-orange-200' : 'bg-[#F6A240] hover:bg-[#f39a2f] focus-visible:ring-orange-200'">
                     <Loader2 v-if="sending" class="w-5 h-5 animate-spin" />
                     {{ sending ? t('events.register.sending') : t(waitlist ? 'events.register.submit_waitlist' : 'events.register.submit') }}
                     <ArrowRight v-if="!sending" class="w-5 h-5 group-hover:translate-x-0.5 transition" />
@@ -324,11 +324,11 @@ const sectionCls = 'flex items-center gap-3 text-lg font-black text-slate-900 mb
 const calBtn = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:border-[#00AEEF] hover:text-[#00AEEF] transition'
 const stepCls = (ok) => [
     'w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-black flex-shrink-0 transition',
-    ok ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200' : 'bg-sky-50 text-[#00AEEF] ring-1 ring-sky-100',
+    ok ? 'bg-emerald-500 text-white shadow-sm' : 'bg-sky-50 text-[#00AEEF] ring-1 ring-sky-100',
 ]
 const optionCls = (q, value) => [
     'group flex items-center gap-3 rounded-xl border px-4 min-h-12 py-3 cursor-pointer select-none transition has-[input:focus-visible]:ring-4 has-[input:focus-visible]:ring-[#00AEEF]/20',
-    form.answers[q.id] === value ? 'border-[#00AEEF] bg-sky-50 text-slate-900 shadow-sm shadow-sky-100'
+    form.answers[q.id] === value ? 'border-[#00AEEF] bg-sky-50 text-slate-900 shadow-xs'
         : errors[`q_${q.id}`] ? 'border-red-300 bg-red-50/40 text-slate-700' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50',
 ]
 
@@ -400,7 +400,7 @@ const valid = computed(() => ({
 }))
 const genderCls = (g) => [
     'group flex items-center rounded-xl border min-h-12 py-3 cursor-pointer select-none transition has-[input:focus-visible]:ring-4 has-[input:focus-visible]:ring-[#00AEEF]/20',
-    form.gender === g ? 'border-[#00AEEF] bg-sky-50 text-slate-900 shadow-sm shadow-sky-100'
+    form.gender === g ? 'border-[#00AEEF] bg-sky-50 text-slate-900 shadow-xs'
         : errors.gender ? 'border-red-300 bg-red-50/40 text-slate-700' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50',
 ]
 

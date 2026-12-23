@@ -13,7 +13,7 @@
       <button
         v-show="showButton && !$route.meta.bare"
         @click="scrollToTop"
-        :class="showDonate ? 'bottom-24 right-5 sm:bottom-28 sm:right-8' : 'bottom-8 right-8'"
+        :class="showDonate ? 'bottom-24 right-5 sm:bottom-28 sm:right-8' : $route.name === 'career-detail' ? 'bottom-24 right-5 lg:bottom-8 lg:right-8' : 'bottom-8 right-8'"
         class="fixed z-50 p-4 rounded-full bg-primary text-white shadow-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center"
         aria-label="Back to top"
       >
@@ -47,8 +47,9 @@ import PwaPrompt from './components/common/PwaPrompt.vue';
 const showButton = ref(false);
 const route = useRoute();
 
-// Floating Donate button: once the visitor scrolls, on every public page except the Donate page itself.
-const showDonate = computed(() => showButton.value && siteSettings.getInvolved && !route.meta.bare && !route.meta.admin && route.name !== 'get-involved');
+// Floating Donate button: once the visitor scrolls, on every public page except the Donate page itself
+// and job pages (their own "Apply now" bar sits at the bottom on phones).
+const showDonate = computed(() => showButton.value && siteSettings.getInvolved && !route.meta.bare && !route.meta.admin && !['get-involved', 'career-detail'].includes(route.name));
 
 const handleScroll = () => {
   showButton.value = window.scrollY > 300;

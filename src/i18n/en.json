@@ -573,7 +573,10 @@
       "afternoon": "Afternoon",
       "evening": "Evening",
       "objectives": "Objectives",
-      "download_pdf": "Download PDF"
+      "download_pdf": "Download PDF",
+      "related_title": "More events",
+      "related_subtitle": "Other workshops and trainings you may like.",
+      "related_all": "All events"
     },
     "pdf": {
       "title": "Agenda",
@@ -693,7 +696,14 @@
       "or_email": "Prefer email?",
       "email_text": "You can also send your CV and cover letter to",
       "email_subject": "Job application",
-      "email_button": "Send by email"
+      "email_button": "Send by email",
+      "share": "Share this job",
+      "copy_link": "Copy link",
+      "link_copied": "Link copied",
+      "apply_before": "Apply before",
+      "closes_today": "Closes today",
+      "days_to_apply": "days left to apply",
+      "job_details": "Job details"
     },
     "form": {
       "full_name": "Full Name",

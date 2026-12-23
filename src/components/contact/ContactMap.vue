@@ -8,7 +8,7 @@
             style="border:0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
         <!-- Address card over the map (kept above Google's credits line) -->
-        <div class="absolute inset-x-4 bottom-9 sm:inset-x-auto sm:left-5 sm:right-5 xl:right-auto xl:max-w-sm rounded-2xl bg-white/95 backdrop-blur shadow-[0_12px_30px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 p-4 sm:p-5">
+        <div class="absolute inset-x-4 bottom-9 sm:inset-x-auto sm:left-5 sm:right-5 xl:right-auto xl:max-w-sm rounded-2xl bg-white/95 backdrop-blur shadow-float ring-1 ring-slate-900/5 p-4 sm:p-5">
             <div class="flex items-start gap-3">
                 <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0"><MapPin class="w-[18px] h-[18px]" /></span>
                 <div class="min-w-0">

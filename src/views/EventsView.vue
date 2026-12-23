@@ -70,12 +70,12 @@
 
                     <template v-else>
                         <!-- Next event: big card -->
-                        <article class="group relative grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] rounded-[2rem] overflow-hidden bg-white border border-slate-100 shadow-xl shadow-slate-200/60">
+                        <article class="group relative grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] rounded-[2rem] overflow-hidden bg-white border border-slate-100 shadow-panel">
                             <div class="relative min-h-[16rem] lg:min-h-[26rem] bg-slate-900 overflow-hidden">
                                 <img v-if="next.cover" :src="imageUrl(next.cover)" alt="" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700" />
                                 <div v-else class="absolute inset-0 bg-gradient-to-br from-[#F6A240] via-orange-400 to-[#00AEEF]"></div>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 to-transparent"></div>
-                                <div class="absolute top-5 left-5 w-20 rounded-2xl bg-white shadow-xl text-center overflow-hidden">
+                                <div class="absolute top-5 left-5 w-20 rounded-2xl bg-white shadow-float text-center overflow-hidden">
                                     <p class="bg-[#F6A240] text-white text-[11px] font-black uppercase tracking-widest py-1">{{ tileOf(next).month }}</p>
                                     <p class="text-3xl font-black text-slate-900 leading-none pt-2">{{ tileOf(next).day }}</p>
                                     <p class="text-[11px] font-bold text-slate-400 uppercase pb-2 pt-1">{{ tileOf(next).weekday }}</p>
@@ -111,7 +111,7 @@
                                 <span v-else class="mt-5 self-start px-3 py-1 rounded-full border text-xs font-bold" :class="regBadge(next.registration, t).cls">{{ regBadge(next.registration, t).label }}</span>
                                 <div class="mt-auto pt-7 flex flex-wrap gap-3">
                                     <router-link v-if="canRegister(next)" :to="{ path: `/events/${next.slug}`, hash: '#register' }"
-                                        class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#F6A240] text-white font-bold shadow-lg shadow-orange-200 hover:-translate-y-0.5 transition">
+                                        class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#F6A240] text-white font-bold shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 transition">
                                         <Ticket class="w-4 h-4" /> {{ next.registration.state === 'waitlist' ? t('events.register.submit_waitlist') : t('events.list.register') }}
                                     </router-link>
                                     <router-link :to="`/events/${next.slug}`"
@@ -125,7 +125,7 @@
                         <!-- Other upcoming events -->
                         <ul v-if="upcoming.length > 1" class="mt-6 space-y-4">
                             <li v-for="ev in upcoming.slice(1)" :key="ev.id">
-                                <article class="group relative flex items-center gap-4 sm:gap-6 p-4 sm:p-5 rounded-[1.5rem] bg-white border border-slate-100 hover:border-sky-100 hover:shadow-lg hover:shadow-slate-200/60 transition">
+                                <article class="group relative flex items-center gap-4 sm:gap-6 p-4 sm:p-5 rounded-[1.5rem] bg-white border border-slate-100 hover:border-sky-100 shadow-card hover:shadow-card-hover transition">
                                     <div class="w-16 sm:w-20 flex-shrink-0 rounded-2xl bg-sky-50 text-center py-2.5">
                                         <p class="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#00AEEF]">{{ tileOf(ev).month }}</p>
                                         <p class="text-2xl sm:text-3xl font-black text-slate-900 leading-none my-0.5">{{ tileOf(ev).day }}</p>

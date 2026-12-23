@@ -59,7 +59,7 @@
                         {{ t('contact.form.privacy') }}
                     </p>
                     <button type="submit" :disabled="sending"
-                        class="group flex-shrink-0 disabled:opacity-70 whitespace-nowrap inline-flex items-center justify-center gap-2 px-6 h-11 rounded-xl bg-[#00AEEF] text-white font-semibold shadow-sm shadow-sky-200 hover:bg-[#0099d4] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00AEEF]/30 transition">
+                        class="group flex-shrink-0 disabled:opacity-70 whitespace-nowrap inline-flex items-center justify-center gap-2 px-6 h-11 rounded-xl bg-[#00AEEF] text-white font-semibold shadow-btn hover:bg-[#0099d4] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00AEEF]/30 transition">
                         {{ sending ? t('contact.form.sending') : t('contact.form.submit_button') }}
                         <Loader2 v-if="sending" class="w-4 h-4 animate-spin" />
                         <Send v-else class="w-4 h-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -98,7 +98,7 @@ const { email } = useContact()
 const labelClass = 'block text-sm font-semibold text-slate-700 mb-1.5'
 const errorClass = 'mt-1.5 text-sm font-semibold text-red-600'
 const inputClass = (error) => [
-    'w-full rounded-xl border bg-white px-4 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400 shadow-sm shadow-slate-100 transition',
+    'w-full rounded-xl border bg-white px-4 py-2.5 text-[15px] text-slate-900 placeholder:text-slate-400 shadow-xs transition',
     'focus:outline-none focus:ring-4',
     error ? 'border-red-300 focus:ring-red-100 focus:border-red-400' : 'border-slate-200 focus:ring-[#00AEEF]/15 focus:border-[#00AEEF]',
 ]

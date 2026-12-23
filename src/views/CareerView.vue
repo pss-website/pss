@@ -12,7 +12,7 @@
                 <div v-if="types.length > 1" class="flex flex-wrap gap-2" role="tablist">
                     <button v-for="type in ['all', ...types]" :key="type" type="button" role="tab" :aria-selected="typeFilter === type"
                         class="px-4 py-2 rounded-full text-sm font-bold border transition"
-                        :class="typeFilter === type ? 'bg-[#00AEEF] border-[#00AEEF] text-white shadow-md shadow-sky-100' : 'bg-white border-slate-200 text-slate-600 hover:border-[#00AEEF] hover:text-[#00AEEF]'"
+                        :class="typeFilter === type ? 'bg-[#00AEEF] border-[#00AEEF] text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-[#00AEEF] hover:text-[#00AEEF]'"
                         @click="typeFilter = type">
                         {{ type === 'all' ? t('career.list.all') : t(`career.types.${type}`) }}
                         <span class="ml-1 font-medium opacity-70">{{ type === 'all' ? jobs.length : jobs.filter((j) => j.employment_type === type).length }}</span>
@@ -59,7 +59,7 @@
             <ul v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <li v-for="job in visibleJobs" :key="job.id">
                     <router-link :to="{ name: 'career-detail', params: { id: job.id } }"
-                        class="group h-full flex flex-col bg-white border border-slate-100 rounded-[2rem] p-6 md:p-7 shadow-sm hover:shadow-xl hover:shadow-sky-100/60 hover:-translate-y-1 hover:border-sky-100 transition-all duration-300">
+                        class="group h-full flex flex-col bg-white border border-slate-100 rounded-[2rem] p-6 md:p-7 shadow-card hover:shadow-card-hover hover:-translate-y-1 hover:border-sky-100 transition-all duration-300">
                         <div class="flex items-start justify-between gap-4">
                             <span class="w-12 h-12 rounded-2xl bg-sky-50 text-[#00AEEF] flex items-center justify-center group-hover:bg-[#00AEEF] group-hover:text-white transition-colors">
                                 <Briefcase class="w-5 h-5" />
@@ -126,7 +126,7 @@
                         <a :href="`mailto:${email}?subject=${encodeURIComponent(t('career.detail.email_subject'))}`" class="font-bold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white break-all">{{ email }}</a></p>
                 </div>
                 <router-link to="/contact"
-                    class="relative inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-[#00AEEF] font-bold shadow-lg hover:-translate-y-0.5 transition whitespace-nowrap">
+                    class="relative inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-[#00AEEF] font-bold shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 transition whitespace-nowrap">
                     <MessageCircle class="w-4 h-4" /> {{ t('common.navbar.contact') }}
                 </router-link>
             </div>

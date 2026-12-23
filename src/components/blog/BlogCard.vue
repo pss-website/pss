@@ -1,7 +1,7 @@
 <template>
     <!-- Featured: photo with the text over it -->
     <article v-if="variant === 'overlay'"
-        class="group relative isolate flex flex-col justify-end overflow-hidden rounded-[2rem] bg-slate-900 min-h-[24rem] md:min-h-[30rem] h-full shadow-xl shadow-slate-200/70">
+        class="group relative isolate flex flex-col justify-end overflow-hidden rounded-[2rem] bg-slate-900 min-h-[24rem] md:min-h-[30rem] h-full shadow-panel">
         <img v-if="post.cover" :src="imageUrl(post.cover)" alt=""
             class="absolute inset-0 -z-10 w-full h-full object-cover group-hover:scale-105 transition duration-700" />
         <div v-else class="absolute inset-0 -z-10 bg-gradient-to-br from-[#00AEEF] to-sky-700"></div>
@@ -32,7 +32,7 @@
 
     <!-- Story: clean editorial card (carousel of related posts) -->
     <article v-else-if="variant === 'story'" class="group relative flex flex-col">
-        <div class="relative aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-sm group-hover:shadow-xl group-hover:shadow-slate-300/50 transition duration-500">
+        <div class="relative aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-slate-100 shadow-card group-hover:shadow-card-hover transition duration-500">
             <img v-if="post.cover" :src="imageUrl(post.cover)" alt="" loading="lazy"
                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.06] transition duration-700 ease-out" />
             <div v-else class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-sky-50 to-orange-50">
@@ -64,7 +64,7 @@
 
     <!-- Compact: small photo beside the text -->
     <article v-else-if="variant === 'compact'"
-        class="group relative flex items-center gap-4 sm:gap-5 p-3 sm:p-4 rounded-[1.5rem] bg-white border border-slate-100 hover:border-sky-100 hover:shadow-lg hover:shadow-slate-200/60 transition h-full">
+        class="group relative flex items-center gap-4 sm:gap-5 p-3 sm:p-4 rounded-[1.5rem] bg-white border border-slate-100 hover:border-sky-100 shadow-card hover:shadow-card-hover transition h-full">
         <div class="relative w-28 sm:w-36 aspect-[4/3] flex-shrink-0 overflow-hidden rounded-2xl bg-slate-100">
             <img v-if="post.cover" :src="imageUrl(post.cover)" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
             <Newspaper v-else class="absolute inset-0 m-auto w-8 h-8 text-sky-200" />
@@ -88,7 +88,7 @@
 
     <!-- Standard card -->
     <article v-else
-        class="group relative flex flex-col h-full bg-white rounded-[1.75rem] border border-slate-100 overflow-hidden hover:border-sky-100 hover:shadow-xl hover:shadow-slate-200/60 hover:-translate-y-1 transition duration-300">
+        class="group relative flex flex-col h-full bg-white rounded-[1.75rem] border border-slate-100 overflow-hidden hover:border-sky-100 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition duration-300">
         <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
             <img v-if="post.cover" :src="imageUrl(post.cover)" alt="" loading="lazy"
                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />
@@ -100,7 +100,7 @@
                 <span class="w-1.5 h-1.5 rounded-full" :class="colorOf(category).dot"></span>{{ pick(category.name, locale) }}
             </span>
             <span v-if="post.pinned"
-                class="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00AEEF] text-white text-xs font-black shadow">
+                class="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00AEEF] text-white text-xs font-black shadow-sm">
                 <Pin class="w-3.5 h-3.5" /> {{ t('blog.list.pinned') }}
             </span>
         </div>
