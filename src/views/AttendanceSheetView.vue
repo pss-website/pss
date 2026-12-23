@@ -6,6 +6,13 @@
                 <router-link :to="{ name: 'checkin', params: { slug } }" class="inline-flex items-center gap-1.5 text-sm font-bold text-white/80 hover:text-white">
                     <ArrowLeft class="w-4 h-4" /> Check-in
                 </router-link>
+                <span v-if="data" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-bold" :title="liveError ? 'Could not update: will try again' : 'Updates by itself when people check in'">
+                    <span class="relative flex w-2 h-2">
+                        <span v-if="!liveError" class="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75"></span>
+                        <span class="relative w-2 h-2 rounded-full" :class="liveError ? 'bg-amber-400' : 'bg-emerald-400'"></span>
+                    </span>
+                    {{ liveError ? 'Offline' : 'Live' }} <span class="text-white/50 font-semibold tabular-nums">· {{ updatedAt }}</span>
+                </span>
                 <label class="ml-auto inline-flex items-center gap-2 text-xs font-bold text-white/70">
                     Empty rows for walk-ins
                     <select v-model.number="blankRows" class="rounded-lg bg-white/10 px-2 py-1 text-white">
@@ -65,7 +72,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(p, i) in data.people" :key="p.code" class="row">
+                    <tr v-for="(p, i) in data.people" :key="p.code" class="row" :class="fresh.has(p.code) && 'fresh'">
                         <td class="cell text-center text-slate-400 tabular-nums">{{ i + 1 }}</td>
                         <td class="cell font-bold">{{ p.name }}</td>
                         <td class="cell">{{ GENDER[p.gender] || '' }}</td>
@@ -94,10 +101,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowLeft, Printer } from 'lucide-vue-next'
-import { ApiError, checkin } from '@/services/checkinApi'
+import { ApiError, checkin, onCheckinChange } from '@/services/checkinApi'
 import { dateRange, timeRange } from '@/components/events/events'
 import logo from '@/assets/images/pss_logo.png'
 
@@ -112,19 +119,67 @@ const printed = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'sho
 
 const print = () => window.print()
 const oldTitle = document.title
-onMounted(async () => {
+
+// Live: the sheet follows the check-in screen without reloading the page. A check-in in another tab
+// of this browser shows at once; check-ins from other phones within a few seconds.
+const updatedAt = ref('')
+const liveError = ref(false)
+const fresh = reactive(new Set()) // codes that just arrived: highlighted for a moment
+const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+let busy = false
+async function load(quiet = false) {
+    if (busy) return
+    busy = true
     try {
-        data.value = await checkin.sheet(slug.value)
+        const next = await checkin.sheet(slug.value)
+        if (data.value) {
+            const before = new Set(data.value.people.filter((p) => p.attended).map((p) => p.code))
+            for (const p of next.people) {
+                if (p.attended && !before.has(p.code)) {
+                    fresh.add(p.code)
+                    setTimeout(() => fresh.delete(p.code), 4000)
+                }
+            }
+        }
+        data.value = next
         state.value = 'ready'
-        document.title = `Attendance sheet - ${data.value.event.title.en}`
+        liveError.value = false
+        updatedAt.value = clock()
+        document.title = `Attendance sheet - ${next.event.title.en}`
     } catch (e) {
-        state.value = e instanceof ApiError && e.status === 401 ? 'denied' : 'error'
+        if (!quiet) state.value = e instanceof ApiError && e.status === 401 ? 'denied' : 'error'
+        else liveError.value = true
+    } finally {
+        busy = false
     }
+}
+const refresh = () => { if (state.value === 'ready' && !document.hidden) load(true) }
+let timer = 0
+let stopChannel = () => {}
+onMounted(() => {
+    load()
+    timer = setInterval(refresh, 5000)
+    stopChannel = onCheckinChange(slug.value, refresh)
+    document.addEventListener('visibilitychange', refresh)
 })
-onBeforeUnmount(() => { document.title = oldTitle })
+onBeforeUnmount(() => {
+    clearInterval(timer)
+    stopChannel()
+    document.removeEventListener('visibilitychange', refresh)
+    document.title = oldTitle
+})
 </script>
 
 <style scoped>
+@media screen {
+    .row.fresh td {
+        animation: fresh 4s ease-out;
+    }
+}
+@keyframes fresh {
+    0%, 40% { background: #d1fae5; }
+    100% { background: transparent; }
+}
 .sheet {
     width: 297mm;
     min-height: 210mm;

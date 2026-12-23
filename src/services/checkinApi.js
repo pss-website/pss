@@ -20,12 +20,27 @@ export async function signInWithPin(slug, pin) {
   localStorage.setItem(keyOf(slug), token)
 }
 
+// Tells other tabs of this browser (e.g. the attendance sheet) that someone was checked in, so they
+// update at once. Other devices are picked up by the sheet's regular refresh.
+const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pss-checkin') : null
+const announce = (slug) => (res) => {
+  try { channel?.postMessage({ slug }) } catch { /* closed */ }
+  return res
+}
+/** Calls fn() whenever a check-in happens in another tab for this event. Returns a stop function. */
+export function onCheckinChange(slug, fn) {
+  if (!channel) return () => {}
+  const handler = (e) => { if (e.data?.slug === slug) fn() }
+  channel.addEventListener('message', handler)
+  return () => channel.removeEventListener('message', handler)
+}
+
 export const checkin = {
   summary: (slug) => request(path(slug), { token: tokenFor(slug) }),
-  code: (slug, code) => request(path(slug, '/code'), { token: tokenFor(slug), method: 'POST', json: { code } }),
+  code: (slug, code) => request(path(slug, '/code'), { token: tokenFor(slug), method: 'POST', json: { code } }).then(announce(slug)),
   find: (slug, q) => request(path(slug, `/find?q=${encodeURIComponent(q)}`), { token: tokenFor(slug) }),
-  arrive: (slug, id, arrived = true) => request(path(slug, `/people/${id}`), { token: tokenFor(slug), method: 'POST', json: { arrived } }),
-  walkin: (slug, person) => request(path(slug, '/walkin'), { token: tokenFor(slug), method: 'POST', json: person }),
+  arrive: (slug, id, arrived = true) => request(path(slug, `/people/${id}`), { token: tokenFor(slug), method: 'POST', json: { arrived } }).then(announce(slug)),
+  walkin: (slug, person) => request(path(slug, '/walkin'), { token: tokenFor(slug), method: 'POST', json: person }).then(announce(slug)),
   sheet: (slug) => request(path(slug, '/sheet'), { token: tokenFor(slug) }),
 }
 

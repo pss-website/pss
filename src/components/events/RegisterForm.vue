@@ -132,10 +132,12 @@
                                 <Phone :class="iconCls" />
                                 <input id="reg-phone" v-model="form.phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="012 345 678" aria-required="true"
                                     :aria-invalid="!!errors.phone" :aria-describedby="errors.phone ? 'reg-phone-err' : undefined"
-                                    :class="[inputCls, 'pl-11 pr-11', errors.phone && errCls]" @input="errors.phone = ''" />
+                                    :class="[inputCls, 'pl-11 pr-11', errors.phone && errCls]" @input="errors.phone = ''" @blur="tidyPhone" />
                                 <CheckCircle2 v-if="valid.phone" :class="okCls" />
                             </div>
                             <p v-if="errors.phone" id="reg-phone-err" :class="errTextCls"><AlertCircle class="w-4 h-4 flex-shrink-0" />{{ errors.phone }}</p>
+                            <p v-else-if="phoneInfo.ok" class="mt-2 text-xs font-semibold text-emerald-600">{{ phoneInfo.operator }} · {{ phoneInfo.phone }}</p>
+                            <p v-else class="mt-2 text-xs text-slate-400">{{ t('events.register.phone_hint') }}</p>
                         </div>
                         <div>
                             <label for="reg-org" :class="labelCls">{{ t('events.register.organisation') }} <span :class="starCls">*</span></label>
@@ -214,6 +216,20 @@
                                 </Transition>
                                 <p v-if="errors[`q_${q.id}`]" :class="errTextCls"><AlertCircle class="w-4 h-4 flex-shrink-0" />{{ errors[`q_${q.id}`] }}</p>
                             </fieldset>
+
+                            <!-- Whole number, e.g. Age: digits only, between min and max -->
+                            <template v-else-if="q.type === 'number'">
+                                <label :for="`reg-q-${q.id}`" :class="labelCls">
+                                    {{ pick(q.label, locale) }}
+                                    <span v-if="q.required" :class="starCls">*</span>
+                                    <span v-else :class="optionalCls">{{ t('events.register.optional') }}</span>
+                                </label>
+                                <input :id="`reg-q-${q.id}`" v-model="form.answers[q.id]" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"
+                                    :maxlength="String(q.max ?? 100).length" :placeholder="`${q.min ?? 0} – ${q.max ?? 100}`" :aria-invalid="!!errors[`q_${q.id}`]"
+                                    :class="[inputCls, 'sm:max-w-[12rem]', errors[`q_${q.id}`] && errCls]"
+                                    @input="onNumber(q, $event)" @blur="checkNumber(q)" />
+                                <p v-if="errors[`q_${q.id}`]" :class="errTextCls"><AlertCircle class="w-4 h-4 flex-shrink-0" />{{ errors[`q_${q.id}`] }}</p>
+                            </template>
 
                             <!-- Short text -->
                             <template v-else>
@@ -299,6 +315,7 @@ import {
 import FacebookIcon from '@/components/common/FacebookIcon.vue'
 import { useFacebook } from '@/composables/useFacebook'
 import { register } from '@/services/eventsApi'
+import { khMobile } from '@/services/phone'
 import { dateRange, pick } from './events'
 import { qrImage, saveTicket } from './ticket'
 
@@ -389,7 +406,27 @@ const tried = ref(false)
 const MESSAGES = { required: 'events.register.required', invalid: 'events.register.invalid_phone', too_long: 'events.register.required' }
 
 const filled = (v) => !!(v || '').trim()
-const phoneOk = (v) => /^[+\d\s().-]+$/.test(v.trim()) && v.replace(/\D/g, '').length >= 8
+// Cambodian mobile numbers only (Cellcard, Smart, Metfone): see src/services/phone.js.
+const phoneOk = (v) => khMobile(v).ok
+const phoneInfo = computed(() => khMobile(form.phone))
+function tidyPhone() {
+    if (phoneInfo.value.ok) form.phone = phoneInfo.value.phone
+    else if (form.phone.trim()) errors.phone = t('events.register.invalid_phone')
+}
+
+// Number questions (e.g. Age): only digits can be typed, so no text and no minus sign.
+const rangeText = (q) => t('events.register.number_range', { min: q.min ?? 0, max: q.max ?? 100 })
+const numberOk = (q, v) => /^\d+$/.test(v) && Number(v) >= (q.min ?? 0) && Number(v) <= (q.max ?? 100)
+function onNumber(q, e) {
+    const clean = e.target.value.replace(/\D/g, '')
+    if (clean !== e.target.value) e.target.value = clean
+    form.answers[q.id] = clean
+    errors[`q_${q.id}`] = ''
+}
+function checkNumber(q) {
+    const v = (form.answers[q.id] || '').trim()
+    if (v && !numberOk(q, v)) errors[`q_${q.id}`] = rangeText(q)
+}
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 const valid = computed(() => ({
     name: filled(form.name),
@@ -422,6 +459,7 @@ const requiredChecks = computed(() => {
     for (const q of props.event.questions || []) {
         const a = form.answers[q.id]
         if (q.required) more.push(filled(a))
+        if (q.type === 'number' && filled(a)) more.push(numberOk(q, a.trim()))
         if (q.type === 'choice' && a === 'other') more.push(filled(form.answers[`${q.id}_other`]))
         if (q.type === 'yesno' && a === 'yes') (q.follow || []).forEach((x, i) => x.required && more.push(filled(form.answers[`${q.id}_f${i}`])))
     }
@@ -448,6 +486,7 @@ function check() {
     else if (!emailOk(form.email)) errors.email = t('events.register.invalid_email')
     for (const q of props.event.questions || []) {
         if (q.required && !(form.answers[q.id] || '').trim()) errors[`q_${q.id}`] = t('events.register.required')
+        if (q.type === 'number' && (form.answers[q.id] || '').trim() && !numberOk(q, form.answers[q.id].trim())) errors[`q_${q.id}`] = rangeText(q)
         if (q.type === 'choice' && form.answers[q.id] === 'other' && !(form.answers[`${q.id}_other`] || '').trim()) {
             errors[`q_${q.id}_other`] = t('events.register.required')
         }
@@ -487,7 +526,8 @@ async function submit() {
     } catch (err) {
         if (err.status === 400 && err.errors) {
             for (const [k, v] of Object.entries(err.errors)) {
-                errors[k] = k === 'email' && v === 'invalid' ? t('events.register.invalid_email') : k === 'consent' ? t('events.register.consent_required') : t(MESSAGES[v] || MESSAGES.required)
+                const nq = v === 'range' && (props.event.questions || []).find((q) => `q_${q.id}` === k)
+                errors[k] = nq ? rangeText(nq) : k === 'email' && v === 'invalid' ? t('events.register.invalid_email') : k === 'consent' ? t('events.register.consent_required') : t(MESSAGES[v] || MESSAGES.required)
             }
             focusFirstError()
         } else if (err.status === 409) {

@@ -1,7 +1,7 @@
 <template>
     <div class="min-h-screen bg-slate-100 text-slate-800 font-sans">
         <!-- ===== PIN ===== -->
-        <div v-if="phase === 'pin'" class="min-h-screen flex items-center justify-center p-5 bg-slate-900">
+        <div v-if="phase === 'pin'" class="min-h-screen flex flex-col items-center justify-center gap-5 p-5 bg-slate-900">
             <form class="w-full max-w-sm rounded-[2rem] bg-white p-7 shadow-2xl" @submit.prevent="submitPin">
                 <span class="w-14 h-14 rounded-2xl bg-sky-50 text-[#00AEEF] flex items-center justify-center mb-5"><ScanLine class="w-7 h-7" /></span>
                 <h1 class="text-2xl font-black text-slate-900">Event check-in</h1>
@@ -16,6 +16,9 @@
                     <Loader2 v-if="busy" class="w-5 h-5 animate-spin" /> Open check-in
                 </button>
             </form>
+            <router-link :to="backTo" class="inline-flex items-center gap-2 text-sm font-bold text-white/70 hover:text-white transition">
+                <ArrowLeft class="w-4 h-4" /> {{ backLabel }}
+            </router-link>
         </div>
 
         <div v-else-if="phase === 'loading'" class="min-h-screen flex items-center justify-center text-slate-400"><Loader2 class="w-8 h-8 animate-spin" /></div>
@@ -23,6 +26,9 @@
             <div>
                 <p class="text-xl font-black text-slate-900">This event was not found</p>
                 <p class="mt-1 text-slate-500">Check the check-in link.</p>
+                <router-link :to="backTo" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:border-[#00AEEF] hover:text-[#00AEEF] transition">
+                    <ArrowLeft class="w-4 h-4" /> {{ backLabel }}
+                </router-link>
             </div>
         </div>
 
@@ -30,7 +36,11 @@
         <template v-else>
             <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg">
                 <div class="max-w-2xl mx-auto px-4 pt-4 pb-3">
-                    <div class="flex items-start gap-3">
+                    <div class="flex items-center gap-3">
+                        <router-link :to="backTo" :title="backLabel" :aria-label="backLabel"
+                            class="flex-shrink-0 w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                            <ArrowLeft class="w-5 h-5" />
+                        </router-link>
                         <div class="flex-1 min-w-0">
                             <p class="text-[11px] font-black uppercase tracking-widest text-[#00AEEF]">Check-in</p>
                             <h1 class="font-black leading-tight truncate">{{ ev.title.en }}</h1>
@@ -189,9 +199,11 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-    AlertTriangle, Camera, Check, CheckCircle2, FileText, Hash, Loader2, LogOut, ScanLine, Search, Undo2, UserPlus, UserRoundX, X, XCircle,
+    AlertTriangle, ArrowLeft, Camera, Check, CheckCircle2, FileText, Hash, Loader2, LogOut, ScanLine, Search, Undo2, UserPlus, UserRoundX, X, XCircle,
 } from 'lucide-vue-next'
 import { ApiError, checkin, forgetVolunteer, signInWithPin } from '@/services/checkinApi'
+import { getAdminPath } from '@/services/adminAuth'
+import { setAdminRoutes } from '@/router'
 
 const route = useRoute()
 const router = useRouter()
@@ -240,6 +252,19 @@ const busy = ref(false)
 const result = ref(null)
 const pct = computed(() => (stats.value.registered ? Math.min(100, (stats.value.arrived / stats.value.registered) * 100) : 0))
 const sheetHref = computed(() => router.resolve({ name: 'checkin-sheet', params: { slug: slug.value } }).href)
+// Back: the admin returns to the events admin, a volunteer to the public event page.
+const adminReady = ref(router.hasRoute('admin-events'))
+const toAdmin = computed(() => isAdmin.value && adminReady.value)
+// Opened straight from a link or reloaded: the admin pages are not known yet in this tab.
+watch(isAdmin, async (yes) => {
+    if (!yes || adminReady.value) return
+    try {
+        const { path } = await getAdminPath()
+        if (path) { setAdminRoutes(path); adminReady.value = true }
+    } catch { /* stays on the event page link */ }
+}, { immediate: true })
+const backTo = computed(() => (toAdmin.value ? { name: 'admin-events' } : phase.value === 'error' ? { name: 'events' } : { name: 'event', params: { slug: slug.value } }))
+const backLabel = computed(() => (toAdmin.value ? 'Back to events' : phase.value === 'error' ? 'All events' : 'Back to the event'))
 const clock = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '')
 
 // ----- loading and the PIN -----
@@ -488,7 +513,7 @@ const onVisible = () => {
 onMounted(() => {
     document.title = 'Check-in'
     load()
-    poll = setInterval(() => phase.value === 'ready' && !document.hidden && load(true), 15000) // other volunteers' check-ins
+    poll = setInterval(() => phase.value === 'ready' && !document.hidden && load(true), 5000) // other volunteers' check-ins
     document.addEventListener('visibilitychange', onVisible)
 })
 onBeforeUnmount(() => {

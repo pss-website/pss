@@ -8,6 +8,7 @@
 // people join the waiting list (if the event has one) and move up when a seat is freed.
 // Images (covers and images inside the text) are stored in DATA_DIR/events.
 import express from 'express'
+import { khMobile } from './phone.js'
 import multer from 'multer'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -316,9 +317,18 @@ function readEvent(body, db) {
     const label = ml(q?.label)
     for (const l of LANGS) label[l] = label[l].slice(0, MAX.question)
     if (!label.en) errors[`question_${i}`] = 'Each question needs an English label.'
-    const type = ['yesno', 'choice'].includes(q?.type) ? q.type : 'text'
+    const type = ['yesno', 'choice', 'number'].includes(q?.type) ? q.type : 'text'
     const out = { id, type, label, required: q?.required === true }
     if (q?.hidden === true) out.hidden = true
+    if (type === 'number') {
+      // A whole number between min and max, e.g. Age: 1 to 100. Never negative.
+      const whole = (v, d) => (v === '' || v == null ? d : Number(v))
+      out.min = whole(q?.min, 0)
+      out.max = whole(q?.max, 100)
+      if (![out.min, out.max].every((n) => Number.isInteger(n) && n >= 0 && n <= 100000) || out.min > out.max) {
+        errors[`question_${i}`] = 'Number: use whole numbers from 0, with the smallest first.'
+      }
+    }
     if (type === 'yesno') {
       // Boxes shown when the answer is "Yes", e.g. "Generation" (required) and "Class".
       const follow = (Array.isArray(q?.follow) ? q.follow : []).slice(0, MAX.follow).map((x) => {
@@ -364,7 +374,11 @@ function readRegistration(body, ev) {
   if (!out.organisation) errors.organisation = 'required'
   if (!out.gender) errors.gender = 'required'
   if (!out.phone) errors.phone = 'required'
-  else if (digits(out.phone).length < 8 || !/^[+\d\s().-]+$/.test(out.phone)) errors.phone = 'invalid'
+  else {
+    const kh = khMobile(out.phone) // Cambodian mobile only: Cellcard, Smart, Metfone
+    if (kh.ok) out.phone = kh.phone
+    else errors.phone = 'invalid'
+  }
   if (!out.email) errors.email = 'required'
   else if (!EMAIL_RE.test(out.email)) errors.email = 'invalid'
   for (const [k, max] of Object.entries(MAX_FIELD)) {
@@ -374,6 +388,11 @@ function readRegistration(body, ev) {
     let a = str(body?.answers?.[q.id]).slice(0, MAX_FIELD.answer)
     if (q.type === 'yesno' && a && a !== 'yes' && a !== 'no') a = ''
     if (q.type === 'choice' && a && !(a === 'other' ? q.other : (q.options || []).some((o) => o.id === a))) a = ''
+    if (q.type === 'number' && a) {
+      const n = /^\d{1,6}$/.test(a) ? Number(a) : NaN
+      if (!(n >= (q.min ?? 0) && n <= (q.max ?? 100))) { errors[`q_${q.id}`] = 'range'; continue }
+      a = String(n)
+    }
     if (q.required && !a) errors[`q_${q.id}`] = 'required'
     if (a) out.answers[q.id] = a
     if (q.type === 'choice' && a === 'other') {

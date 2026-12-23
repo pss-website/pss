@@ -476,7 +476,7 @@
                                                     <label :for="`q-${q.key}`" :class="labelClass">Question {{ i + 1 }}{{ lang === 'en' ? ' *' : ` (${langLabel(lang)})` }}
                                                         <span v-if="q.hidden" class="ml-1.5 inline-flex items-center gap-1 px-1.5 py-px rounded-full bg-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-wider align-middle whitespace-nowrap"><EyeOff class="w-3 h-3" /> Hidden</span>
                                                     </label>
-                                                    <input :id="`q-${q.key}`" v-model="q.label[lang]" maxlength="200" :placeholder="lang === 'en' ? (q.type === 'yesno' ? 'e.g. Are you a PSS or PNC student or alumni?' : q.type === 'choice' ? 'e.g. Gender' : 'e.g. Position or role') : q.label.en"
+                                                    <input :id="`q-${q.key}`" v-model="q.label[lang]" maxlength="200" :placeholder="lang === 'en' ? (q.type === 'yesno' ? 'e.g. Are you a PSS or PNC student or alumni?' : q.type === 'choice' ? 'e.g. Gender' : q.type === 'number' ? 'e.g. Age' : 'e.g. Position or role') : q.label.en"
                                                         :class="[inputClass, lang === 'en' && errors[`question_${i}`] && errClass]" @input="errors[`question_${i}`] = null" />
                                                 </div>
                                                 <div class="sm:w-44">
@@ -485,6 +485,7 @@
                                                         <option value="text">Short text</option>
                                                         <option value="yesno">Yes / No</option>
                                                         <option value="choice">One choice</option>
+                                                        <option value="number">Number</option>
                                                     </select>
                                                 </div>
                                                 <label class="inline-flex items-center gap-2 text-sm font-bold text-slate-600 px-2 py-2 cursor-pointer">
@@ -497,6 +498,17 @@
                                                     <button type="button" :class="iconBtn" title="Move up" :disabled="i === 0" @click="move(editing.questions, i, -1)"><ArrowUp class="w-4 h-4" /></button>
                                                     <button type="button" :class="iconBtn" title="Move down" :disabled="i === editing.questions.length - 1" @click="move(editing.questions, i, 1)"><ArrowDown class="w-4 h-4" /></button>
                                                     <button type="button" :class="[iconBtn, 'hover:!text-red-600 hover:!bg-red-50']" title="Remove" @click="editing.questions.splice(i, 1)"><Trash2 class="w-4 h-4" /></button>
+                                                </div>
+                                                <div v-if="q.type === 'number'" class="basis-full pl-4 border-l-4 border-sky-100">
+                                                    <p :class="labelClass">Allowed numbers</p>
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <label :for="`q-min-${q.key}`" class="text-sm font-bold text-slate-600">From</label>
+                                                        <div class="w-24"><input :id="`q-min-${q.key}`" v-model.number="q.min" type="number" min="0" step="1" :class="inputClass" @input="errors[`question_${i}`] = null" /></div>
+                                                        <label :for="`q-max-${q.key}`" class="text-sm font-bold text-slate-600">to</label>
+                                                        <div class="w-24"><input :id="`q-max-${q.key}`" v-model.number="q.max" type="number" min="0" step="1" :class="inputClass" @input="errors[`question_${i}`] = null" /></div>
+                                                    </div>
+                                                    <p class="text-xs text-slate-400 mt-1">Only whole numbers in this range are accepted: no text, no minus sign. For an age: 1 to 100.</p>
+                                                    <p v-if="errors[`question_${i}`]" class="text-xs font-semibold text-red-600 mt-1">{{ errors[`question_${i}`] }}</p>
                                                 </div>
                                                 <div v-if="q.type === 'choice'" class="basis-full pl-4 border-l-4 border-sky-100">
                                                     <p :class="labelClass">Answers to choose from{{ lang === 'en' ? '' : ` (${langLabel(lang)})` }}</p>
@@ -539,9 +551,14 @@
                                                 </div>
                                             </li>
                                         </ol>
-                                        <button v-if="editing.questions.length < 10" type="button"
-                                            class="mt-3 w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-dashed border-slate-200 text-sm font-bold text-slate-500 hover:border-primary hover:text-primary hover:bg-sky-50/50 transition"
-                                            @click="addQuestion"><Plus class="w-4 h-4" /> Add a question</button>
+                                        <div v-if="editing.questions.length < 10" class="mt-3 flex flex-col sm:flex-row gap-2">
+                                            <button type="button"
+                                                class="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-dashed border-slate-200 text-sm font-bold text-slate-500 hover:border-primary hover:text-primary hover:bg-sky-50/50 transition"
+                                                @click="addQuestion"><Plus class="w-4 h-4" /> Add a question</button>
+                                            <button v-if="!hasAgeQuestion" type="button"
+                                                class="flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl border-2 border-dashed border-slate-200 text-sm font-bold text-slate-500 hover:border-primary hover:text-primary hover:bg-sky-50/50 transition"
+                                                @click="addAgeQuestion"><Plus class="w-4 h-4" /> Add "Age" (1 – 100)</button>
+                                        </div>
                                     </fieldset>
                                 </template>
                             </div>
@@ -926,7 +943,8 @@ function fromEvent(full, { copy = false } = {}) {
         regDeadline: copy ? '' : full.regDeadline || '',
         waitlist: full.waitlist,
         questions: (full.questions || []).map((q) => ({
-            key: ++key, id: copy ? '' : q.id, type: ['yesno', 'choice'].includes(q.type) ? q.type : 'text',
+            key: ++key, id: copy ? '' : q.id, type: ['yesno', 'choice', 'number'].includes(q.type) ? q.type : 'text',
+            min: q.min ?? 1, max: q.max ?? 100,
             label: { ...emptyText(), ...noNull(q.label) }, required: !!q.required,
             follow: (q.follow || []).map((x) => ({ key: ++key, label: { ...emptyText(), ...noNull(x.label) }, required: !!x.required })),
             options: (q.options || []).map((o) => ({ key: ++key, id: copy ? '' : o.id, label: { ...emptyText(), ...noNull(o.label) } })),
@@ -1051,6 +1069,10 @@ function addOption(q, focus = true) {
 }
 /** A new "One choice" question starts with two empty answers to fill in. */
 function onQuestionType(q) {
+    if (q.type === 'number') {
+        if (!Number.isInteger(q.min)) q.min = 1
+        if (!Number.isInteger(q.max)) q.max = 100
+    }
     if (q.type === 'choice' && !q.options.length) {
         addOption(q, false)
         addOption(q, false)
@@ -1063,8 +1085,17 @@ function addFollow(q) {
 }
 function addQuestion() {
     const k = ++key
-    editing.value.questions.push({ key: k, id: '', type: 'text', label: emptyText(), follow: [], options: [], other: false, hidden: false, required: false })
+    editing.value.questions.push({ key: k, id: '', type: 'text', label: emptyText(), follow: [], options: [], other: false, hidden: false, required: false, min: 1, max: 100 })
     nextTick(() => document.getElementById(`q-${k}`)?.focus())
+}
+/** A ready-made "Age" question: a whole number from 1 to 100, required. */
+const hasAgeQuestion = computed(() => editing.value?.questions.some((q) => q.type === 'number' && /^age$/i.test(q.label.en.trim())))
+function addAgeQuestion() {
+    const k = ++key
+    editing.value.questions.push({
+        key: k, id: '', type: 'number', label: { ...emptyText(), en: 'Age', kh: 'អាយុ', fr: 'Âge' },
+        follow: [], options: [], other: false, hidden: false, required: true, min: 1, max: 100,
+    })
 }
 function move(list, i, step) {
     ;[list[i], list[i + step]] = [list[i + step], list[i]]

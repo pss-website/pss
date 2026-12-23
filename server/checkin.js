@@ -2,6 +2,7 @@
 // Open to the admin, and to volunteers who know the event's check-in PIN: a PIN only opens
 // check-in for that one event (no admin pages, no editing).
 import express from 'express'
+import { khMobile } from './phone.js'
 import crypto from 'node:crypto'
 import { EMAIL_RE, GENDERS, digits, newCode } from './events.js'
 
@@ -165,7 +166,11 @@ export function checkinRoutes({ db, isAdmin }) {
     if (!p.name) errors.name = 'Required'
     if (!p.gender) errors.gender = 'Required'
     if (!p.phone) errors.phone = 'Required'
-    else if (digits(p.phone).length < 8) errors.phone = 'Enter a valid phone number'
+    else {
+      const kh = khMobile(p.phone) // Cambodian mobile only: Cellcard, Smart, Metfone
+      if (kh.ok) p.phone = kh.phone
+      else errors.phone = 'Enter a Cambodian mobile number (Cellcard, Smart or Metfone)'
+    }
     if (p.email && !EMAIL_RE.test(p.email)) errors.email = 'Enter a valid email'
     if (!p.organisation) errors.organisation = 'Required'
     if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check the form.', errors })
