@@ -19,7 +19,7 @@ const asset = (...p) => path.join(ASSETS, ...p)
 const SITE = 'Promoting Skills for Success'
 const WIDTH = 1200
 const HEIGHT = 630
-const DESIGN = 1 // raise it after changing the design, so services fetch the new pictures
+const DESIGN = 2 // raise it after changing the design, so services fetch the new pictures
 
 const LANGS = ['en', 'kh', 'fr']
 const DATE_LOCALES = { en: 'en-GB', kh: 'km-KH', fr: 'fr-FR' }
@@ -110,14 +110,15 @@ async function drawTitle(title, width, maxHeight) {
 }
 
 const PHOTO_LEFT = 640
-const photoOf = (file) =>
-  sharp(file).rotate().resize(WIDTH - PHOTO_LEFT, HEIGHT, { fit: 'cover', position: 'attention' }).flatten({ background: '#ffffff' }).png().toBuffer()
+// Wide photos are cropped: around the most striking part, or the middle ('centre').
+const photoOf = (file, position = 'attention') =>
+  sharp(file).rotate().resize(WIDTH - PHOTO_LEFT, HEIGHT, { fit: 'cover', position }).flatten({ background: '#ffffff' }).png().toBuffer()
 
 async function drawCard(card) {
   await loadFonts()
   const left = 60
   const width = 560
-  const photo = await photoOf(card.photo || asset('photo.jpg')).catch(() => photoOf(asset('photo.jpg')))
+  const photo = await photoOf(card.photo || asset('photo.jpg'), card.photo ? card.crop : undefined).catch(() => photoOf(asset('photo.jpg')))
 
   // Blue panel with a slanted edge over the photo, and an orange line along it.
   const panel = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
@@ -178,6 +179,7 @@ export function shareRoutes({ db, openJobFilter, jobsDir, blogDir, eventsDir }) 
         label: t.hiring, title: clean(job.title), description: clean(job.summary) || t.careers[2], url: `/careers/${job.id}`,
         lines: [[t.types[job.employment_type], clean(job.department)].filter(Boolean).join(' · '), clean(job.location), job.deadline && `${t.before} ${day(job.deadline, lang)}`].filter(Boolean),
         photo: job.photo && path.join(jobsDir, path.basename(job.photo)),
+        crop: 'centre', // as the job editor shows it
       } : null
     }
     if (kind === 'blog' && id) {

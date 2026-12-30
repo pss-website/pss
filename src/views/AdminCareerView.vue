@@ -322,7 +322,7 @@
                                             @click="editing.photo = ''">Remove</button>
                                     </div>
                                     <p v-if="photoError" class="text-xs text-red-600" role="alert">{{ photoError }}</p>
-                                    <p class="text-xs text-slate-500 leading-relaxed">Optional. Shown on the picture people see when this job is shared on Facebook or Telegram. PNG, JPG, WEBP or GIF, up to 8 MB. The title, location and deadline are added automatically.</p>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Optional. Shown on the picture people see when this job is shared on Facebook or Telegram. PNG, JPG, WEBP or GIF, up to 8 MB. Keep the main person or subject in the middle. The title, location and deadline are added automatically.</p>
                                     <a v-if="sharePreview" :href="sharePreview" target="_blank" rel="noopener"
                                         class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"><ExternalLink class="w-3.5 h-3.5" /> See the saved share picture</a>
                                 </div>
