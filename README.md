@@ -437,10 +437,11 @@ Good to know:
   skin is made a little smoother (`retouch.js`; a slider sets how much, 0 = off). The photo stays
   in their browser; the server never gets it. Frames are drawn in `src/components/events/frames`; to
   add one, also add its id to `FRAMES` in `index.js` there and `FRAME_STYLES` in `server/events.js`.
-  Pictures (all CC0): Royal Palace by Maulik Vora (WordPress Photos), frangipani by alexei_tm
-  (iNaturalist), graduation cap (rawpixel), and from StockSnap: fireworks by Travel Photographer and
-  Aaron Burden, glass tower by The Building Envelope, building by Oliver Cole, desk by Negative Space;
-  rice ears by leaf0605 and gerardgaya (iNaturalist).
+  Pictures (all CC0). From WordPress Photos: Royal Palace by Maulik Vora, Bayon by Aditya Kane, lotus
+  and glass towers by CHiSA, marigolds by Bikram, golden lights by Nilo Velez, balloons by Awais Asghar,
+  handshake by kylerunner, pencils by onikart, graduation cap by Topher. Others: frangipani by alexei_tm
+  (iNaturalist), fireworks by Aaron Burden and Travel Photographer (StockSnap), rice ears by leaf0605
+  and gerardgaya (iNaturalist).
   Snowy pines by Tyson Dudley, snow and forest by Patrick Hendry (Unsplash, on Wikimedia Commons);
   the wave is the summer photo. Sunset, mountains, clouds and beach are the ticket photos; the leaves
   are "Tropical palm (Unsplash)" from Wikimedia Commons, CC0. The two rice fields are the ticket photos.
