@@ -431,18 +431,22 @@ Good to know:
   website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
   registrations you no longer need (deleting an event deletes its registrations too).
 - **Photo frames:** in the event's **Photo frames** tab, choose ready-made frames (Khmer Empire, Khmer
-  New Year, Water Festival, seasons, ...) or add your own PNG with a see-through middle. Visitors open
+  New Year, Water Festival, technology, seasons, ...) or add your own PNG with a see-through middle. Visitors open
   `/events/<event>/frame`, add their photo, move and zoom it, then save or share it. The colours of the
   photo follow the frame (`grade.js`; visitors can turn this off), and
   skin is made a little smoother (`retouch.js`; a slider sets how much, 0 = off). The photo stays
   in their browser; the server never gets it. Frames are drawn in `src/components/events/frames`; to
   add one, also add its id to `FRAMES` in `index.js` there and `FRAME_STYLES` in `server/events.js`.
-  Pictures (all CC0). From WordPress Photos: Royal Palace by Maulik Vora, Bayon by Aditya Kane, lotus
+  Pictures (all CC0). From WordPress Photos: Bayon by Aditya Kane, lotus
   and glass towers by CHiSA, marigolds by Bikram, golden lights by Nilo Velez, balloons by Awais Asghar,
-  handshake by kylerunner, pencils by onikart, graduation cap by Topher. Others: frangipani by alexei_tm
+  handshake by kylerunner, pencils by onikart, graduation cap and circuit board
+  by Topher, Buddha by mriduljp, rower by Fanny Nyayic, golden water by Tiffany Bridge, clay pot by Shaddam
+  Hossain, network cables by Moses Cursor Ssebunya, servers by Scott McKeown, robot arm by Manjil Aryal.
+  Khmer pagoda in Stung Trung: U.S. Marine Corps, public domain (Wikimedia Commons). Others: angkunh seed
+  (iNaturalist), frangipani by alexei_tm
   (iNaturalist), fireworks by Aaron Burden and Travel Photographer (StockSnap), rice ears by leaf0605
   and gerardgaya (iNaturalist).
-  Snowy pines by Tyson Dudley, snow and forest by Patrick Hendry (Unsplash, on Wikimedia Commons);
+  Snowy pines by Tyson Dudley, snow by Patrick Hendry (Unsplash, on Wikimedia Commons);
   the wave is the summer photo. Sunset, mountains, clouds and beach are the ticket photos; the leaves
   are "Tropical palm (Unsplash)" from Wikimedia Commons, CC0. The two rice fields are the ticket photos.
 - **Check-in at the door:** in **Registrations**, the **Door volunteers** strip shows the

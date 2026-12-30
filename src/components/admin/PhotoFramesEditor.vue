@@ -63,7 +63,7 @@ const frames = defineModel({ type: Array, required: true })
 const { t } = useI18n()
 const router = useRouter()
 
-const GROUPS = [{ id: undefined, name: 'Events and celebrations' }, { id: 'nature', name: 'Nature and seasons' }]
+const GROUPS = [{ id: undefined, name: 'Events and celebrations' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }]
 const own = computed(() => frames.value.filter(isOwnFrame))
 const link = computed(() => new URL(router.resolve(`/events/${props.event.slug}/frame`).href, location.origin).href)
 

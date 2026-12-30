@@ -32,7 +32,7 @@ export const REG_STATUSES = ['registered', 'waitlist', 'cancelled']
 const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
 
 // Photo frames that come with the website; the drawings are in src/components/events/frames.
-const FRAME_STYLES = ['khmer', 'newyear', 'water', 'party', 'modern', 'career', 'workshop', 'ceremony', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
+const FRAME_STYLES = ['khmer', 'newyear', 'water', 'party', 'modern', 'career', 'workshop', 'ceremony', 'code', 'network', 'ai', 'cyber', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
 const MAX_FRAMES = 30
 
 export function ensureEventTables(db) {
