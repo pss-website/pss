@@ -535,7 +535,7 @@ In local development the same data is in `server/data/` (ignored by git).
 
 | Table          | Contents                                                                  |
 | -------------- | ------------------------------------------------------------------------- |
-| `jobs`         | Job posts (title, department, location, reporting to, type, description, deadline, status) |
+| `jobs`         | Job posts (title, department, location, reporting to, type, announcement, description, deadline, status) |
 | `applications` | Applications (name, email, phone, expected salary, cover letter, CV, certificates, review status)   |
 | `content`      | Edited page text (overrides `src/i18n/*.json`)                            |
 | `media`        | Replaced images and documents                                             |

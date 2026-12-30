@@ -685,6 +685,7 @@
     },
     "detail": {
       "back": "Back to all positions",
+      "announcement": "Announcement Description",
       "about_role": "About the Role",
       "responsibilities": "Responsibilities",
       "requirements": "Requirements",

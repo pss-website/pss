@@ -35,7 +35,7 @@
                 </p>
 
                 <!-- ============ Summary ============ -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div v-if="tab === 'jobs'" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div v-for="s in stats" :key="s.label" class="bg-white rounded-[1.5rem] border border-slate-100 p-5 flex items-center gap-4">
                         <span class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" :class="s.tone">
                             <component :is="s.icon" class="w-5 h-5" />
@@ -113,131 +113,28 @@
                             </span>
                         </button>
 
-                        <div class="flex items-center gap-1 md:pl-2">
-                            <router-link v-if="job.status === 'published' && !isExpired(job)" :to="`/careers/${job.id}`" target="_blank"
-                                :class="iconBtn" title="View on website"><ExternalLink class="w-4 h-4" /></router-link>
-                            <button type="button" :class="iconBtn" title="Edit" @click="startEdit(job)"><Pencil class="w-4 h-4" /></button>
-                            <button type="button" :class="[iconBtn, 'hover:!text-red-600 hover:!bg-red-50']" title="Delete" @click="removeJob(job)">
-                                <Trash2 class="w-4 h-4" />
-                            </button>
+                        <!-- Actions: same menu as News and Events -->
+                        <div class="relative self-end md:self-auto md:pl-1" data-job-menu>
+                            <button type="button" :class="[iconBtn, menuFor === job.id && '!bg-slate-100 !text-slate-900']" title="Actions" :aria-label="`Actions for ${job.title}`"
+                                aria-haspopup="menu" :aria-expanded="menuFor === job.id" @click="toggleMenu(job.id, $event)"><MoreVertical class="w-4 h-4" /></button>
+                            <Transition enter-from-class="opacity-0 scale-95" leave-to-class="opacity-0 scale-95" enter-active-class="transition duration-100" leave-active-class="transition duration-75">
+                                <div v-if="menuFor === job.id" :id="`job-menu-${job.id}`" role="menu" :aria-label="`Actions for ${job.title}`"
+                                    class="absolute right-0 z-30 w-48 origin-top-right rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/70 p-1.5"
+                                    :class="menuUp ? 'bottom-full mb-2' : 'top-full mt-2'" @keydown="onMenuKey">
+                                    <button type="button" role="menuitem" :class="menuItem" @click="closeMenu(); startEdit(job)"><Pencil class="w-4 h-4 text-slate-400" /> Edit</button>
+                                    <router-link v-if="job.status === 'published' && !isExpired(job)" :to="`/careers/${job.id}`" target="_blank" role="menuitem"
+                                        :class="menuItem" @click="closeMenu()"><ExternalLink class="w-4 h-4 text-slate-400" /> View on website</router-link>
+                                    <div class="my-1 h-px bg-slate-100"></div>
+                                    <button type="button" role="menuitem" :class="[menuItem, '!text-red-600 hover:!bg-red-50 focus:!bg-red-50']" @click="closeMenu(); removeJob(job)"><Trash2 class="w-4 h-4" /> Delete</button>
+                                </div>
+                            </Transition>
                         </div>
                     </article>
                 </section>
 
                 <!-- ============ Applications ============ -->
-                <section v-else class="space-y-5">
-                    <header class="bg-white rounded-[1.5rem] border border-slate-100 p-4 flex flex-wrap items-center gap-3">
-                        <select v-model="appJobFilter" :class="[inputClass, '!w-auto min-w-[220px] max-w-xs']" aria-label="Job" @change="loadApplications">
-                            <option :value="null">All jobs</option>
-                            <option v-for="job in jobs" :key="job.id" :value="job.id">{{ job.title }}</option>
-                        </select>
-                        <div class="inline-flex flex-wrap bg-slate-50 border border-slate-200 rounded-2xl p-1 gap-1" role="tablist" aria-label="Application status">
-                            <button v-for="s in ['all', ...APPLICATION_STATUSES]" :key="s" type="button" role="tab" :aria-selected="appStatus === s"
-                                class="px-3 py-2 rounded-xl text-sm font-bold transition inline-flex items-center gap-1.5"
-                                :class="appStatus === s ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:bg-white'"
-                                @click="appStatus = s">
-                                {{ s === 'all' ? 'All' : APP_STATUS[s].label }}
-                                <span class="text-[11px] font-medium" :class="appStatus === s ? 'text-white/80' : 'text-slate-400'">{{ appCount(s) }}</span>
-                            </button>
-                        </div>
-                    </header>
-
-                    <div v-if="!visibleApps.length" class="bg-white rounded-[1.5rem] border border-slate-100 p-12 text-center">
-                        <span class="mx-auto w-14 h-14 rounded-2xl bg-sky-50 text-primary flex items-center justify-center mb-4">
-                            <Inbox class="w-6 h-6" />
-                        </span>
-                        <p class="font-bold text-slate-900">No applications{{ appStatus !== 'all' ? ` marked “${APP_STATUS[appStatus].label}”` : '' }}</p>
-                        <p class="text-sm text-slate-500 mt-1">Applications sent from the Careers page appear here.</p>
-                    </div>
-
-                    <div v-else class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-5 items-start">
-                        <!-- List -->
-                        <div class="bg-white rounded-[1.5rem] border border-slate-100 overflow-hidden divide-y divide-slate-100">
-                            <button v-for="app in visibleApps" :key="app.id" type="button" @click="selectedId = app.id"
-                                class="w-full text-left px-4 py-3.5 flex items-center gap-3 transition"
-                                :class="selected?.id === app.id ? 'bg-sky-50/70' : 'hover:bg-slate-50'">
-                                <span class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0"
-                                    :class="selected?.id === app.id ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600'">{{ initials(app.full_name) }}</span>
-                                <span class="flex-1 min-w-0">
-                                    <span class="flex items-center gap-2">
-                                        <span class="font-bold text-slate-900 truncate">{{ app.full_name }}</span>
-                                        <span v-if="app.status === 'new'" class="w-2 h-2 rounded-full bg-secondary flex-shrink-0" title="New"></span>
-                                    </span>
-                                    <span class="block text-xs text-slate-500 truncate">{{ app.job_title }} · {{ formatDate(app.created_at) }}</span>
-                                </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0" :class="APP_STATUS[app.status].cls">
-                                    {{ APP_STATUS[app.status].label }}
-                                </span>
-                            </button>
-                        </div>
-
-                        <!-- Detail -->
-                        <article v-if="selected" class="bg-white rounded-[1.5rem] border border-slate-100 p-6 space-y-6 lg:sticky lg:top-28">
-                            <div class="flex flex-wrap items-start gap-4">
-                                <span class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center text-lg font-black flex-shrink-0">
-                                    {{ initials(selected.full_name) }}
-                                </span>
-                                <div class="flex-1 min-w-0">
-                                    <h2 class="text-xl font-black text-slate-900">{{ selected.full_name }}</h2>
-                                    <p class="text-sm text-slate-500">Applied for <b class="text-slate-700">{{ selected.job_title }}</b> on {{ formatDate(selected.created_at) }}</p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <a :href="`mailto:${selected.email}`" class="flex items-center gap-3 rounded-2xl border border-slate-100 px-4 py-3 hover:bg-slate-50 transition min-w-0">
-                                    <Mail class="w-4 h-4 text-primary flex-shrink-0" />
-                                    <span class="text-sm font-bold text-slate-700 truncate">{{ selected.email }}</span>
-                                </a>
-                                <a v-if="selected.phone" :href="`tel:${selected.phone}`" class="flex items-center gap-3 rounded-2xl border border-slate-100 px-4 py-3 hover:bg-slate-50 transition min-w-0">
-                                    <Phone class="w-4 h-4 text-primary flex-shrink-0" />
-                                    <span class="text-sm font-bold text-slate-700 truncate">{{ selected.phone }}</span>
-                                </a>
-                            </div>
-
-                            <div>
-                                <p :class="labelClass">Status</p>
-                                <div class="flex flex-wrap gap-2">
-                                    <button v-for="s in APPLICATION_STATUSES" :key="s" type="button" :disabled="busy"
-                                        class="px-3.5 py-2 rounded-xl text-sm font-bold border transition"
-                                        :class="selected.status === s ? [APP_STATUS[s].cls, 'border-transparent ring-2', APP_STATUS[s].ring] : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'"
-                                        @click="changeStatus(selected, s)">{{ APP_STATUS[s].label }}</button>
-                                </div>
-                            </div>
-
-                            <div v-if="selected.expected_salary">
-                                <p :class="labelClass">Expected salary</p>
-                                <p class="text-sm font-bold text-slate-700 break-words">{{ selected.expected_salary }}</p>
-                            </div>
-
-                            <div>
-                                <p :class="labelClass">Cover letter</p>
-                                <p v-if="selected.cover_letter" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 rounded-2xl p-4 max-h-80 overflow-y-auto">{{ selected.cover_letter }}</p>
-                                <p v-else class="text-sm text-slate-400">No cover letter.</p>
-                            </div>
-
-                            <div v-if="selected.certificates?.length">
-                                <p :class="labelClass">Certificates ({{ selected.certificates.length }})</p>
-                                <div class="space-y-2">
-                                    <button v-for="(name, i) in selected.certificates" :key="i" type="button" :title="`Download ${name}`"
-                                        class="w-full flex items-center gap-3 rounded-2xl border border-slate-100 px-4 py-3 text-left hover:bg-slate-50 transition min-w-0"
-                                        @click="downloadCertificate(selected, i)">
-                                        <Download class="w-4 h-4 text-primary flex-shrink-0" />
-                                        <span class="text-sm font-bold text-slate-700 truncate">{{ name }}</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-slate-100">
-                                <button type="button" :class="[primaryBtn, 'inline-flex items-center gap-2 min-w-0 max-w-full']" @click="downloadCv(selected)">
-                                    <Download class="w-4 h-4 flex-shrink-0" />
-                                    <span class="truncate">Download CV<span v-if="selected.cv_original_name" class="font-medium opacity-80"> · {{ selected.cv_original_name }}</span></span>
-                                </button>
-                                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition"
-                                    @click="removeApplication(selected)"><Trash2 class="w-4 h-4" /> Delete</button>
-                            </div>
-                        </article>
-                    </div>
-                </section>
+                <AdminApplications v-else v-model:job="appJobFilter" :applications="applications" :jobs="jobs" :loading="appsLoading" :busy="busy"
+                    @status="changeStatus" @status-many="changeStatuses" @remove="removeApplication" @download-cv="downloadCv" @download-certificate="downloadCertificate" />
             </template>
         </div>
 
@@ -345,6 +242,13 @@
                                 <span class="text-xs text-slate-400 mt-1 block text-right">{{ editing.summary.length }}/500</span>
                             </label>
                             <div>
+                                <span :class="labelClass">Announcement description <span class="normal-case font-medium tracking-normal">(optional)</span></span>
+                                <RichTextEditor v-model="editing.announcement" label="Announcement description"
+                                    placeholder="Introduce the organisation: who we are, our mission, our programs." :invalid="!!formErrors.announcement" />
+                                <span v-if="formErrors.announcement" class="text-xs text-red-600 mt-1 block">{{ fieldError(formErrors.announcement) }}</span>
+                                <span v-else class="text-xs text-slate-400 mt-1.5 block">Shown first on the job page. Leave it empty to hide this section.</span>
+                            </div>
+                            <div>
                                 <span :class="labelClass">About the role</span>
                                 <RichTextEditor v-model="editing.description" label="About the role"
                                     placeholder="Describe the role, the team and what makes it special." :invalid="!!formErrors.description" />
@@ -381,11 +285,12 @@
 <script setup>
 import { computed, nextTick, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import {
-    Briefcase, Building2, CalendarDays, Clock, Download, ExternalLink, FileEdit, Inbox, Mail, MapPin, Pencil, Phone,
-    Plus, Search, Sparkles, Trash2, Upload, Users, X,
+    Briefcase, Building2, CalendarDays, Clock, ExternalLink, FileEdit, MapPin, MoreVertical, Pencil, Plus, Search,
+    Sparkles, Trash2, Upload, Users,
 } from 'lucide-vue-next'
 import { admin, ApiError, jobPhotoUrl, jobShareImageUrl } from '@/services/careerApi'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
+import AdminApplications from '@/components/admin/AdminApplications.vue'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
 import AdminMessagesLink from '@/components/admin/AdminMessagesLink.vue'
 import SecurityDialog from '@/components/admin/SecurityDialog.vue'
@@ -409,15 +314,6 @@ const JOB_FILTERS = [
     { id: 'draft', label: 'Drafts' },
     { id: 'closed', label: 'Closed' },
 ]
-const APPLICATION_STATUSES = ['new', 'reviewed', 'shortlisted', 'rejected', 'hired']
-const APP_STATUS = {
-    new: { label: 'New', cls: 'bg-sky-50 text-primary-dark', ring: 'ring-sky-200' },
-    reviewed: { label: 'Reviewed', cls: 'bg-slate-100 text-slate-700', ring: 'ring-slate-200' },
-    shortlisted: { label: 'Shortlisted', cls: 'bg-amber-50 text-amber-700', ring: 'ring-amber-200' },
-    rejected: { label: 'Rejected', cls: 'bg-red-50 text-red-700', ring: 'ring-red-200' },
-    hired: { label: 'Hired', cls: 'bg-green-50 text-green-700', ring: 'ring-green-200' },
-}
-
 const labelClass = 'block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5'
 const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary'
 const errClass = 'border-red-400 ring-2 ring-red-100'
@@ -425,6 +321,7 @@ const primaryBtn = 'px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold
 const secondaryBtn = 'px-4 py-2 rounded-xl bg-secondary text-white text-sm font-bold hover:bg-secondary-light transition disabled:opacity-60'
 const ghostBtn = 'px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold hover:bg-slate-100 transition'
 const iconBtn = 'w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition'
+const menuItem = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none'
 
 const loginNotice = ref('')
 const busy = ref(false)
@@ -440,8 +337,7 @@ const formErrors = ref({})
 const titleInput = ref(null)
 const applications = ref([])
 const appJobFilter = ref(null)
-const appStatus = ref('all')
-const selectedId = ref(null)
+const appsLoading = ref(false)
 
 function flash(text, type = 'success') {
     notice.value = { text, type }
@@ -500,8 +396,6 @@ const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in loca
 const isExpired = (job) => !!job.deadline && job.deadline < today()
 const daysLeft = (job) => Math.round((new Date(job.deadline) - new Date(today())) / 86400000)
 const formatDay = (ymd) => new Date(`${ymd}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-// SQLite timestamps are UTC "YYYY-MM-DD HH:MM:SS".
-const formatDate = (ts) => new Date(`${ts.replace(' ', 'T')}Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function deadlineText(job) {
     if (!job.deadline) return 'No deadline'
@@ -538,6 +432,31 @@ async function loadJobs() {
     jobs.value = await run(() => admin.listJobs(token.value))
 }
 
+// Row menu: one open at a time; opens upwards near the bottom of the screen.
+const menuFor = ref(null)
+const menuUp = ref(false)
+let menuButton = null
+function toggleMenu(id, event) {
+    if (menuFor.value === id) return closeMenu(true)
+    menuButton = event.currentTarget
+    menuUp.value = menuButton.getBoundingClientRect().bottom > window.innerHeight - 180
+    menuFor.value = id
+    nextTick(() => document.querySelector(`#job-menu-${id} [role=menuitem]`)?.focus())
+}
+function closeMenu(refocus = false) {
+    menuFor.value = null
+    if (refocus) menuButton?.focus()
+}
+function onMenuKey(e) {
+    const items = [...e.currentTarget.querySelectorAll('[role=menuitem]')]
+    const i = items.indexOf(document.activeElement)
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus()
+    } else if (e.key === 'Tab') closeMenu()
+}
+const onOutsideClick = (e) => { if (menuFor.value && !e.target.closest('[data-job-menu]')) closeMenu() }
+
 // ----- photo for the share picture -----
 const photoBusy = ref(false)
 const photoError = ref('')
@@ -571,12 +490,12 @@ function startEdit(job) {
     editing.value = job
         ? {
             id: job.id, title: job.title, department: job.department || '', location: job.location || '', reports_to: job.reports_to || '',
-            employment_type: job.employment_type, summary: job.summary || '', description: job.description || '',
+            employment_type: job.employment_type, summary: job.summary || '', announcement: job.announcement || '', description: job.description || '',
             responsibilities: job.responsibilities || '', requirements: job.requirements || '',
             deadline: job.deadline || '', status: job.status, photo: job.photo || '',
         }
         : {
-            title: '', department: '', location: '', reports_to: '', employment_type: 'full_time', summary: '',
+            title: '', department: '', location: '', reports_to: '', employment_type: 'full_time', summary: '', announcement: '',
             description: '', responsibilities: '', requirements: '', deadline: '', status: 'draft', photo: '',
         }
     editingStart.value = JSON.stringify(editing.value)
@@ -613,34 +532,43 @@ async function removeJob(job) {
     await loadJobs()
 }
 
-// Lock page scroll and close with Escape while the editor is open.
-const onKey = (e) => { if (e.key === 'Escape' && editing.value) cancelEdit() }
+// Lock page scroll while the editor is open; Escape closes the row menu or the editor.
+const onKey = (e) => {
+    if (e.key !== 'Escape') return
+    if (menuFor.value) closeMenu(true)
+    else if (editing.value) cancelEdit()
+}
 watch(editing, (v) => { document.body.style.overflow = v ? 'hidden' : '' })
 
 // ---------- applications ----------
 
-const appCount = (s) => (s === 'all' ? applications.value.length : applications.value.filter((a) => a.status === s).length)
-const visibleApps = computed(() => applications.value.filter((a) => appStatus.value === 'all' || a.status === appStatus.value))
-const selected = computed(() => visibleApps.value.find((a) => a.id === selectedId.value) || visibleApps.value[0] || null)
-const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-
+// Shows the candidates of one job (or of all jobs). Filters: see AdminApplications.vue.
 async function openApplications(jobId) {
     tab.value = 'applications'
     appJobFilter.value = jobId ?? null
-    appStatus.value = 'all'
-    selectedId.value = null
     await loadApplications()
 }
 
 async function loadApplications() {
-    applications.value = await run(() => admin.listApplications(token.value, appJobFilter.value))
+    appsLoading.value = true
+    try {
+        applications.value = await run(() => admin.listApplications(token.value))
+    } finally {
+        appsLoading.value = false
+    }
 }
 
 async function changeStatus(app, status) {
-    if (app.status === status) return
     await run(() => admin.setApplicationStatus(token.value, app.id, status))
-    selectedId.value = app.id
     app.status = status
+    loadJobs().catch(() => {}) // refresh "new" counts
+}
+
+async function changeStatuses(apps, status) {
+    const moving = apps.filter((a) => a.status !== status)
+    if (moving.length) await run(() => admin.setApplicationStatuses(token.value, moving.map((a) => a.id), status))
+    for (const a of moving) a.status = status
+    flash(`${apps.length} candidate${apps.length === 1 ? '' : 's'} moved to ${status[0].toUpperCase()}${status.slice(1)}.`)
     loadJobs().catch(() => {}) // refresh "new" counts
 }
 
@@ -648,7 +576,6 @@ async function removeApplication(app) {
     if (!confirm(`Delete the application from ${app.full_name}? This also deletes the CV and certificates.`)) return
     await run(() => admin.deleteApplication(token.value, app.id))
     applications.value = applications.value.filter((a) => a.id !== app.id)
-    selectedId.value = null
     flash('Application deleted.')
     loadJobs().catch(() => {})
 }
@@ -672,6 +599,7 @@ function saveBlob(blob, name) {
 
 onMounted(async () => {
     window.addEventListener('keydown', onKey)
+    document.addEventListener('click', onOutsideClick)
     if (!token.value) return
     try {
         await checkSession()
@@ -683,6 +611,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
     window.removeEventListener('keydown', onKey)
+    document.removeEventListener('click', onOutsideClick)
     document.body.style.overflow = ''
 })
 </script>

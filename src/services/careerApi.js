@@ -32,6 +32,8 @@ export const admin = {
     request(`/admin/applications${jobId ? `?job_id=${jobId}` : ''}`, { token }).then((d) => d.applications),
   setApplicationStatus: (token, id, status) =>
     request(`/admin/applications/${id}`, { token, method: 'PATCH', json: { status } }),
+  setApplicationStatuses: (token, ids, status) =>
+    request('/admin/applications', { token, method: 'PATCH', json: { ids, status } }),
   deleteApplication: (token, id) => request(`/admin/applications/${id}`, { token, method: 'DELETE' }),
   downloadCv: async (token, id) => {
     const res = await request(`/admin/applications/${id}/cv`, { token, raw: true })

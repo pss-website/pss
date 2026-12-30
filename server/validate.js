@@ -43,6 +43,7 @@ export function parseJob(body) {
     employment_type: oneOf(body, 'employment_type', EMPLOYMENT_TYPES, 'full_time', errors),
     summary: text(body, 'summary', { max: 500 }, errors),
     // Formatted text (HTML from the admin editor), cleaned before saving.
+    announcement: richText(body, 'announcement', false, errors),
     description: richText(body, 'description', false, errors),
     responsibilities: richText(body, 'responsibilities', true, errors),
     requirements: richText(body, 'requirements', true, errors),

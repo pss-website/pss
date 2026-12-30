@@ -56,7 +56,7 @@ app.use(express.json({ limit: '2mb' }))
 // ---------- helpers ----------
 
 const PUBLIC_JOB_COLUMNS = `id, title, department, location, reports_to, employment_type, summary,
-  description, responsibilities, requirements, deadline, created_at, updated_at`
+  announcement, description, responsibilities, requirements, deadline, created_at, updated_at`
 
 const OPEN_JOB_FILTER = `status = 'published' AND (deadline IS NULL OR deadline >= date('now'))`
 
@@ -149,6 +149,13 @@ function parseCertificates(json) {
   } catch {
     return []
   }
+}
+
+// CV names saved before file names were read as UTF-8 look like "Callerâ€™s": read them again.
+function readableName(name) {
+  if (!/[\u0080-\u00ff]/.test(name) || /[^\u0000-\u00ff]/.test(name)) return name
+  const fixed = Buffer.from(name, 'latin1').toString('utf8')
+  return fixed.includes('\ufffd') ? name : fixed
 }
 
 /** Deletes the CV and certificates of an application row. */
@@ -287,9 +294,9 @@ admin.post('/jobs', (req, res) => {
   if (hasErrors(errors)) return res.status(400).json({ error: 'Please check the form', errors })
   const result = db
     .prepare(
-      `INSERT INTO jobs (title, department, location, reports_to, employment_type, summary, description,
+      `INSERT INTO jobs (title, department, location, reports_to, employment_type, summary, announcement, description,
          responsibilities, requirements, deadline, status, photo)
-       VALUES (@title, @department, @location, @reports_to, @employment_type, @summary, @description,
+       VALUES (@title, @department, @location, @reports_to, @employment_type, @summary, @announcement, @description,
          @responsibilities, @requirements, @deadline, @status, @photo)`,
     )
     .run({ ...job, photo: jobPhoto(req.body?.photo) })
@@ -305,7 +312,7 @@ admin.put('/jobs/:id', (req, res) => {
   const result = db
     .prepare(
       `UPDATE jobs SET title = @title, department = @department, location = @location, reports_to = @reports_to,
-         employment_type = @employment_type, summary = @summary, description = @description,
+         employment_type = @employment_type, summary = @summary, announcement = @announcement, description = @description,
          responsibilities = @responsibilities, requirements = @requirements, deadline = @deadline,
          status = @status, photo = @photo, updated_at = datetime('now')
        WHERE id = @id`,
@@ -339,8 +346,22 @@ admin.get('/applications', (req, res) => {
     .all(...(jobId ? [jobId] : []))
   // Certificates: only the original names; the files are downloaded by position.
   res.json({
-    applications: rows.map((r) => ({ ...r, certificates: parseCertificates(r.certificates).map((c) => c.name) })),
+    applications: rows.map((r) => ({ ...r, cv_original_name: readableName(r.cv_original_name), certificates: parseCertificates(r.certificates).map((c) => c.name) })),
   })
+})
+
+// Several at once: { ids: [1, 2], status }.
+admin.patch('/applications', (req, res) => {
+  const { ids, status } = req.body || {}
+  if (!APPLICATION_STATUSES.includes(status)) {
+    return res.status(400).json({ error: `status must be one of: ${APPLICATION_STATUSES.join(', ')}` })
+  }
+  if (!Array.isArray(ids) || !ids.length || ids.length > 10000 || !ids.every((id) => Number.isInteger(id) && id > 0)) {
+    return res.status(400).json({ error: 'Choose at least one application' })
+  }
+  const update = db.prepare('UPDATE applications SET status = ? WHERE id = ?')
+  const changed = db.transaction(() => ids.reduce((n, id) => n + update.run(status, id).changes, 0))()
+  res.json({ ok: true, changed })
 })
 
 admin.patch('/applications/:id', (req, res) => {
@@ -367,7 +388,7 @@ admin.get('/applications/:id/cv', (req, res) => {
     .prepare('SELECT cv_file, cv_original_name FROM applications WHERE id = ?')
     .get(parseId(req.params.id))
   if (!row) return res.status(404).json({ error: 'Application not found' })
-  res.download(path.join(UPLOAD_DIR, path.basename(row.cv_file)), row.cv_original_name)
+  res.download(path.join(UPLOAD_DIR, path.basename(row.cv_file)), readableName(row.cv_original_name))
 })
 
 admin.get('/applications/:id/certificates/:index', (req, res) => {
