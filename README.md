@@ -421,7 +421,7 @@ Good to know:
   image for the phone's photos. Choose the **Ticket design** of each event in **Registration**: Khmer
   Empire, Modern, Career fair, Workshop, Ceremony, technology (Code, iPhone app, Android app, AI and robots,
   Cyber security; with the pictures of the photo frames), or a landscape: Sunset, Mountain, Sky, Summer,
-  Winter, Sea, Rice field, Golden rice (drawn in `src/components/events/tickets`; to add
+  Winter, Sea, Rice field, Golden rice, or a province (see **Province tickets** below) (drawn in `src/components/events/tickets`; to add
   one, also add its id to `TICKET_STYLES` in `src/components/events/ticket.js` and `server/events.js`).
   The Angkor Wat photo (Balon Greyjoy, public domain) and Apsara photo (LayannAlkasaji, CC0) are from
   Wikimedia Commons, like the landscapes: Ethan Robertson (sunset), Philipp Reiner (mountain),
@@ -431,6 +431,23 @@ Good to know:
   moves up automatically and is marked "Moved up from the waiting list": call them, because the
   website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
   registrations you no longer need (deleting an event deletes its registrations too).
+- **Province tickets:** the list, with the names, colours and photo credits, is `src/components/events/tickets/provinces.js`;
+  to add a province, follow the note at its top. The photos are from Wikimedia Commons, cut and with small colour
+  changes. CC BY licences ask to name the photographer: the ticket does it in small letters on the photo, so keep that line.
+  - Phnom Penh: [Wat Phnom (1)](https://commons.wikimedia.org/wiki/File%3AWat_Phnom_%281%29.jpg), Radosław Botev, CC BY 3.0 pl
+  - Siem Reap: [Ta Prohm (III)](https://commons.wikimedia.org/wiki/File%3ATa_Prohm_%28III%29.jpg), Supanut Arunoprayote, CC BY 4.0
+  - Battambang: [Aerial view of Battambang city](https://commons.wikimedia.org/wiki/File%3AAerial_view_of_Battambang_city.jpg), Maharaja1994, CC BY 4.0
+  - Kampot: [Bokor view](https://commons.wikimedia.org/wiki/File%3ABokor_view.jpg), Petr Ruzicka, CC BY 2.0
+  - Kep: [Cambodia (50447026987)](https://commons.wikimedia.org/wiki/File%3ACambodia_%2850447026987%29.jpg), Nina R, CC BY 2.0
+  - Kampong Som: [Koh Rong - Cambodia (50925115453)](https://commons.wikimedia.org/wiki/File%3AKoh_Rong_-_Cambodia_%2850925115453%29.jpg), Rômulo Gama Ferreira, CC BY 2.0
+  - Mondulkiri: [Chrey Thom Waterfall Mondulkiri](https://commons.wikimedia.org/wiki/File%3AChrey_Thom_Waterfall_Mondulkiri.jpg), wikirictor, Public domain
+  - Pursat: [Pursat Jade Ptel Roundabout](https://commons.wikimedia.org/wiki/File%3APursat_Jade_Ptel_Roundabout.png), Camsep7, CC0
+  - Kampong Cham: [Kampong Cham, Cambodia. 3](https://commons.wikimedia.org/wiki/File%3AKampong_Cham%2C_Cambodia._3.jpg), James Antrobus, CC BY 2.0
+  - Kampong Chhnang: [Kong Rei Mountain by Sovithya - panoramio](https://commons.wikimedia.org/wiki/File%3AKong_Rei_Mountain_by_Sovithya_-_panoramio.jpg), sovithya, CC BY 3.0
+  - Prey Veng: [Kor An Doeuk, Cambodia - panoramio](https://commons.wikimedia.org/wiki/File%3AKor_An_Doeuk%2C_Cambodia_-_panoramio.jpg), Fumihiko Ueno, CC BY 3.0
+  - Kampong Thom: [01222025 Sambour, Prasat Srang Preah Praying Rain, Hindu temple Central Cambodia - 2](https://commons.wikimedia.org/wiki/File%3A01222025_Sambour%2C_Prasat_Srang_Preah_Praying_Rain%2C_Hindu_temple_Central_Cambodia_-_2.jpg), Ms Sarah Welch, CC0
+  - Kandal: [Chet Dey Mak Proum](https://commons.wikimedia.org/wiki/File%3AChet_Dey_Mak_Proum.jpg), n ole, CC BY 2.0
+  - Pailin: [Eight Doors Direction Temple (Phnom Yat)](https://commons.wikimedia.org/wiki/File%3AEight_Doors_Direction_Temple_%28Phnom_Yat%29.jpg), Kiensvay, CC0
 - **Photo frames:** in the event's **Photo frames** tab, choose ready-made frames (Khmer Empire, Khmer
   New Year, Water Festival, technology, seasons, ...) or add your own PNG with a see-through middle. Visitors open
   `/events/<event>/frame`, add their photo, move and zoom it, then save or share it. The colours of the

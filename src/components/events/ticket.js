@@ -1,6 +1,7 @@
 // The ticket people keep after registering: a QR code with their code, and a picture of the
 // ticket to save on the phone (it works at the door without internet).
 // The admin chooses a design for each event; the designs are in ./tickets.
+import { PROVINCES } from './tickets/provinces'
 export { qrImage } from './tickets/kit'
 
 const nature = (theme) => () => import('./tickets/nature').then((m) => m.nature(theme))
@@ -26,8 +27,9 @@ export const TICKET_STYLES = [
     { id: 'sea', group: 'nature', name: 'Sea', hint: 'Sea trips, environment', load: nature('sea') },
     { id: 'rice', group: 'nature', name: 'Rice field', hint: 'Countryside, community visits', load: nature('rice') },
     { id: 'harvest', group: 'nature', name: 'Golden rice', hint: 'Harvest, thanksgiving, Khmer food', load: nature('harvest') },
+    ...PROVINCES.map(({ id, name, hint }) => ({ id, group: 'province', name, hint, load: () => import('./tickets/province').then((m) => m.province(id)) })),
 ]
-export const TICKET_GROUPS = [{ id: undefined, name: 'Event types' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }]
+export const TICKET_GROUPS = [{ id: undefined, name: 'Event types' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }, { id: 'province', name: 'Provinces' }]
 export const DEFAULT_TICKET = 'khmer'
 
 /**
