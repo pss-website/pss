@@ -28,13 +28,15 @@ const MAX_FIELD = { name: 120, phone: 40, email: 200, organisation: 150, positio
 export const GENDERS = ['male', 'female', 'other']
 export const REG_STATUSES = ['registered', 'waitlist', 'cancelled']
 
+// Provinces with a ticket and a photo frame (src/components/events/tickets/provinces.js).
+const PROVINCES = ['phnompenh', 'siemreap', 'battambang', 'kampot', 'kep', 'kampongsom', 'mondulkiri', 'pursat', 'kampongcham', 'kampongchhnang', 'preyveng', 'kampongthom', 'kandal', 'pailin']
+
 // Ticket designs an event can use; the drawings are in src/components/events/tickets.
-const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony', 'code', 'ios', 'android', 'ai', 'cyber', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest',
-    'phnompenh', 'siemreap', 'battambang', 'kampot', 'kep', 'kampongsom', 'mondulkiri', 'pursat', 'kampongcham', 'kampongchhnang', 'preyveng', 'kampongthom', 'kandal', 'pailin']
+const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony', 'code', 'ios', 'android', 'ai', 'cyber', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest', ...PROVINCES]
 
 // Photo frames that come with the website; the drawings are in src/components/events/frames.
-const FRAME_STYLES = ['khmer', 'newyear', 'water', 'party', 'modern', 'career', 'workshop', 'ceremony', 'code', 'network', 'ai', 'cyber', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
-const MAX_FRAMES = 30
+const FRAME_STYLES = ['khmer', 'newyear', 'water', 'party', 'modern', 'career', 'workshop', 'ceremony', 'code', 'network', 'ai', 'cyber', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest', ...PROVINCES]
+const MAX_FRAMES = 40
 
 export function ensureEventTables(db) {
   ensureBlogTables(db) // events use the blog's categories as their topic

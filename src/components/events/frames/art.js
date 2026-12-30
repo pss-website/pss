@@ -108,13 +108,13 @@ function caption(ctx, a, t, { color, soft, pill, pillInk, font = a.body, width =
 }
 
 /** Both logos in one row, without a plate: for light places. */
-const logoRow = (ctx, a, cx, y, size, colors) => at(ctx, cx, y, () => {
+export const logoRow = (ctx, a, cx, y, size, colors) => at(ctx, cx, y, () => {
     ctx.scale(size, size)
     logos(ctx, a, 0, 0, colors)
 })
 
 /** Both logos one above the other on a card of 268 x 218. */
-function logoCard(ctx, a, x, y, { ink, rule }) {
+export function logoCard(ctx, a, x, y, { ink, rule }) {
     shadowed(ctx, 'rgba(0, 0, 0, 0.35)', 22, 8, () => {
         roundRect(ctx, x, y, 268, 218, 26)
         ctx.fillStyle = 'rgba(255, 255, 255, 0.96)'
@@ -182,7 +182,7 @@ function sprite(ctx, img, x, y, width, angle = 0, flip = 1) {
 }
 
 /** Text on the left, as on a professional event poster: phrase, title, then date and place with icons. */
-function brief(ctx, a, t, { color, soft, accent, accentInk, font = a.body, width = 950, sizes = [70, 60, 50, 42], greeting }) {
+export function brief(ctx, a, t, { color, soft, accent, accentInk, font = a.body, width = 950, sizes = [70, 60, 50, 42], greeting, pillAt }) {
     const title = new TextBlock(ctx, width)
     if (greeting) title.add(greeting[0], { size: 60, font: a.display, weight: 700, color: greeting[2], lines: 1, lineH: 1.45 }).add(greeting[1], { size: 28, font: a.body, weight: 700, color: greeting[2], lines: 1 })
     title.add(t.title, { size: sizes, font, weight: 700, color, lines: 3, before: greeting ? 2 : 0 })
@@ -195,21 +195,24 @@ function brief(ctx, a, t, { color, soft, accent, accentInk, font = a.body, width
     const row = facts.reduce((w, f) => w + f.w + 44, -44) <= width
     const factsH = row ? Math.max(0, ...facts.map((f) => f.h)) : facts.reduce((h, f) => h + f.h + 10, -10)
     const PILL = 52
+    const head = pillAt ? 0 : PILL + 14 // pillAt: [right edge, height above the words], for the pill beside something else
     return {
-        height: PILL + 14 + title.height + 14 + factsH,
+        height: head + title.height + 14 + factsH,
         draw(x, y) {
             ctx.save()
             ctx.textAlign = 'left'
             ctx.font = `700 26px ${a.body}`
-            roundRect(ctx, x, y, ctx.measureText(t.phrase).width + 56, PILL, PILL / 2)
+            const w = ctx.measureText(t.phrase).width + 56
+            const [px, py] = pillAt ? [pillAt[0] - w, y - pillAt[1]] : [x, y]
+            roundRect(ctx, px, py, w, PILL, PILL / 2)
             ctx.fillStyle = accent
             ctx.fill()
             ctx.fillStyle = accentInk
-            ctx.fillText(t.phrase, x + 28, y + 35)
+            ctx.fillText(t.phrase, px + 28, py + 35)
             ctx.restore()
-            title.draw(x, y + PILL + 14)
+            title.draw(x, y + head)
             let fx = x
-            let fy = y + PILL + 28 + title.height
+            let fy = y + head + 14 + title.height
             for (const f of facts) {
                 circle(ctx, fx + CHIP / 2, fy + f.h / 2, CHIP / 2, accent)
                 icon(ctx, f.name, fx + 11, fy + f.h / 2 - 11, 22, accentInk, 2.2)

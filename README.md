@@ -421,7 +421,7 @@ Good to know:
   image for the phone's photos. Choose the **Ticket design** of each event in **Registration**: Khmer
   Empire, Modern, Career fair, Workshop, Ceremony, technology (Code, iPhone app, Android app, AI and robots,
   Cyber security; with the pictures of the photo frames), or a landscape: Sunset, Mountain, Sky, Summer,
-  Winter, Sea, Rice field, Golden rice, or a province (see **Province tickets** below) (drawn in `src/components/events/tickets`; to add
+  Winter, Sea, Rice field, Golden rice, or a province (see **Province tickets and photo frames** below) (drawn in `src/components/events/tickets`; to add
   one, also add its id to `TICKET_STYLES` in `src/components/events/ticket.js` and `server/events.js`).
   The Angkor Wat photo (Balon Greyjoy, public domain) and Apsara photo (LayannAlkasaji, CC0) are from
   Wikimedia Commons, like the landscapes: Ethan Robertson (sunset), Philipp Reiner (mountain),
@@ -431,7 +431,7 @@ Good to know:
   moves up automatically and is marked "Moved up from the waiting list": call them, because the
   website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
   registrations you no longer need (deleting an event deletes its registrations too).
-- **Province tickets:** the list, with the names, colours and photo credits, is `src/components/events/tickets/provinces.js`;
+- **Province tickets and photo frames:** the list, with the names, colours and photo credits, is `src/components/events/tickets/provinces.js`;
   to add a province, follow the note at its top. The photos are from Wikimedia Commons, cut and with small colour
   changes. CC BY licences ask to name the photographer: the ticket does it in small letters on the photo, so keep that line.
   - Phnom Penh: [Wat Phnom (1)](https://commons.wikimedia.org/wiki/File%3AWat_Phnom_%281%29.jpg), Radosław Botev, CC BY 3.0 pl
@@ -449,7 +449,7 @@ Good to know:
   - Kandal: [Chet Dey Mak Proum](https://commons.wikimedia.org/wiki/File%3AChet_Dey_Mak_Proum.jpg), n ole, CC BY 2.0
   - Pailin: [Eight Doors Direction Temple (Phnom Yat)](https://commons.wikimedia.org/wiki/File%3AEight_Doors_Direction_Temple_%28Phnom_Yat%29.jpg), Kiensvay, CC0
 - **Photo frames:** in the event's **Photo frames** tab, choose ready-made frames (Khmer Empire, Khmer
-  New Year, Water Festival, technology, seasons, ...) or add your own PNG with a see-through middle. Visitors open
+  New Year, Water Festival, technology, seasons, provinces, ...) or add your own PNG with a see-through middle. Visitors open
   `/events/<event>/frame`, add their photo, move and zoom it, then save or share it. The colours of the
   photo follow the frame (`grade.js`; visitors can turn this off), and
   skin is made a little smoother (`retouch.js`; a slider sets how much, 0 = off). The photo stays

@@ -7,7 +7,7 @@ import { flowerWall, goldFill, lotusBand, templeBox } from './ornaments'
 import { PROVINCES } from './provinces'
 
 const photos = import.meta.glob('@/assets/images/provinces/*.webp', { eager: true, query: '?url', import: 'default' })
-const photoOf = (id) => Object.entries(photos).find(([file]) => file.endsWith(`/${id}.webp`))?.[1]
+export const photoOf = (id) => Object.entries(photos).find(([file]) => file.endsWith(`/${id}.webp`))?.[1]
 
 const CX = W / 2
 const lineH = (t) => (/[\u1780-\u17ff]/.test(t.title) ? 1.5 : 1.12)
@@ -16,7 +16,7 @@ const rowsOf = (t) => [
     { icon: 'calendar', text: t.date },
     { icon: 'pin', text: t.place },
 ]
-const rgba = (hex, alpha) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`
+export const rgba = (hex, alpha) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`
 
 function fade(ctx, y0, y1, color, from, to) {
     const g = ctx.createLinearGradient(0, y0, 0, y1)
@@ -39,7 +39,7 @@ function spaced(ctx, text, x, y, gap, align = 'center') {
 }
 
 /** The name of the province: Khmer, then Latin letters below. size: height of the Khmer letters. */
-function placeName(ctx, a, p, x, y, { color, soft = color, align = 'center', size = 104 }) {
+export function placeName(ctx, a, p, x, y, { color, soft = color, align = 'center', size = 104 }) {
     ctx.save()
     ctx.textAlign = align
     ctx.fillStyle = color
@@ -81,7 +81,7 @@ function tearLine(ctx, y, x0, x1, color, page) {
 }
 
 /** The photographer's name, where the licence of the photo asks for it. */
-function credit(ctx, a, p, x, y, color, align = 'right', width = 700) {
+export function credit(ctx, a, p, x, y, color, align = 'right', width = 700) {
     if (!p.credit) return
     ctx.save()
     ctx.textAlign = align

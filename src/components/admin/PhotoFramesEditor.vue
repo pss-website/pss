@@ -29,10 +29,19 @@
             <p v-if="error" class="mt-2 text-sm text-red-600" role="alert">{{ error }}</p>
         </section>
 
-        <section v-for="g in GROUPS" :key="g.name" class="mt-8" :aria-label="g.name">
-            <h4 class="text-sm font-black text-slate-900 mb-3">{{ g.name }}</h4>
+        <section class="mt-8" aria-labelledby="ready-frames">
+            <h4 id="ready-frames" class="text-sm font-black text-slate-900 mb-3">Ready-made frames</h4>
+            <div class="flex flex-wrap gap-2 mb-4" role="group" aria-label="Kinds of frame">
+                <button v-for="g in FRAME_GROUPS" :key="g.name" type="button" :aria-pressed="group === g.id" @click="group = g.id"
+                    class="rounded-full border px-3.5 py-1.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    :class="group === g.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'">
+                    {{ g.name }}
+                    <span class="ml-1 font-medium" :class="group === g.id ? 'text-white/70' : 'text-slate-400'">{{ inGroup(g.id).length }}</span>
+                    <span v-if="chosenIn(g.id)" class="ml-1.5 inline-flex items-center rounded-full bg-primary px-2 text-xs leading-5 text-white">{{ chosenIn(g.id) }} chosen</span>
+                </button>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                <label v-for="f in FRAMES.filter((x) => x.group === g.id)" :key="f.id"
+                <label v-for="f in inGroup(group)" :key="f.id"
                     class="relative cursor-pointer rounded-2xl border p-2 transition has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-primary/50"
                     :class="frames.includes(f.id) ? 'border-primary bg-sky-50/60 ring-2 ring-primary/20' : 'border-slate-200 hover:bg-slate-50'">
                     <input v-model="frames" type="checkbox" name="photo-frame" :value="f.id" class="sr-only" />
@@ -51,7 +60,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Check, Copy, ExternalLink, Trash2, Upload } from 'lucide-vue-next'
 import { dateRange } from '@/components/events/events'
-import { FRAMES, drawFrame, isOwnFrame } from '@/components/events/frames'
+import { FRAMES, FRAME_GROUPS, drawFrame, isOwnFrame } from '@/components/events/frames'
 import { imageUrl } from '@/services/eventsApi'
 
 const props = defineProps({
@@ -63,7 +72,9 @@ const frames = defineModel({ type: Array, required: true })
 const { t } = useI18n()
 const router = useRouter()
 
-const GROUPS = [{ id: undefined, name: 'Events and celebrations' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }]
+const group = ref(undefined) // the kind of frame shown
+const inGroup = (id) => FRAMES.filter((f) => f.group === id)
+const chosenIn = (id) => inGroup(id).filter((f) => frames.value.includes(f.id)).length
 const own = computed(() => frames.value.filter(isOwnFrame))
 const link = computed(() => new URL(router.resolve(`/events/${props.event.slug}/frame`).href, location.origin).href)
 
@@ -153,9 +164,10 @@ function person(ctx, w, h, y) {
 
 let run = 0
 let timer
+/** Draws the frames of the group on screen that have no picture yet. */
 async function drawAll() {
     const mine = ++run
-    for (const f of FRAMES) {
+    for (const f of inGroup(group.value).filter((x) => !previews[x.id])) {
         try {
             const { canvas, hole } = await drawFrame(f.id, 'square', sample.value)
             if (mine !== run) return
@@ -171,7 +183,11 @@ async function drawAll() {
 }
 watch(() => JSON.stringify(sample.value), (_, old) => {
     clearTimeout(timer)
-    timer = setTimeout(drawAll, old ? 400 : 0)
+    timer = setTimeout(() => {
+        for (const id in previews) delete previews[id]
+        drawAll()
+    }, old ? 400 : 0)
 }, { immediate: true })
+watch(group, drawAll)
 onBeforeUnmount(() => { run++; clearTimeout(timer) })
 </script>

@@ -2,6 +2,7 @@
 // Everything happens in the browser; the photo is never sent to the server.
 import { imageUrl } from '@/services/eventsApi'
 import { W } from '../tickets/kit'
+import { PROVINCES } from '../tickets/provinces'
 import { GRADES, gradeOf } from './grade'
 
 /** Picture sizes for Facebook, Instagram and Telegram: [width, height]. */
@@ -29,7 +30,9 @@ export const FRAMES = [
     { id: 'sea', group: 'nature', name: 'Sea' },
     { id: 'rice', group: 'nature', name: 'Rice field' },
     { id: 'harvest', group: 'nature', name: 'Golden rice' },
+    ...PROVINCES.map(({ id, name }) => ({ id, group: 'province', name })),
 ]
+export const FRAME_GROUPS = [{ id: undefined, name: 'Events and celebrations' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }, { id: 'province', name: 'Provinces' }]
 export const isOwnFrame = (frame) => frame.startsWith('/api/')
 
 /** Loads a picture made by an admin. */
@@ -56,6 +59,12 @@ export async function drawFrame(frame, format, t) {
         ctx.imageSmoothingQuality = 'high'
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
         return { canvas, hole: { x: 0, y: 0, w: W, h: canvas.height }, grade: gradeOf(img) }
+    }
+    const province = PROVINCES.find((p) => p.id === frame)
+    if (province) {
+        const { paintProvince } = await import('./province')
+        const [, shade, light] = province.colors
+        return { ...await paintProvince(frame, FORMATS[format][1], t), grade: { light, shade, power: 0.54, calm: 0.08 } }
     }
     const { paint } = await import('./art')
     return { ...await paint(frame, FORMATS[format][1], t), grade: GRADES[frame] }
