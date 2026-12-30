@@ -36,9 +36,7 @@ export async function drawTicket(style, code, t) {
 
 /** Saves the ticket: the share sheet on phones (Save image), a download elsewhere. */
 export async function saveTicket(style, code, t) {
-    const canvas = await drawTicket(style, code, t)
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.93))
-    const file = new File([blob], `PSS-ticket-${code}.jpg`, { type: 'image/jpeg' })
+    const file = await imageFile(await drawTicket(style, code, t), `PSS-ticket-${code}.jpg`)
     const touch = matchMedia('(pointer: coarse)').matches
     if (touch && navigator.canShare?.({ files: [file] })) {
         try {
@@ -48,8 +46,16 @@ export async function saveTicket(style, code, t) {
             if (e?.name === 'AbortError') return
         }
     }
+    downloadFile(file)
+}
+
+export const imageFile = (canvas, name) => new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(new File([blob], name, { type: 'image/jpeg' })) : reject(new Error('no image'))), 'image/jpeg', 0.93)
+})
+
+export function downloadFile(file) {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
+    a.href = URL.createObjectURL(file)
     a.download = file.name
     document.body.appendChild(a)
     a.click()

@@ -108,6 +108,15 @@
                             </button>
                         </div>
                     </div>
+                    <router-link v-if="ev.frames?.length" :to="`/events/${ev.slug}/frame`"
+                        class="group flex items-center gap-4 rounded-[1.75rem] bg-slate-900 text-white p-5 shadow-panel hover:-translate-y-0.5 transition">
+                        <span class="w-12 h-12 rounded-2xl bg-[#F6A240] flex items-center justify-center flex-shrink-0"><Camera class="w-6 h-6" /></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-black leading-snug">{{ t('events.frame.card_title') }}</span>
+                            <span class="block text-sm text-white/70 mt-1 leading-relaxed">{{ t('events.frame.card_text') }}</span>
+                            <span class="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#7fd6f7]">{{ t('events.frame.open') }} <ArrowRight class="w-4 h-4 group-hover:translate-x-0.5 transition" /></span>
+                        </span>
+                    </router-link>
                 </aside>
 
                 <!-- Main column -->
@@ -166,7 +175,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
-    ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, CalendarX, Check, ChevronDown, Clock, Download, ExternalLink, Hourglass, Link2,
+    ArrowLeft, ArrowRight, CalendarDays, Camera, CalendarPlus, CalendarX, Check, ChevronDown, Clock, Download, ExternalLink, Hourglass, Link2,
     MapPin, RotateCw, Ticket, Users, WifiOff,
 } from 'lucide-vue-next'
 import Footer from '@/components/common/Footer.vue'

@@ -5,12 +5,12 @@ const NAVY = '#10244a'
 const ORANGE = '#f47b20'
 
 /** Buildings from left to right: [x, width, height, roof]. */
-const SKYLINE = [
+export const SKYLINE = [
     [60, 90, 120], [146, 70, 190, 'step'], [212, 100, 145], [306, 78, 240, 'spire'], [380, 96, 170], [470, 112, 312, 'curve'],
     [578, 84, 205, 'step'], [656, 104, 158], [754, 82, 262, 'slope'], [830, 94, 180], [918, 104, 132, 'step'],
 ]
 
-function building(ctx, [x, w, h, roof], base) {
+export function building(ctx, [x, w, h, roof], base) {
     const top = base - h
     ctx.beginPath()
     ctx.moveTo(x, base)

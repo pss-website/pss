@@ -213,14 +213,15 @@ export function shareRoutes({ db, openJobFilter, jobsDir, blogDir, eventsDir }) 
   router.use('/share/page', (req, res) => {
     const lang = langOf(req)
     const [, section = '', id = '', ...rest] = req.path.split('/')
-    const known = ['careers', 'blog', 'events'].includes(section) && !rest.some(Boolean)
+    const frame = section === 'events' && rest.join('/') === 'frame' // the photo frame page of an event
+    const known = ['careers', 'blog', 'events'].includes(section) && (frame || !rest.some(Boolean))
     let [kind, key] = known ? [section, id] : ['site', '']
     let card = cardOf(kind, key, lang)
     if (!card) [kind, key, card] = ['site', '', cardOf('site', '', lang)]
 
     const origin = `${req.protocol}://${req.host}`
     const query = lang === 'en' ? '' : `?lang=${lang}`
-    const url = `${origin}${card.url}${query}`
+    const url = `${origin}${card.url}${frame && kind === 'events' ? '/frame' : ''}${query}`
     const image = `${origin}/api/share/image/${kind}/${key || 'index'}.jpg?lang=${lang}&v=${versionOf(card)}`
     const title = cut(card.title, 200)
     const description = cut(card.description, 250)

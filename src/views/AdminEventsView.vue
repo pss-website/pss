@@ -423,6 +423,14 @@
                             </div>
                         </div>
 
+                        <!-- ===== Photo frames ===== -->
+                        <div v-else-if="section === 'frames'" class="flex-1 min-w-0 lg:overflow-y-auto">
+                            <div class="max-w-5xl mx-auto px-4 sm:px-8 py-6 md:py-8">
+                                <PhotoFramesEditor v-model="editing.frames" :event="editing" :lang="lang" :upload="uploadInline" />
+                                <p v-if="errors.frames" class="text-xs text-red-600 mt-2">{{ errors.frames }}</p>
+                            </div>
+                        </div>
+
                         <!-- ===== Registration ===== -->
                         <div v-else class="flex-1 min-w-0 lg:overflow-y-auto">
                             <div class="max-w-3xl mx-auto px-4 sm:px-8 py-6 md:py-8 space-y-8">
@@ -698,7 +706,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-    ArrowDown, ArrowDownUp, ArrowUp, ArrowUpCircle, CalendarClock, CalendarDays, ChevronRight, Clock, Coffee, Copy, Moon, Sun, Sunrise, ExternalLink, Eye, EyeOff, FileEdit,
+    ArrowDown, ArrowDownUp, ArrowUp, ArrowUpCircle, CalendarClock, Camera, CalendarDays, ChevronRight, Clock, Coffee, Copy, Moon, Sun, Sunrise, ExternalLink, Eye, EyeOff, FileEdit,
     FileSpreadsheet, Image as ImageIcon, KeyRound, Printer, ScanLine, Check, ListChecks, MapPin, MoreVertical, Pencil, Plus, RotateCw, Search, Settings2, Ticket, Trash2, Upload, Users, X,
 } from 'lucide-vue-next'
 import { ApiError, eventsAdmin, imageUrl } from '@/services/eventsApi'
@@ -707,6 +715,7 @@ import { siteSettings } from '@/content'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
 import SecurityDialog from '@/components/admin/SecurityDialog.vue'
 import RichTextEditor from '@/components/admin/RichTextEditor.vue'
+import PhotoFramesEditor from '@/components/admin/PhotoFramesEditor.vue'
 import TicketStylePicker from '@/components/admin/TicketStylePicker.vue'
 import { colorOf } from '@/components/blog/blog'
 import { agendaPeriods, dayCount, dayDate, dayLabel } from '@/components/events/events'
@@ -758,6 +767,7 @@ const SECTIONS = [
     { id: 'details', label: 'Details', icon: FileEdit },
     { id: 'agenda', label: 'Agenda', icon: ListChecks },
     { id: 'registration', label: 'Registration', icon: Settings2 },
+    { id: 'frames', label: 'Photo frames', icon: Camera },
 ]
 const MAX_IMAGE = 8 * 1024 * 1024
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
@@ -947,6 +957,7 @@ function fromEvent(full, { copy = false } = {}) {
         regDeadline: copy ? '' : full.regDeadline || '',
         waitlist: full.waitlist,
         ticketStyle: full.ticketStyle || DEFAULT_TICKET,
+        frames: full.frames || [],
         questions: (full.questions || []).map((q) => ({
             key: ++key, id: copy ? '' : q.id, type: ['yesno', 'choice', 'number'].includes(q.type) ? q.type : 'text',
             min: q.min ?? 1, max: q.max ?? 100,
@@ -975,7 +986,7 @@ async function startEdit(ev, { copy = false } = {}) {
         : {
             id: null, slug: '', status: 'draft', categoryId: null, startDate: '', endDate: '', startTime: '', endTime: '',
             location: '', mapUrl: '', cover: null, title: emptyText(), summary: emptyText(), body: emptyText(),
-            agenda: [], registration: true, capacity: '', regDeadline: '', waitlist: true, ticketStyle: DEFAULT_TICKET, questions: [],
+            agenda: [], registration: true, capacity: '', regDeadline: '', waitlist: true, ticketStyle: DEFAULT_TICKET, frames: [], questions: [],
         }
     if (copy) {
         editing.value.title.en = `${editing.value.title.en} (copy)`
@@ -1012,7 +1023,7 @@ function langDot(id) {
     return filled === parts.length ? 'bg-green-500' : filled ? 'bg-amber-400' : 'bg-slate-300'
 }
 
-const SECTION_OF = (k) => (k.startsWith('agenda') ? 'agenda' : /^(question_|capacity|regDeadline|questions|ticketStyle)/.test(k) ? 'registration' : 'details')
+const SECTION_OF = (k) => (k.startsWith('agenda') ? 'agenda' : k === 'frames' ? 'frames' : /^(question_|capacity|regDeadline|questions|ticketStyle)/.test(k) ? 'registration' : 'details')
 const sectionHasError = (id) => Object.entries(errors.value).some(([k, v]) => v && SECTION_OF(k) === id)
 
 const saveLabel = computed(() => {

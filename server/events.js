@@ -31,6 +31,10 @@ export const REG_STATUSES = ['registered', 'waitlist', 'cancelled']
 // Ticket designs an event can use; the drawings are in src/components/events/tickets.
 const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
 
+// Photo frames that come with the website; the drawings are in src/components/events/frames.
+const FRAME_STYLES = ['khmer', 'newyear', 'water', 'party', 'modern', 'career', 'workshop', 'ceremony', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
+const MAX_FRAMES = 30
+
 export function ensureEventTables(db) {
   ensureBlogTables(db) // events use the blog's categories as their topic
   db.exec(`
@@ -87,6 +91,8 @@ export function ensureEventTables(db) {
   // PIN for volunteers at the door: they can check people in, nothing else.
   const eventCols = db.prepare('PRAGMA table_info(events)').all().map((c) => c.name)
   if (!eventCols.includes('checkin_pin')) db.exec("ALTER TABLE events ADD COLUMN checkin_pin TEXT NOT NULL DEFAULT ''")
+  // Photo frames people can use for this event: ids of FRAME_STYLES and file names in DATA_DIR/events.
+  if (!eventCols.includes('frames')) db.exec("ALTER TABLE events ADD COLUMN frames TEXT NOT NULL DEFAULT '[]'")
   if (!eventCols.includes('ticket_style')) db.exec("ALTER TABLE events ADD COLUMN ticket_style TEXT NOT NULL DEFAULT 'khmer'")
 }
 
@@ -159,6 +165,7 @@ function eventJson(db, row, { full = false, admin = false } = {}) {
     summary: {},
     registration: registrationOf(row, counts),
     ticketStyle: row.ticket_style,
+    frames: parseJson(row.frames, []).map((f) => (FRAME_STYLES.includes(f) ? f : `/api/events/images/${f}`)),
     agendaCount: parseJson(row.agenda, []).length,
     updatedAt: row.updated_at,
   }
@@ -312,6 +319,9 @@ function readEvent(body, db) {
   if (out.regDeadline && !DATE_RE.test(out.regDeadline)) errors.regDeadline = 'Use a valid date.'
   out.waitlist = body?.waitlist !== false
   out.ticketStyle = str(body?.ticketStyle) || TICKET_STYLES[0]
+  const frames = (Array.isArray(body?.frames) ? body.frames : []).map((f) => (FRAME_STYLES.includes(f) ? f : path.basename(str(f))))
+  out.frames = [...new Set(frames)].filter((f) => FRAME_STYLES.includes(f) || IMAGE_FILE.test(f))
+  if (out.frames.length > MAX_FRAMES) errors.frames = `At most ${MAX_FRAMES} frames.`
   if (!TICKET_STYLES.includes(out.ticketStyle)) errors.ticketStyle = 'Choose one of the ticket designs.'
 
   const questions = Array.isArray(body?.questions) ? body.questions : []
@@ -520,6 +530,7 @@ export function eventRoutes({ db, requireAdmin, eventsDir, onPinChange }) {
     const { event: e, errors } = readEvent(req.body, db)
     if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check the highlighted fields.', errors })
     if (e.cover && !fs.existsSync(path.join(eventsDir, e.cover))) e.cover = existing?.cover || null
+    e.frames = e.frames.filter((f) => FRAME_STYLES.includes(f) || fs.existsSync(path.join(eventsDir, f)))
     let slug = e.slug || 'event'
     for (let n = 2; db.prepare('SELECT 1 FROM events WHERE slug = ? AND id != ?').get(slug, id || 0); n++) slug = `${e.slug || 'event'}-${n}`
 
@@ -527,7 +538,7 @@ export function eventRoutes({ db, requireAdmin, eventsDir, onPinChange }) {
       slug, status: e.status, category_id: e.categoryId, start_date: e.startDate, start_time: e.startTime, end_date: e.endDate,
       end_time: e.endTime, location: e.location, map_url: e.mapUrl, cover: e.cover, agenda: JSON.stringify(e.agenda),
       registration: e.registration ? 1 : 0, capacity: e.capacity, reg_deadline: e.regDeadline, waitlist: e.waitlist ? 1 : 0,
-      ticket_style: e.ticketStyle, questions: JSON.stringify(e.questions),
+      ticket_style: e.ticketStyle, frames: JSON.stringify(e.frames), questions: JSON.stringify(e.questions),
     }
     for (const l of LANGS) {
       values[`title_${l}`] = e.title[l]
@@ -642,8 +653,9 @@ export function eventRoutes({ db, requireAdmin, eventsDir, onPinChange }) {
   // Deletes images no event uses (recent ones are kept: they may belong to an event being written).
   function removeUnusedImages({ now = false } = {}) {
     const used = new Set()
-    for (const row of db.prepare(`SELECT cover, ${LANGS.map((l) => `body_${l}`).join(', ')} FROM events`).all()) {
+    for (const row of db.prepare(`SELECT cover, frames, ${LANGS.map((l) => `body_${l}`).join(', ')} FROM events`).all()) {
       if (row.cover) used.add(row.cover)
+      for (const f of parseJson(row.frames, [])) used.add(f)
       for (const l of LANGS) {
         for (const m of String(row[`body_${l}`]).matchAll(/\/api\/events\/images\/([a-f0-9-]+\.[a-z]+)/gi)) used.add(m[1])
       }

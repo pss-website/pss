@@ -37,7 +37,7 @@ export async function prepare(code, t, { ink = '#0f172a', pictures = {} } = {}) 
     const [pss, pn, qr, , , , ...images] = await Promise.all([
         optional(pssLogo),
         optional(pnLogo),
-        qrImage(code, QR, ink).then(loadImage),
+        code ? qrImage(code, QR, ink).then(loadImage) : null, // photo frames have no code
         loadTitleFonts(),
         // The weights used below: a canvas doesn't load a web font by itself.
         ...[500, 700].map((w) => document.fonts?.load(`${w} 30px ${body}`, Object.values(t).join(' ')).catch(() => null)),

@@ -83,6 +83,11 @@ const router = createRouter({
     },
     // The agenda as a printable A4 document (saved as PDF from the print window).
     {
+      path: '/events/:slug/frame',
+      name: 'event-frame',
+      component: () => import('../views/EventFrameView.vue'),
+    },
+    {
       path: '/events/:slug/agenda',
       name: 'event-agenda',
       component: () => import('../views/AgendaPrintView.vue'),

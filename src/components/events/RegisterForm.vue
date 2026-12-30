@@ -37,6 +37,7 @@
             <div v-if="done.status !== 'waitlist'" class="mt-4 flex flex-wrap justify-center gap-2">
                 <a :href="calendar.google" target="_blank" rel="noopener noreferrer" :class="calBtn"><CalendarPlus class="w-4 h-4" /> {{ t('events.detail.google') }}</a>
                 <button type="button" :class="calBtn" @click="calendar.ics()"><Download class="w-4 h-4" /> {{ t('events.detail.ics') }}</button>
+                <router-link v-if="event.frames?.length" :to="`/events/${event.slug}/frame`" :class="calBtn"><Camera class="w-4 h-4" /> {{ t('events.frame.open') }}</router-link>
             </div>
             <button type="button" class="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#00AEEF] hover:underline" @click="reset">
                 <UserPlus class="w-4 h-4" /> {{ t('events.register.another') }}
@@ -309,7 +310,7 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-    AlertCircle, ArrowRight, Briefcase, Building2, CalendarCheck, CalendarDays, CalendarPlus, CalendarX, Check, CheckCircle2, Download, Hourglass, Info, Loader2,
+    AlertCircle, ArrowRight, Briefcase, Building2, CalendarCheck, CalendarDays, CalendarPlus, CalendarX, Camera, Check, CheckCircle2, Download, Hourglass, Info, Loader2,
     ImageDown, Mail, MapPin, Phone, ScanLine, ShieldCheck, Ticket, User, UserPlus, Users,
 } from 'lucide-vue-next'
 import FacebookIcon from '@/components/common/FacebookIcon.vue'

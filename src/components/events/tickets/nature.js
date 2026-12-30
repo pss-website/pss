@@ -19,9 +19,9 @@ const R = W - M
 /** Fills from a line of points down to `bottom`. */
 function land(ctx, height, y, bottom, fill, step = 6) {
     ctx.beginPath()
-    ctx.moveTo(L, bottom)
-    for (let x = L; x <= R + step; x += step) ctx.lineTo(x, y - height(x))
-    ctx.lineTo(R + step, bottom)
+    ctx.moveTo(0, bottom)
+    for (let x = 0; x <= W + step; x += step) ctx.lineTo(x, y - height(x))
+    ctx.lineTo(W + step, bottom)
     ctx.closePath()
     ctx.fillStyle = fill
     ctx.fill()
@@ -90,11 +90,11 @@ function riceLeaf(ctx, x, y, h, lean, fill) {
     ctx.fill()
 }
 
-const EDGES = {
+export const EDGES = {
     // The light of the sun on calm water
-    sunset(ctx, y, bottom, panel) {
+    sunset(ctx, y, bottom, panel, rays = 8) {
         land(ctx, () => 0, y, bottom, panel)
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < rays; i++) {
             const w = 420 - i * 44 + (i % 2) * 46
             roundRect(ctx, W / 2 - w / 2 + (i % 2 ? 24 : -16), y - 26 + i * 15, w, 6, 3)
             ctx.fillStyle = `rgba(255, 196, 128, ${0.85 - i * 0.1})`
@@ -110,10 +110,10 @@ const EDGES = {
         const puffs = (dy, fill, list) => {
             ctx.fillStyle = fill
             for (const [x, r] of list) circle(ctx, x, y + dy, r, fill)
-            ctx.fillRect(L, y + dy, R - L, bottom - y)
+            ctx.fillRect(0, y + dy, W, bottom - y)
         }
-        puffs(-18, 'rgba(255, 255, 255, 0.55)', [[70, 74], [190, 96], [340, 64], [520, 92], [690, 70], [850, 104], [1010, 78]])
-        puffs(14, panel, [[40, 66], [150, 60], [270, 84], [410, 58], [590, 78], [760, 88], [920, 62], [1040, 82]])
+        puffs(-18, 'rgba(255, 255, 255, 0.55)', [[0, 70], [70, 74], [190, 96], [340, 64], [520, 92], [690, 70], [850, 104], [1010, 78], [1080, 70]])
+        puffs(14, panel, [[0, 60], [40, 66], [150, 60], [270, 84], [410, 58], [590, 78], [760, 88], [920, 62], [1040, 82], [1085, 66]])
     },
     // Foam running over the sand
     summer(ctx, y, bottom, panel) {
@@ -137,14 +137,14 @@ const EDGES = {
     // Young rice along the dykes of the field
     rice(ctx, y, bottom, panel) {
         const field = (x) => 26 + 16 * Math.sin(x / 210)
-        for (let x = L - 10, i = 0; x < R + 20; x += 17, i++) riceLeaf(ctx, x, y - field(x) + 12, 74 + ((i * 37) % 46), ((i * 7) % 5) / 2.5 - 0.8, i % 3 ? '#6dae33' : '#9ccf4d')
+        for (let x = -7, i = 0; x < W + 20; x += 17, i++) riceLeaf(ctx, x, y - field(x) + 12, 74 + ((i * 37) % 46), ((i * 7) % 5) / 2.5 - 0.8, i % 3 ? '#6dae33' : '#9ccf4d')
         land(ctx, field, y, bottom, '#c7e36d')
         land(ctx, (x) => 14 + 16 * Math.sin(x / 210), y, bottom, '#5c9a2e')
         land(ctx, (x) => -8 + 14 * Math.sin(x / 190 + 1), y, bottom, panel)
     },
     // Ripe ears of rice
     harvest(ctx, y, bottom, panel) {
-        for (let x = L, i = 0; x < R + 20; x += 26, i++) riceLeaf(ctx, x, y + 6, 84 + ((i * 31) % 40), ((i * 7) % 5) / 2.5 - 0.8, i % 2 ? '#a8772a' : '#c8963a')
+        for (let x = 10, i = 0; x < W + 20; x += 26, i++) riceLeaf(ctx, x, y + 6, 84 + ((i * 31) % 40), ((i * 7) % 5) / 2.5 - 0.8, i % 2 ? '#a8772a' : '#c8963a')
         const ears = [[60, 150], [140, 120], [232, 146], [322, 112], [420, 134], [660, 134], [758, 112], [848, 146], [940, 120], [1020, 150]]
         for (const [x, h] of ears) riceEar(ctx, x, y + 8, h, x < W / 2 ? 1 : -1, '#9a6b1e', '#f3c451')
         land(ctx, (x) => 6 + 8 * Math.sin(x / 120), y, bottom, panel)
@@ -163,7 +163,7 @@ function snow(ctx, bottom) {
 // photo; focus: which part of the photo stays when it is cut (0 = left or top, 1 = right or bottom);
 // panel: colours from top to bottom; dark: light text on the panel; accent on the panel; ink of the QR code.
 
-const THEMES = {
+export const THEMES = {
     sunset: { photo: sunsetUrl, focus: [0.3, 1], panel: ['#6b2350', '#2c1238'], dark: true, accent: '#ffb27a', label: '#ff9a5c', ink: '#33133d', shade: '58, 14, 48' },
     mountain: { photo: mountainUrl, focus: [0.5, 0.5], panel: ['#1d4a38', '#0f2b22'], dark: true, accent: '#a9dba0', label: '#cdeaa8', ink: '#10301f', shade: '9, 38, 30' },
     sky: { photo: skyUrl, focus: [0.4, 0.5], panel: ['#ffffff', '#d9efff'], accent: '#1c7ed0', label: '#ffffff', ink: '#0e3c68', shade: '8, 58, 110' },

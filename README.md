@@ -430,6 +430,11 @@ Good to know:
   moves up automatically and is marked "Moved up from the waiting list": call them, because the
   website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
   registrations you no longer need (deleting an event deletes its registrations too).
+- **Photo frames:** in the event's **Photo frames** tab, choose ready-made frames (Khmer Empire, Khmer
+  New Year, Water Festival, seasons, ...) or add your own PNG with a see-through middle. Visitors open
+  `/events/<event>/frame`, add their photo, move and zoom it, then save or share it. The photo stays
+  in their browser; the server never gets it. Frames are drawn in `src/components/events/frames`; to
+  add one, also add its id to `FRAMES` in `index.js` there and `FRAME_STYLES` in `server/events.js`.
 - **Check-in at the door:** in **Registrations**, the **Door volunteers** strip shows the
   event's 6-digit PIN. **Copy link and PIN** and send it to the volunteers; they open the link
   (`/checkin/<event>`) on a phone, enter the PIN and check people in four ways:

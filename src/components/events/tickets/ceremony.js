@@ -5,7 +5,7 @@ import { goldFill } from './ornaments'
 const NAVY = '#12224a'
 const IVORY = '#fffaf0'
 
-function laurel(ctx, cx, cy, r, side, fill) {
+export function laurel(ctx, cx, cy, r, side, fill) {
     ctx.strokeStyle = fill
     ctx.fillStyle = fill
     ctx.lineWidth = 4
