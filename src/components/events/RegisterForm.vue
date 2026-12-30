@@ -406,7 +406,7 @@ const tried = ref(false)
 const MESSAGES = { required: 'events.register.required', invalid: 'events.register.invalid_phone', too_long: 'events.register.required' }
 
 const filled = (v) => !!(v || '').trim()
-// Cambodian mobile numbers only (Cellcard, Smart, Metfone): see src/services/phone.js.
+// Cambodian mobile numbers only (Cellcard, Smart, Metfone, Seatel): see src/services/phone.js.
 const phoneOk = (v) => khMobile(v).ok
 const phoneInfo = computed(() => khMobile(form.phone))
 function tidyPhone() {

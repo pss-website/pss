@@ -97,8 +97,9 @@ import BlogCard from '@/components/blog/BlogCard.vue'
 import PreviewBanner from '@/components/blog/PreviewBanner.vue'
 import { todayYmd } from '@/components/blog/blog'
 import { getPost } from '@/services/blogApi'
+import { shareUrlOf } from '@/services/shareUrl'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 
 const post = ref(null)
@@ -112,7 +113,7 @@ const notFound = ref(false)
 const off = ref(false)
 
 const categoryOf = (p) => categories.value.find((c) => c.id === p.categoryId) || null
-const shareUrl = computed(() => (post.value ? window.location.href.split(/[?#]/)[0] : ''))
+const shareUrl = computed(() => (post.value ? shareUrlOf(locale.value) : ''))
 
 // What the admin sees that visitors don't.
 const previewText = computed(() => {

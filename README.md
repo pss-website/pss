@@ -442,8 +442,13 @@ Good to know:
   internet is down. It has phone numbers: keep the paper safe and shred it after the event.
 - Applicants give a Cambodian mobile number, their expected salary, a cover letter and a CV (PDF,
   DOC or DOCX, up to 5 MB), and can add up to 5 certificates (PDF, JPG or PNG, up to 5 MB each).
-  They can also email <jobs.cambodia@passerellesnumeriques.org> instead (change the address in the
-  page text editor, under **Careers**).
+  Everyone applies with the form: the Careers pages no longer offer applying by email.
+- **Sharing on Facebook, Telegram, WhatsApp, etc.:** a shared job, news post or event shows a
+  picture (1200 x 630) made automatically from its title, date, place and cover photo. Jobs use a
+  standard photo (`server/assets/photo.jpg`). Shared from the Khmer or French site, the preview is
+  in that language. These services remember old previews: to refresh one, paste the link in
+  Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/) and click **Scrape
+  Again**, or send it to **@WebpageBot** in Telegram.
 - Replaced images: PNG, JPG, WEBP or GIF; documents: PDF; up to 10 MB each.
 - After 10 wrong passwords from one IP address within 15 minutes, sign-in is blocked from that
   address for 15 minutes.

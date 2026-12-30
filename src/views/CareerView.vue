@@ -122,8 +122,6 @@
                 <div class="relative max-w-2xl">
                     <h2 class="text-2xl md:text-4xl font-black mb-3">{{ t('career.cta.title') }}</h2>
                     <p class="text-white/85 text-base md:text-lg leading-relaxed">{{ t('career.cta.text') }}</p>
-                    <p class="text-white/85 text-sm md:text-base leading-relaxed mt-3"><Mail class="inline w-4 h-4 mr-1 -mt-0.5" />{{ t('career.detail.email_text') }}
-                        <a :href="`mailto:${email}?subject=${encodeURIComponent(t('career.detail.email_subject'))}`" class="font-bold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white break-all">{{ email }}</a></p>
                 </div>
                 <router-link to="/contact"
                     class="relative inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-[#00AEEF] font-bold shadow-btn hover:shadow-btn-hover hover:-translate-y-0.5 transition whitespace-nowrap">
@@ -140,7 +138,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-    ArrowRight, Briefcase, Building2, CalendarDays, HeartHandshake, Mail, MapPin, MessageCircle, RotateCw, SearchX, TrendingUp, Users, WifiOff,
+    ArrowRight, Briefcase, Building2, CalendarDays, HeartHandshake, MapPin, MessageCircle, RotateCw, SearchX, TrendingUp, Users, WifiOff,
 } from 'lucide-vue-next'
 import Footer from '@/components/common/Footer.vue'
 import CareerHero from '@/components/career/CareerHero.vue'
@@ -148,9 +146,6 @@ import { daysLeft, formatDay } from '@/components/career/dates'
 import { listJobs } from '@/services/careerApi'
 
 const { t, locale } = useI18n()
-
-// Same address as the footer (editable in Page text → Navigation & footer).
-const email = computed(() => t('career.detail.email').trim())
 
 const WHY = [
     { id: 'impact', icon: HeartHandshake, tone: 'bg-orange-50 text-[#F6A240]' },

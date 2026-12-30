@@ -148,14 +148,6 @@
                 <Send v-else class="w-5 h-5" />
                 {{ submitting ? t('career.form.submitting') : t('career.form.submit') }}
             </button>
-
-            <p class="flex items-start justify-center gap-2 text-sm text-slate-500 text-center">
-                <Mail class="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400" />
-                <span>
-                    {{ t('career.detail.or_email') }} {{ t('career.detail.email_text') }}
-                    <a :href="mailto" class="font-bold text-[#00AEEF] hover:underline break-all">{{ email }}</a>
-                </span>
-            </p>
         </form>
     </div>
 </template>
@@ -171,14 +163,8 @@ import { khMobile } from '@/services/phone'
 
 const props = defineProps({
     jobId: { type: [Number, String], required: true },
-    jobTitle: { type: String, default: '' },
 })
 const { t } = useI18n()
-
-// Applying by email is also accepted (the Careers address, not the one in the footer).
-const email = computed(() => t('career.detail.email').trim())
-const mailto = computed(() =>
-    `mailto:${email.value}?subject=${encodeURIComponent(`${t('career.detail.email_subject')}: ${props.jobTitle}`)}`)
 
 const labelClass = 'block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2'
 const inputClass = 'w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition'
@@ -246,7 +232,7 @@ function removeCertificate(index) {
     clear('certificates')
 }
 
-// Cambodian mobile numbers only (Cellcard, Smart, Metfone): see src/services/phone.js.
+// Cambodian mobile numbers only (Cellcard, Smart, Metfone, Seatel): see src/services/phone.js.
 const phoneInfo = computed(() => khMobile(form.phone))
 function tidyPhone() {
     if (phoneInfo.value.ok) form.phone = phoneInfo.value.phone

@@ -167,9 +167,9 @@ export function checkinRoutes({ db, isAdmin }) {
     if (!p.gender) errors.gender = 'Required'
     if (!p.phone) errors.phone = 'Required'
     else {
-      const kh = khMobile(p.phone) // Cambodian mobile only: Cellcard, Smart, Metfone
+      const kh = khMobile(p.phone) // Cambodian mobile only: Cellcard, Smart, Metfone, Seatel
       if (kh.ok) p.phone = kh.phone
-      else errors.phone = 'Enter a Cambodian mobile number (Cellcard, Smart or Metfone)'
+      else errors.phone = 'Enter a Cambodian mobile number (Cellcard, Smart, Metfone or Seatel)'
     }
     if (p.email && !EMAIL_RE.test(p.email)) errors.email = 'Enter a valid email'
     if (!p.organisation) errors.organisation = 'Required'

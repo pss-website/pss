@@ -13,6 +13,7 @@ import { blogRoutes } from './blog.js'
 import { eventRoutes } from './events.js'
 import { checkinRoutes } from './checkin.js'
 import { messageRoutes } from './messages.js'
+import { shareRoutes } from './share.js'
 import {
   APPLICATION_STATUSES,
   hasErrors,
@@ -326,6 +327,10 @@ const checkin = checkinRoutes({ db, isAdmin })
 app.use('/api', eventRoutes({ db, requireAdmin, eventsDir: path.join(DATA_DIR, 'events'), onPinChange: checkin.forgetEvent }))
 app.use('/api', checkin.router)
 app.use('/api', messageRoutes({ db, requireAdmin }))
+// Previews of links shared on Facebook, Telegram, etc. (see share.js).
+app.use('/api', shareRoutes({
+  db, openJobFilter: OPEN_JOB_FILTER, blogDir: path.join(DATA_DIR, 'blog'), eventsDir: path.join(DATA_DIR, 'events'),
+}))
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
 

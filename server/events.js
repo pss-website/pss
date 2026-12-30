@@ -187,7 +187,7 @@ const categories = (db) =>
   db.prepare('SELECT * FROM blog_categories ORDER BY sort_order, id').all()
     .map((r) => ({ id: r.id, slug: r.slug, color: r.color, name: { en: r.name_en, kh: r.name_kh, fr: r.name_fr } }))
 
-const PUBLIC_WHERE = `status = 'published'`
+export const PUBLIC_WHERE = `status = 'published'`
 // Upcoming first (soonest first), then past ones (most recent first).
 const ORDER = `CASE WHEN COALESCE(end_date, start_date) >= date('now') THEN 0 ELSE 1 END,
   CASE WHEN COALESCE(end_date, start_date) >= date('now') THEN start_date END ASC,
@@ -375,7 +375,7 @@ function readRegistration(body, ev) {
   if (!out.gender) errors.gender = 'required'
   if (!out.phone) errors.phone = 'required'
   else {
-    const kh = khMobile(out.phone) // Cambodian mobile only: Cellcard, Smart, Metfone
+    const kh = khMobile(out.phone) // Cambodian mobile only: Cellcard, Smart, Metfone, Seatel
     if (kh.ok) out.phone = kh.phone
     else errors.phone = 'invalid'
   }

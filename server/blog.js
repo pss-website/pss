@@ -158,7 +158,7 @@ const PINNED_FIRST = 'pinned DESC, pinned_at DESC,'
 const categories = (db) => db.prepare('SELECT * FROM blog_categories ORDER BY sort_order, id').all().map(categoryJson)
 
 // Published and due (scheduled posts appear on their day), newest first.
-const PUBLIC_WHERE = `status = 'published' AND published_at IS NOT NULL AND published_at <= date('now')`
+export const PUBLIC_WHERE = `status = 'published' AND published_at IS NOT NULL AND published_at <= date('now')`
 
 function publicList(db) {
   return {

@@ -22,6 +22,18 @@
 		reverse_proxy api:3000
 	}
 
+	# Link previews: Facebook, Telegram, etc. don't run JavaScript, so they get a small page with the
+	# title and picture of the job, post or event (server/share.js). Visitors never see it.
+	@preview {
+		header_regexp User-Agent (?i)(facebookexternalhit|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|^whatsapp/)
+		not path /api/*
+		not path_regexp \.[A-Za-z0-9]+$
+	}
+	handle @preview {
+		rewrite * /api/share/page{uri}
+		reverse_proxy api:3000
+	}
+
 	# Website (the built Vue app)
 	handle {
 		root * /srv

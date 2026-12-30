@@ -77,7 +77,7 @@
                     </article>
 
                     <div id="apply" ref="applyEl" class="scroll-mt-28">
-                        <ApplyForm :job-id="job.id" :job-title="job.title" />
+                        <ApplyForm :job-id="job.id" />
                     </div>
                 </div>
 
@@ -106,15 +106,6 @@
                                 <dd class="font-semibold text-slate-900 text-right break-words min-w-0">{{ row.value }}</dd>
                             </div>
                         </dl>
-
-                        <!-- Apply by email -->
-                        <div class="px-6 py-5 bg-slate-50/70 border-t border-slate-100">
-                            <p class="text-sm font-bold text-slate-800">{{ t('career.detail.or_email') }}</p>
-                            <p class="text-sm text-slate-500 mt-1 leading-relaxed">{{ t('career.detail.email_text') }}</p>
-                            <a :href="mailto" class="mt-3 flex items-center gap-2 text-sm font-semibold text-[#00AEEF] hover:underline underline-offset-4 break-all">
-                                <Mail class="w-4 h-4 flex-shrink-0" /> {{ email }}
-                            </a>
-                        </div>
                     </div>
 
                     <!-- Share -->
@@ -161,7 +152,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
     ArrowLeft, ArrowRight, Briefcase, Building2, CalendarClock, Check, Clock, FileText, GraduationCap,
-    Link as LinkIcon, ListChecks, Mail, MapPin, RotateCw, SearchX, Send,
+    Link as LinkIcon, ListChecks, MapPin, RotateCw, SearchX, Send,
 } from 'lucide-vue-next'
 import Footer from '@/components/common/Footer.vue'
 import FacebookIcon from '@/components/common/FacebookIcon.vue'
@@ -169,6 +160,7 @@ import ApplyForm from '@/components/career/ApplyForm.vue'
 import { daysLeft, formatDay, formatTimestamp } from '@/components/career/dates'
 import { getJob, ApiError } from '@/services/careerApi'
 import { renderRichText } from '@/services/richText'
+import { shareUrlOf } from '@/services/shareUrl'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -208,15 +200,8 @@ const overview = computed(() => {
     ].filter(Boolean)
 })
 
-// Same address as the footer and Contact page (editable in Page text → Navigation & footer).
-const email = computed(() => t('career.detail.email').trim())
-const mailto = computed(() => {
-    const subject = `${t('career.detail.email_subject')}: ${job.value?.title || ''}`
-    return `mailto:${email.value}?subject=${encodeURIComponent(subject)}`
-})
-
 // ----- share -----
-const pageUrl = () => window.location.href.split(/[?#]/)[0]
+const pageUrl = () => shareUrlOf(locale.value)
 const shareLinks = computed(() => [
     { name: 'Facebook', icon: FacebookIcon, href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl())}`, hover: 'hover:bg-[#1877F2]' },
     { name: 'Telegram', icon: Send, href: `https://t.me/share/url?url=${encodeURIComponent(pageUrl())}&text=${encodeURIComponent(job.value?.title || '')}`, hover: 'hover:bg-[#229ED9]' },
