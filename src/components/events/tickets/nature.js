@@ -175,7 +175,7 @@ export const THEMES = {
 }
 
 /** Draws a photo so that it fills the box; focus chooses which part stays. */
-function cover(ctx, img, x, y, w, h, [fx, fy]) {
+export function cover(ctx, img, x, y, w, h, [fx, fy]) {
     const scale = Math.max(w / img.width, h / img.height)
     const sw = w / scale
     const sh = h / scale

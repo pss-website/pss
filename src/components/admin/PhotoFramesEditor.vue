@@ -136,7 +136,7 @@ const sample = computed(() => {
 })
 
 /** A simple person, to show where the photo goes. */
-function person(ctx, w, h, hole) {
+function person(ctx, w, h, y) {
     const g = ctx.createLinearGradient(0, 0, 0, h)
     g.addColorStop(0, '#dbe5ee')
     g.addColorStop(1, '#b4c4d3')
@@ -144,10 +144,10 @@ function person(ctx, w, h, hole) {
     ctx.fillRect(0, 0, w, h)
     ctx.fillStyle = '#8fa3b6'
     ctx.beginPath()
-    ctx.arc(w / 2, hole * 0.52, w * 0.12, 0, Math.PI * 2)
+    ctx.arc(w / 2, y, w * 0.12, 0, Math.PI * 2)
     ctx.fill()
     ctx.beginPath()
-    ctx.ellipse(w / 2, hole * 0.52 + w * 0.36, w * 0.26, w * 0.2, 0, 0, Math.PI * 2)
+    ctx.ellipse(w / 2, y + w * 0.36, w * 0.26, w * 0.2, 0, 0, Math.PI * 2)
     ctx.fill()
 }
 
@@ -163,7 +163,7 @@ async function drawAll() {
             c.width = c.height = 400
             const ctx = c.getContext('2d')
             ctx.imageSmoothingQuality = 'high'
-            person(ctx, 400, 400, (hole.h * 400) / canvas.width)
+            person(ctx, 400, 400, (hole.y + hole.h * 0.42) * (400 / canvas.width))
             ctx.drawImage(canvas, 0, 0, 400, 400)
             previews[f.id] = c.toDataURL('image/jpeg', 0.88)
         } catch { if (mine !== run) return }

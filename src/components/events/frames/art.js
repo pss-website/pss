@@ -1,24 +1,48 @@
 // The drawings of the photo frames. They share their ornaments with the tickets.
 import angkorUrl from '@/assets/images/tickets/angkor-wat.webp'
+import apsaraLeft from '@/assets/images/tickets/apsara-left.webp'
+import apsaraRight from '@/assets/images/tickets/apsara-right.webp'
 import { W, TextBlock, at, circle, icon, logos, newCanvas, prepare, roundRect, setHeight, shadowed } from '../tickets/kit'
 import { COLORS, flowerWall, goldFill, lotusBand, petal, templeBox } from '../tickets/ornaments'
-import { EDGES, THEMES } from '../tickets/nature'
-import { SKYLINE, building } from '../tickets/career'
-import { laurel } from '../tickets/ceremony'
+import { EDGES, THEMES, cover } from '../tickets/nature'
+import palaceUrl from '@/assets/images/frames/palace.webp'
+import nightUrl from '@/assets/images/frames/night.webp'
+import goldUrl from '@/assets/images/frames/firework-gold.webp'
+import orangeUrl from '@/assets/images/frames/firework-orange.webp'
+import pinkUrl from '@/assets/images/frames/firework-pink.webp'
+import flowersUrl from '@/assets/images/frames/frangipani-group.webp'
+import flowerUrl from '@/assets/images/frames/frangipani.webp'
+import buildingUrl from '@/assets/images/frames/building.webp'
+import towerUrl from '@/assets/images/frames/tower.webp'
+import deskUrl from '@/assets/images/frames/desk.webp'
+import capUrl from '@/assets/images/frames/cap.webp'
+
+/** The pictures each frame needs; the landscapes use the photo of their ticket. */
+const PICTURES = {
+    khmer: { angkor: angkorUrl, left: apsaraLeft, right: apsaraRight },
+    newyear: { flowers: flowersUrl, flower: flowerUrl },
+    water: { palace: palaceUrl, night: nightUrl, gold: goldUrl, orange: orangeUrl },
+    party: { night: nightUrl, gold: goldUrl, orange: orangeUrl, pink: pinkUrl },
+    modern: { building: buildingUrl },
+    career: { tower: towerUrl },
+    workshop: { desk: deskUrl },
+    ceremony: { cap: capUrl },
+}
 
 const CX = W / 2
 
 // ---------- shared parts ----------
 
 /** Phrase in a pill, event title, then date and place: measured first, drawn later. */
-function caption(ctx, a, t, { color, soft, pill, pillInk, font = a.body, width = 900, sizes = [60, 50, 42], greeting }) {
+function caption(ctx, a, t, { color, soft, pill, pillInk, font = a.body, width = 900, sizes = [60, 50, 42], lines = 2, stacked, greeting }) {
     const block = new TextBlock(ctx, width)
     if (greeting) {
         block.add(greeting[0], { size: 62, font: a.display, weight: 700, color: greeting[2], lines: 1, lineH: 1.5 })
             .add(greeting[1], { size: 30, font: a.body, weight: 700, color, lines: 1 })
     }
-    block.add(t.title, { size: greeting ? [40, 34] : sizes, font, weight: 700, color, lines: 2, before: greeting ? 8 : 0 })
-        .add([t.date, t.place].filter(Boolean).join('  ·  '), { size: [28, 25], font: a.body, color: soft, lines: 2, before: 4 })
+    block.add(t.title, { size: greeting ? [40, 34] : sizes, font, weight: 700, color, lines, before: greeting ? 8 : 0 })
+    const facts = [t.date, t.place].filter(Boolean)
+    ;(stacked ? facts : [facts.join('  ·  ')]).forEach((f, i) => block.add(f, { size: [28, 25], font: a.body, color: soft, lines: 2, before: i ? 0 : 4 }))
     const PILL = 54
     return {
         height: PILL + 14 + block.height,
@@ -38,20 +62,209 @@ function caption(ctx, a, t, { color, soft, pill, pillInk, font = a.body, width =
     }
 }
 
-/** Both logos on a plate at the top. */
-function logoPlate(ctx, a, y, { fill = '#ffffff', ink, rule, shape } = {}) {
-    const w = 540
-    const h = 96
-    shadowed(ctx, 'rgba(0, 0, 0, 0.28)', 18, 5, () => {
-        if (shape) shape(CX - w / 2, y, w, h)
-        else roundRect(ctx, CX - w / 2, y, w, h, h / 2)
-        ctx.fillStyle = fill
+/** Height of the strip with both logos. The photo starts below it, so the logos never cover a face. */
+const BAR = 116
+
+/** A strip in the colours of the frame, and both logos on a plate that hangs from the top like a badge.
+ *  back(ctx) paints the strip; line: colour of the edge of the badge. */
+function header(ctx, a, line, { back, plate = '#ffffff', ink, rule } = {}) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 0, W, BAR)
+    ctx.clip()
+    back(ctx)
+    const badge = (grow) => {
+        const low = 98 + grow
+        ctx.beginPath()
+        ctx.moveTo(CX - 352 - grow, 0)
+        ctx.bezierCurveTo(CX - 296 - grow, 0, CX - 316 - grow, low, CX - 250 - grow, low)
+        ctx.lineTo(CX + 250 + grow, low)
+        ctx.bezierCurveTo(CX + 316 + grow, low, CX + 296 + grow, 0, CX + 352 + grow, 0)
+        ctx.closePath()
+    }
+    shadowed(ctx, 'rgba(0, 0, 0, 0.4)', 16, 3, () => {
+        badge(7)
+        ctx.fillStyle = line
         ctx.fill()
     })
-    at(ctx, CX, y + 12, () => {
-        ctx.scale(0.64, 0.64)
+    badge(0)
+    ctx.fillStyle = plate
+    ctx.fill()
+    ctx.restore()
+    at(ctx, CX, 11, () => {
+        ctx.scale(0.66, 0.66)
         logos(ctx, a, 0, 0, { ink, rule })
     })
+}
+/** Strip backgrounds: a slice of a photo that turns into a colour at its foot, or slanted bands. */
+const photoStrip = (photo, focus, color, strength = 1) => (ctx) => {
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, W, BAR)
+    if (!photo) return
+    cover(ctx, photo, 0, 0, W, BAR, [0.5, focus])
+    const g = ctx.createLinearGradient(0, 0, 0, BAR)
+    g.addColorStop(0, 'rgba(0, 0, 0, 0)')
+    g.addColorStop(1, color)
+    ctx.save()
+    ctx.globalAlpha = strength
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, BAR)
+    ctx.restore()
+}
+const slant = ([from, middle, to]) => (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, W, 0)
+    g.addColorStop(0, from)
+    g.addColorStop(0.5, middle)
+    g.addColorStop(1, to)
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, BAR)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)'
+    for (const x of [-30, 60, 84, W - 190, W - 96, W - 70]) {
+        ctx.beginPath()
+        ctx.moveTo(x + 60, 0)
+        ctx.lineTo(x + (x % 60 ? 74 : 110), 0)
+        ctx.lineTo(x + (x % 60 ? 14 : 50), BAR)
+        ctx.lineTo(x, BAR)
+        ctx.fill()
+    }
+}
+/** Draws decorations that hang from the top just below the strip. */
+const below = (ctx, draw) => at(ctx, 0, BAR - 22, draw)
+
+/** A cut-out picture centred on (x, y), with a soft shadow. flip: -1 mirrors it. */
+function sprite(ctx, img, x, y, width, angle = 0, flip = 1) {
+    if (!img) return
+    at(ctx, x, y, () => {
+        ctx.scale(flip, 1)
+        const h = width * (img.height / img.width)
+        shadowed(ctx, 'rgba(20, 0, 10, 0.35)', 16, 5, () => ctx.drawImage(img, -width / 2, -h / 2, width, h))
+    }, angle)
+}
+
+/** Text on the left, as on a professional event poster: phrase, title, then date and place with icons. */
+function brief(ctx, a, t, { color, soft, accent, accentInk, font = a.body, width = 950, sizes = [70, 60, 50, 42], greeting }) {
+    const title = new TextBlock(ctx, width)
+    if (greeting) title.add(greeting[0], { size: 60, font: a.display, weight: 700, color: greeting[2], lines: 1, lineH: 1.45 }).add(greeting[1], { size: 28, font: a.body, weight: 700, color: greeting[2], lines: 1 })
+    title.add(t.title, { size: sizes, font, weight: 700, color, lines: 3, before: greeting ? 2 : 0 })
+    const CHIP = 44
+    const facts = [['calendar', t.date], ['pin', t.place]].filter((f) => f[1]).map(([name, text]) => {
+        const block = new TextBlock(ctx, width - CHIP - 16).add(text, { size: 28, font: a.body, color: soft, lines: 2, lineH: 1.45 })
+        ctx.font = block.rows[0].font
+        return { name, block, w: CHIP + 16 + Math.max(...block.rows.map((r) => ctx.measureText(r.line).width)), h: Math.max(CHIP, block.height) }
+    })
+    const row = facts.reduce((w, f) => w + f.w + 44, -44) <= width
+    const factsH = row ? Math.max(0, ...facts.map((f) => f.h)) : facts.reduce((h, f) => h + f.h + 10, -10)
+    const PILL = 52
+    return {
+        height: PILL + 14 + title.height + 14 + factsH,
+        draw(x, y) {
+            ctx.save()
+            ctx.textAlign = 'left'
+            ctx.font = `700 26px ${a.body}`
+            roundRect(ctx, x, y, ctx.measureText(t.phrase).width + 56, PILL, PILL / 2)
+            ctx.fillStyle = accent
+            ctx.fill()
+            ctx.fillStyle = accentInk
+            ctx.fillText(t.phrase, x + 28, y + 35)
+            ctx.restore()
+            title.draw(x, y + PILL + 14)
+            let fx = x
+            let fy = y + PILL + 28 + title.height
+            for (const f of facts) {
+                circle(ctx, fx + CHIP / 2, fy + f.h / 2, CHIP / 2, accent)
+                icon(ctx, f.name, fx + 11, fy + f.h / 2 - 11, 22, accentInk, 2.2)
+                f.block.draw(fx + CHIP + 16, fy + (f.h - f.block.height) / 2)
+                if (row) fx += f.w + 44
+                else fy += f.h + 10
+            }
+        },
+    }
+}
+
+/** Soft lights out of focus. */
+function bokeh(ctx, x, y, w, h, n) {
+    for (let i = 0; i < n; i++) {
+        const cx = x + rnd(i, 11) * w
+        const cy = y + rnd(i, 12) * h
+        const r = 5 + rnd(i, 13) ** 2 * 40
+        const alpha = 0.05 + rnd(i, 14) * 0.13
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+        g.addColorStop(0, `rgba(255, 214, 130, ${alpha})`)
+        g.addColorStop(0.85, `rgba(255, 214, 130, ${alpha * 1.3})`)
+        g.addColorStop(1, 'rgba(255, 214, 130, 0)')
+        circle(ctx, cx, cy, r, g)
+    }
+}
+
+/** Pieces of gold foil in the air, at the sides only. */
+function foil(ctx, H, top) {
+    for (let i = 0; i < 90; i++) {
+        const y = BAR + 20 + rnd(i, 2) * (H - BAR - 40)
+        const x = i % 2 ? rnd(i, 1) ** 1.7 * 230 : W - rnd(i, 1) ** 1.7 * 230
+        if (y > top + 40 && x > 56 && x < W - 56) continue
+        const s = 5 + rnd(i, 4) * 9
+        at(ctx, x, y, () => {
+            ctx.transform(1, 0, rnd(i, 5) - 0.5, 0.4 + rnd(i, 6) * 0.6, 0, 0)
+            const g = ctx.createLinearGradient(-s, -s, s, s)
+            g.addColorStop(0, '#fff3c9')
+            g.addColorStop(0.5, i % 5 ? '#f0b93f' : '#ff7eb3')
+            g.addColorStop(1, i % 5 ? '#b9791f' : '#c92a6b')
+            ctx.fillStyle = g
+            ctx.fillRect(-s, -s * 0.6, s * 2, s * 1.2)
+        }, rnd(i, 3) * 6)
+    }
+}
+
+/** Fine corners around the photo, like the view of a camera. */
+function corners(ctx, x, y, w, h, color) {
+    shadowed(ctx, 'rgba(0, 0, 0, 0.45)', 8, 1, () => {
+        ctx.strokeStyle = color
+        ctx.lineWidth = 5
+        ctx.lineCap = 'round'
+        ctx.beginPath()
+        for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1]]) {
+            ctx.moveTo(cx, cy + sy * 58)
+            ctx.lineTo(cx, cy)
+            ctx.lineTo(cx + sx * 58, cy)
+        }
+        ctx.stroke()
+    })
+}
+
+/** A long racing boat and its rowers, dark against the light. */
+function racingBoat(ctx, x, y, w, gold) {
+    const deck = (s) => y - 14 - 58 * Math.abs(s * 2 - 1) ** 5
+    ctx.fillStyle = '#071737'
+    ctx.strokeStyle = '#071737'
+    ctx.lineCap = 'round'
+    for (let i = 0; i < 13; i++) {
+        const s = 0.15 + i * 0.058
+        const px = x + w * s
+        const py = deck(s)
+        ctx.lineWidth = 3.5
+        ctx.beginPath()
+        ctx.moveTo(px + 6, py - 18)
+        ctx.lineTo(px - 17, py + 32)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(px - 9, py + 4)
+        ctx.quadraticCurveTo(px - 6, py - 22, px + 6, py - 25)
+        ctx.quadraticCurveTo(px + 13, py - 12, px + 8, py + 4)
+        ctx.fill()
+        circle(ctx, px + 9, py - 32, 7.5, '#071737')
+    }
+    ctx.beginPath()
+    ctx.moveTo(x, y - 86)
+    for (let i = 1; i <= 40; i++) ctx.lineTo(x + (w * i) / 41, deck(i / 41))
+    ctx.lineTo(x + w, y - 86)
+    ctx.quadraticCurveTo(x + w * 0.93, y + 12, x + w * 0.8, y + 14)
+    ctx.lineTo(x + w * 0.2, y + 14)
+    ctx.quadraticCurveTo(x + w * 0.07, y + 12, x, y - 86)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = gold
+    ctx.lineWidth = 3
+    ctx.stroke()
 }
 
 /** A border: everything between the edge of the picture and `inner`, a path in the other direction. */
@@ -72,37 +285,6 @@ const softRect = (x, y, w, h, r) => {
 
 const pseudo = (i, n) => (Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1 // the same "random" picture every time
 const rnd = (i, n) => Math.abs(pseudo(i, n))
-
-function fiveStar(ctx, r, inner = 0.42) {
-    ctx.beginPath()
-    for (let i = 0; i < 10; i++) {
-        const angle = (i * Math.PI) / 5 - Math.PI / 2
-        const d = i % 2 ? r * inner : r
-        ctx.lineTo(Math.cos(angle) * d, Math.sin(angle) * d)
-    }
-    ctx.closePath()
-}
-
-/** Frangipani, the flower of Khmer celebrations. */
-function frangipani(ctx, x, y, r, turn = 0) {
-    for (let i = 0; i < 5; i++) {
-        at(ctx, x, y, () => {
-            const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r)
-            g.addColorStop(0, '#ffb300')
-            g.addColorStop(0.35, '#ffe27a')
-            g.addColorStop(0.62, '#ffffff')
-            g.addColorStop(1, '#fff6ee')
-            ctx.beginPath()
-            ctx.moveTo(0, 0)
-            ctx.bezierCurveTo(-r * 0.62, -r * 0.35, -r * 0.5, -r * 1.02, r * 0.08, -r)
-            ctx.bezierCurveTo(r * 0.5, -r * 0.9, r * 0.38, -r * 0.3, 0, 0)
-            ctx.shadowColor = 'rgba(120, 40, 20, 0.35)'
-            ctx.shadowBlur = r * 0.12
-            ctx.fillStyle = g
-            ctx.fill()
-        }, turn + (i * Math.PI * 2) / 5)
-    }
-}
 
 function leaf(ctx, x, y, length, angle, fill) {
     at(ctx, x, y, () => {
@@ -154,435 +336,424 @@ function frond(ctx, x, y, length, angle, side, fill) {
 
 const PAINT = {
     khmer(ctx, a, t, H) {
-        const text = caption(ctx, a, t, { color: COLORS.goldLight, soft: 'rgba(253, 246, 227, 0.85)', pill: COLORS.gold, pillInk: COLORS.ink, font: a.display, width: 840 })
-        const top = H - text.height - 112
+        const text = caption(ctx, a, t, { color: COLORS.goldLight, soft: 'rgba(253, 246, 227, 0.88)', pill: COLORS.gold, pillInk: COLORS.ink, font: a.display, width: 610, sizes: [56, 48, 40, 34], lines: 3, stacked: true })
+        const panelH = Math.max(text.height, 236) + 92
+        const top = H - panelH
         const gold = goldFill(ctx, 0, 0, W, H)
-        // Two towers of Angkor Wat, left and right of the person
-        if (a.angkor) {
-            const k = a.angkor.width / 1200
-            for (const [sx, side] of [[52, -1], [868, 1]]) {
-                const w = 300
-                const h = 440
-                const part = newCanvas()
-                part.width = w
-                part.height = h
-                const p = part.getContext('2d')
-                p.drawImage(a.angkor, sx * k, 60 * k, 280 * k, 410 * k, 0, 0, w, h)
-                p.globalCompositeOperation = 'destination-in' // the galleries fade towards the middle
-                const fade = p.createLinearGradient(side < 0 ? w : 0, 0, side < 0 ? 0 : w, 0)
-                fade.addColorStop(0, 'rgba(0, 0, 0, 0)')
-                fade.addColorStop(0.3, '#000')
-                p.fillStyle = fade
-                p.fillRect(0, 0, w, h)
-                shadowed(ctx, 'rgba(20, 4, 8, 0.6)', 24, 4, () => ctx.drawImage(part, side < 0 ? 26 : W - 26 - w, top - 330, w, h))
+        const wine = ctx.createLinearGradient(0, 0, 0, H)
+        wine.addColorStop(0, '#5c1220')
+        wine.addColorStop(0.5, '#470d19')
+        wine.addColorStop(1, COLORS.wineDark)
+
+        // The photo is seen through a temple doorway: an arch of three curves on each side, with a pointed top
+        const side = 66
+        const spring = 372 // where the arch stands on its pillars
+        const half = [
+            [[side, spring], [side - 4, 262], [150, 238]],
+            [[150, 238], [168, 170], [318, 172]],
+            [[318, 172], [470, 172], [CX, BAR + 36]],
+        ]
+        const mirror = ([x, y]) => [W - x, y]
+        const curves = [...half, ...half.map(([p, c, q]) => [mirror(q), mirror(c), mirror(p)]).reverse()]
+        const door = new Path2D()
+        door.moveTo(side, spring)
+        for (const [, c, q] of curves) door.quadraticCurveTo(...c, ...q)
+        door.lineTo(W - side, top)
+        door.lineTo(side, top)
+        door.closePath()
+        const edge = new Path2D() // the same without the floor, where the lotus band stands
+        edge.moveTo(side, top)
+        edge.lineTo(side, spring)
+        for (const [, c, q] of curves) edge.quadraticCurveTo(...c, ...q)
+        edge.lineTo(W - side, top)
+        ctx.save()
+        const wall = new Path2D()
+        wall.rect(0, 0, W, H)
+        wall.addPath(door)
+        ctx.clip(wall, 'evenodd')
+        ctx.fillStyle = wine
+        ctx.fillRect(0, 0, W, H)
+        flowerWall(ctx, 0, BAR, W, H - BAR, 64, 'rgba(217, 171, 85, 0.2)')
+
+        // Flames of carved leaves standing on the arch
+        for (const [size, fill] of [[1, gold], [0.56, '#7a1a2c']]) {
+            for (const [i, [p, c, q]] of curves.entries()) {
+                const n = [5, 6, 8, 8, 6, 5][i]
+                for (let k = 0; k < n; k++) {
+                    const s = (k + 0.5) / n
+                    const point = (j) => (1 - s) ** 2 * p[j] + 2 * s * (1 - s) * c[j] + s * s * q[j]
+                    const slope = (j) => 2 * (1 - s) * (c[j] - p[j]) + 2 * s * (q[j] - c[j])
+                    const angle = Math.atan2(slope(1), slope(0))
+                    const lean = i < 3 ? 0.25 : -0.25 // they all point towards the top
+                    const tall = [58, 64, 40, 40, 64, 58][i]
+                    at(ctx, point(0), point(1), () => petal(ctx, 34 * size, tall * size), angle + lean)
+                    ctx.fillStyle = fill
+                    ctx.fill()
+                }
             }
         }
-        const wine = ctx.createLinearGradient(0, top, 0, H)
-        wine.addColorStop(0, '#6b1424')
-        wine.addColorStop(1, COLORS.wineDark)
-        ctx.fillStyle = wine
-        ctx.fillRect(0, top, W, H - top)
-        flowerWall(ctx, 0, top, W, H - top, 72, 'rgba(217, 171, 85, 0.13)')
-        lotusBand(ctx, 30, top, W - 60, 36, gold)
-        // Border with temple corners
-        ctx.save()
-        const ring = (inset, step) => templeBox(ctx, inset, inset, W - 2 * inset, H - 2 * inset, step)
-        ring(26, 26)
-        ctx.rect(W, 0, -W, H) // the other way round, so only the border is filled
-        ctx.clip('evenodd')
-        ctx.fillStyle = COLORS.wineDark
-        ctx.fillRect(0, 0, W, H)
-        ctx.restore()
-        ctx.strokeStyle = gold
-        for (const [inset, step, width] of [[26, 26, 8], [42, 24, 2.5], [10, 26, 2.5]]) {
-            ring(inset, step)
-            ctx.lineWidth = width
-            ctx.stroke()
+
+        // Pillars, with rings of petals
+        for (const x of [0, W - side]) {
+            const stone = ctx.createLinearGradient(x, 0, x + side, 0)
+            stone.addColorStop(0, '#3a0a14')
+            stone.addColorStop(0.5, '#7a1a2c')
+            stone.addColorStop(1, '#3a0a14')
+            ctx.fillStyle = stone
+            ctx.fillRect(x, spring, side, top - spring)
+            ctx.fillStyle = gold
+            for (const dx of [12, side - 15]) ctx.fillRect(x + dx, spring, 3, top - spring)
+            const step = (top - spring - 60) / Math.max(1, Math.round((top - spring - 60) / 62))
+            for (let y = spring + 60; y < top - 20; y += step) {
+                for (let k = 0; k < 4; k++) {
+                    at(ctx, x + side / 2, y, () => petal(ctx, 13, 21), (k * Math.PI) / 2)
+                    ctx.fill()
+                }
+                circle(ctx, x + side / 2, y + step / 2, 3.5, gold)
+            }
+            for (const [y, h] of [[spring - 8, 8], [spring + 6, 18], [spring + 30, 5], [top - 26, 6], [top - 14, 14]]) ctx.fillRect(x, y, side, h)
         }
-        logoPlate(ctx, a, 56, { fill: COLORS.ivory, ink: COLORS.ink, rule: COLORS.gold, shape: (x, y, w, h) => templeBox(ctx, x, y, w, h, 9) })
-        text.draw(top + 42)
+        ctx.restore()
+
+        // Gold edge around the doorway
+        ctx.save()
+        ctx.lineJoin = 'round'
+        for (const [width, color] of [[16, COLORS.wineDark], [10, gold], [2.5, '#7a1a2c']]) {
+            ctx.strokeStyle = color
+            ctx.lineWidth = width
+            ctx.stroke(edge)
+        }
+        ctx.restore()
+
+        // Title panel, with Angkor Wat faintly behind the words
+        const low = ctx.createLinearGradient(0, top, 0, H)
+        low.addColorStop(0, '#6b1424')
+        low.addColorStop(1, COLORS.wineDark)
+        ctx.fillStyle = low
+        ctx.fillRect(0, top, W, H - top)
+        if (a.angkor) {
+            const h = panelH - 30
+            const w = h * (a.angkor.width / a.angkor.height)
+            ctx.save()
+            ctx.globalAlpha = 0.16
+            ctx.drawImage(a.angkor, CX - w * 0.506, H - h, w, h)
+            ctx.restore()
+        }
+        lotusBand(ctx, 0, top, W, 32, gold)
+
+        // Two Apsaras carved in the walls of Angkor Wat
+        const nh = 214
+        const foot = top + (panelH + nh) / 2 + 12
+        for (const [s, img] of [[-1, a.left], [1, a.right]]) {
+            const nx = CX + s * 420
+            const niche = (grow) => at(ctx, nx, foot + grow, () => {
+                const hw = 68 + grow
+                const h = nh + grow * 2
+                ctx.beginPath()
+                ctx.moveTo(-hw, 0)
+                ctx.lineTo(-hw, -h * 0.6)
+                ctx.bezierCurveTo(-hw, -h * 0.82, -hw * 0.3, -h * 0.86, 0, -h)
+                ctx.bezierCurveTo(hw * 0.3, -h * 0.86, hw, -h * 0.82, hw, -h * 0.6)
+                ctx.lineTo(hw, 0)
+                ctx.closePath()
+            })
+            if (!img) continue
+            ctx.save()
+            niche(0)
+            ctx.clip()
+            const iw = nh * 1.02 * (img.width / img.height)
+            ctx.drawImage(img, nx - iw / 2, foot - nh * 1.02, iw, nh * 1.02)
+            ctx.restore()
+            ctx.strokeStyle = gold
+            for (const [grow, width] of [[0, 6], [10, 2]]) {
+                niche(grow)
+                ctx.lineWidth = width
+                ctx.stroke()
+            }
+        }
+        ctx.strokeStyle = gold
+        ctx.lineWidth = 6
+        ctx.strokeRect(3, 3, W - 6, H - 6)
+        text.draw(top + 24 + (panelH - 24 - text.height) / 2)
+        header(ctx, a, gold, { back: (c) => { c.fillStyle = wine; c.fillRect(0, 0, W, BAR); flowerWall(c, 0, 0, W, BAR, 56, 'rgba(217, 171, 85, 0.32)'); c.fillStyle = gold; c.fillRect(0, BAR - 5, W, 5) }, plate: COLORS.ivory, ink: COLORS.ink, rule: COLORS.gold })
         return top + 4
     },
 
     newyear(ctx, a, t, H) {
         const text = caption(ctx, a, t, {
-            color: '#6d1030', soft: '#7a3a1a', pill: '#c2185b', pillInk: '#ffffff', width: 700, greeting: ['សួស្តីឆ្នាំថ្មី', 'Happy Khmer New Year', '#b0124a'],
+            color: '#fff4d6', soft: 'rgba(255, 244, 214, 0.86)', pill: '#f6c453', pillInk: '#5a0a1e', width: 640, stacked: true, greeting: ['សួស្តីឆ្នាំថ្មី', 'Happy Khmer New Year', '#ffd980'],
         })
-        const top = H - text.height - 86
-        const gold = goldFill(ctx, 0, top, W, H)
-        border(ctx, H, '#c2185b', softRect(24, 24, W - 48, H - 48, 34))
-        ctx.strokeStyle = gold
-        ctx.lineWidth = 6
-        ctx.stroke(softRect(27, 27, W - 54, H - 54, 32))
-        // Panel: a wide golden arch with lotus petals on it
-        const arch = (dy) => {
+        const top = H - text.height - 84
+        const gold = goldFill(ctx, 0, top - 60, W, H)
+        const red = ctx.createLinearGradient(0, top, 0, H)
+        red.addColorStop(0, '#a3123a')
+        red.addColorStop(1, '#5a0a1e')
+        const curve = (dy) => {
             ctx.beginPath()
-            ctx.moveTo(0, top + 78 + dy)
-            ctx.quadraticCurveTo(CX, top - 74 + dy, W, top + 78 + dy)
+            ctx.moveTo(0, top + 60 + dy)
+            ctx.quadraticCurveTo(CX, top - 60 + dy, W, top + 60 + dy)
+        }
+        const panel = (dy, fill) => {
+            curve(dy)
             ctx.lineTo(W, H)
             ctx.lineTo(0, H)
-            ctx.closePath()
-        }
-        for (let i = 0; i <= 26; i++) {
-            const s = i / 26
-            const y = top + 78 * (1 - s) ** 2 - 148 * s * (1 - s) + 78 * s * s
-            at(ctx, W * s, y + 8, () => petal(ctx, 46, 58), (s - 0.5) * 0.55)
-            ctx.fillStyle = i % 2 ? '#e91e63' : '#ff7043'
-            ctx.fill()
-            at(ctx, W * s, y + 8, () => petal(ctx, 22, 36), (s - 0.5) * 0.55)
-            ctx.fillStyle = '#ffe082'
-            ctx.fill()
-        }
-        const panel = ctx.createLinearGradient(0, top, 0, H)
-        panel.addColorStop(0, '#fff6cf')
-        panel.addColorStop(0.55, '#ffe08a')
-        panel.addColorStop(1, '#ffc23d')
-        arch(0)
-        ctx.fillStyle = panel
-        ctx.fill()
-        ctx.lineWidth = 7
-        ctx.strokeStyle = gold
-        ctx.stroke()
-        // Jasmine and marigold garlands
-        for (const [x0, x1, drop] of [[0, 300, 84], [W - 300, W, 84]]) {
-            for (let i = 0; i <= 22; i++) {
-                const s = i / 22
-                const x = x0 + (x1 - x0) * s
-                const y = 22 + 4 * drop * s * (1 - s)
-                circle(ctx, x, y, i % 4 ? 11 : 16, i % 4 ? '#ffffff' : '#ff9800')
-                circle(ctx, x, y, i % 4 ? 4 : 7, i % 4 ? '#ffe9a8' : '#ffc107')
-            }
-        }
-        // Star lanterns, hung at every home for the new year
-        for (const [x, y, r, color] of [[112, 226, 74, '#e91e63'], [W - 112, 226, 74, '#00a99d'], [226, 152, 40, '#ffb300'], [W - 226, 152, 40, '#ffb300']]) {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
-            ctx.lineWidth = 3
-            ctx.beginPath()
-            ctx.moveTo(x, 20)
-            ctx.lineTo(x, y - r)
-            ctx.stroke()
-            for (const dx of [-0.32, 0, 0.32]) {
-                ctx.strokeStyle = dx ? '#ffe082' : color
-                ctx.lineWidth = r * 0.11
-                ctx.beginPath()
-                ctx.moveTo(x + dx * r, y + r * 0.6)
-                ctx.quadraticCurveTo(x + dx * r * 1.6, y + r * 1.2, x + dx * r * 0.9, y + r * (dx ? 1.6 : 1.85))
-                ctx.stroke()
-            }
-            shadowed(ctx, 'rgba(80, 0, 40, 0.4)', 14, 5, () => at(ctx, x, y, () => { fiveStar(ctx, r); ctx.fillStyle = color; ctx.fill() }))
-            at(ctx, x, y, () => {
-                ctx.strokeStyle = '#ffe9a8'
-                ctx.lineWidth = r * 0.075
-                ctx.stroke()
-                for (let i = 0; i < 5; i++) {
-                    const angle = (i * Math.PI * 2) / 5 - Math.PI / 2
-                    ctx.beginPath()
-                    ctx.moveTo(0, 0)
-                    ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r)
-                    ctx.lineWidth = r * 0.035
-                    ctx.stroke()
-                }
-                circle(ctx, 0, 0, r * 0.2, '#fff3c4')
-            })
-        }
-        // Flowers in the lower corners
-        for (const s of [-1, 1]) {
-            const x = CX + s * CX
-            for (const [dx, dy, l, angle] of [[30, -170, 130, -0.2], [90, -90, 140, 0.5], [40, -40, 150, 0.9], [10, -200, 120, -0.6]]) leaf(ctx, x - s * dx, H + dy, l, -s * angle, '#2e8b57')
-            for (const [dx, dy, r] of [[64, -166, 74], [148, -72, 66], [46, -44, 78], [190, -22, 44]]) frangipani(ctx, x - s * dx, H + dy, r, dx)
-        }
-        logoPlate(ctx, a, 44)
-        text.draw(top + 44)
-        return top + 82
-    },
-
-    water(ctx, a, t, H) {
-        const text = caption(ctx, a, t, {
-            color: '#ffffff', soft: 'rgba(255, 255, 255, 0.82)', pill: '#ffc94d', pillInk: '#0b1f4b', greeting: ['បុណ្យអុំទូក', 'Water Festival', '#ffd978'],
-        })
-        const top = H - text.height - 100
-        border(ctx, H, '#0b1f4b', softRect(22, 22, W - 44, H - 44, 34))
-        // Full moon
-        const moon = ctx.createRadialGradient(W - 130, 190, 20, W - 130, 190, 170)
-        moon.addColorStop(0, 'rgba(255, 244, 200, 1)')
-        moon.addColorStop(0.42, 'rgba(255, 233, 170, 1)')
-        moon.addColorStop(0.44, 'rgba(255, 226, 150, 0.45)')
-        moon.addColorStop(1, 'rgba(255, 220, 140, 0)')
-        ctx.fillStyle = moon
-        ctx.fillRect(W - 300, 20, 300, 340)
-        for (const [x, y, r] of [[W - 158, 168, 13], [W - 112, 214, 9], [W - 102, 160, 7]]) circle(ctx, x, y, r, 'rgba(222, 184, 110, 0.55)')
-        // Fireworks
-        for (const [x, y, r, color] of [[126, 176, 92, '#ffc94d'], [222, 262, 54, '#ff7d9c'], [92, 330, 44, '#7fe3f0']]) {
-            for (let i = 0; i < 18; i++) {
-                const angle = (i * Math.PI) / 9
-                ctx.strokeStyle = color
-                ctx.lineWidth = 3.5
-                ctx.lineCap = 'round'
-                ctx.beginPath()
-                ctx.moveTo(x + Math.cos(angle) * r * 0.35, y + Math.sin(angle) * r * 0.35)
-                ctx.lineTo(x + Math.cos(angle) * r * 0.86, y + Math.sin(angle) * r * 0.86)
-                ctx.stroke()
-                circle(ctx, x + Math.cos(angle) * r, y + Math.sin(angle) * r, 4, color)
-            }
-        }
-        const waves = (dy, size, length, shift, fill) => {
-            ctx.beginPath()
-            ctx.moveTo(0, H)
-            for (let x = 0; x <= W; x += 6) ctx.lineTo(x, top + dy + size * Math.sin((x + shift) / length))
-            ctx.lineTo(W, H)
             ctx.closePath()
             ctx.fillStyle = fill
             ctx.fill()
         }
-        waves(-34, 12, 56, 0, 'rgba(66, 150, 205, 0.8)')
-        // Long racing boat with a raised prow, and its rowers
-        const by = top - 26
-        const deck = (x) => by - 74 * Math.abs((x - CX) / 480) ** 5
-        const gold = goldFill(ctx, 60, by - 80, W - 60, by)
-        for (let i = 0; i < 17; i++) {
-            const x = 190 + i * 43.75
-            const y = deck(x)
-            ctx.strokeStyle = '#5a2a12'
-            ctx.lineWidth = 5
-            ctx.lineCap = 'round'
-            ctx.beginPath()
-            ctx.moveTo(x + 8, y - 34)
-            ctx.lineTo(x - 22, y + 42)
-            ctx.stroke()
-            ctx.fillStyle = i % 2 ? '#e53950' : '#ffffff'
-            ctx.beginPath()
-            ctx.moveTo(x - 13, y + 6)
-            ctx.quadraticCurveTo(x - 12, y - 32, x + 6, y - 36)
-            ctx.quadraticCurveTo(x + 17, y - 22, x + 13, y + 6)
-            ctx.fill()
-            circle(ctx, x + 7, y - 47, 12, '#8d5a36')
-            ctx.fillStyle = '#ffc94d'
-            ctx.fillRect(x - 5, y - 56, 24, 6)
-        }
-        ctx.beginPath()
-        ctx.moveTo(48, by - 112)
-        for (let x = 60; x <= W - 60; x += 12) ctx.lineTo(x, deck(x) - 4)
-        ctx.lineTo(W - 48, by - 112)
-        ctx.quadraticCurveTo(W - 100, by + 34, W - 250, by + 36)
-        ctx.lineTo(250, by + 36)
-        ctx.quadraticCurveTo(100, by + 34, 48, by - 112)
-        ctx.closePath()
-        ctx.fillStyle = '#8c1d2f'
-        ctx.fill()
-        ctx.lineWidth = 6
-        ctx.strokeStyle = gold
-        ctx.stroke()
-        for (let x = 240; x < W - 220; x += 50) {
-            at(ctx, x, by + 26, () => petal(ctx, 26, 20))
-            ctx.fillStyle = gold
-            ctx.fill()
-        }
-        waves(14, 11, 48, 90, '#1f6fae')
-        const night = ctx.createLinearGradient(0, top, 0, H)
-        night.addColorStop(0, '#134a8c')
-        night.addColorStop(1, '#0b1f4b')
-        waves(36, 10, 62, 220, night)
-        logoPlate(ctx, a, 44)
-        text.draw(top + 66)
-        return top + 30
-    },
-
-    party(ctx, a, t, H) {
-        const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.88)', pill: '#ffd43b', pillInk: '#3b0a57' })
-        const top = H - text.height - 96
-        const bright = ctx.createLinearGradient(0, H, W, 0)
-        bright.addColorStop(0, '#6a1b9a')
-        bright.addColorStop(0.5, '#e0367c')
-        bright.addColorStop(1, '#ff8a3c')
-        border(ctx, H, bright, softRect(26, 26, W - 52, H - 52, 44))
-        ctx.beginPath()
-        ctx.moveTo(0, top + 40)
-        ctx.quadraticCurveTo(CX, top - 40, W, top + 40)
-        ctx.lineTo(W, H)
-        ctx.lineTo(0, H)
-        const low = ctx.createLinearGradient(0, top, W, H)
-        low.addColorStop(0, '#6a1b9a')
-        low.addColorStop(1, '#d92f74')
-        ctx.fillStyle = low
-        ctx.fill()
-        ctx.strokeStyle = '#ffd43b'
-        ctx.lineWidth = 8
-        ctx.beginPath()
-        ctx.moveTo(0, top + 40)
-        ctx.quadraticCurveTo(CX, top - 40, W, top + 40)
-        ctx.stroke()
-        const colors = ['#ffd43b', '#4dd4ac', '#ff6b9d', '#4dabf7', '#ffffff', '#ff922b']
-        // Balloons at both sides
-        for (const [x, y, r, c] of [[72, 250, 60, 2], [150, 170, 52, 3], [58, 130, 46, 0], [W - 72, 250, 60, 1], [W - 150, 170, 52, 0], [W - 58, 130, 46, 3]]) {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'
-            ctx.lineWidth = 2.5
-            ctx.beginPath()
-            ctx.moveTo(x, y + r * 1.2)
-            ctx.quadraticCurveTo(x + (x < CX ? 26 : -26), y + r * 2.4, x + (x < CX ? -30 : 30), y + r * 4)
-            ctx.stroke()
-            ctx.beginPath()
-            ctx.ellipse(x, y, r, r * 1.18, 0, 0, Math.PI * 2)
-            const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r * 1.3)
-            g.addColorStop(0, '#ffffff')
-            g.addColorStop(0.25, colors[c])
-            g.addColorStop(1, colors[c])
-            ctx.fillStyle = g
-            ctx.fill()
-        }
-        // Confetti: thick at the edges, none over the face
-        for (let i = 0; i < 130; i++) {
-            const x = rnd(i, 1) * W
-            const y = rnd(i, 2) * H
-            if (y < top - 40 && x > 190 && x < W - 190 && y > 170) continue
-            if (y > top + 30 && x > 110 && x < W - 110) continue
-            at(ctx, x, y, () => {
-                ctx.fillStyle = colors[i % colors.length]
-                if (i % 3) ctx.fillRect(-10, -5, 20, 10)
-                else circle(ctx, 0, 0, 7, colors[i % colors.length])
-            }, rnd(i, 3) * 6)
-        }
-        logoPlate(ctx, a, 46)
-        text.draw(top + 44)
-        return top + 44
-    },
-
-    modern(ctx, a, t, H) {
-        const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.85)', pill: '#ffb547', pillInk: '#0b1b3f' })
-        const top = H - text.height - 90
-        border(ctx, H, '#ffffff', softRect(28, 28, W - 56, H - 56, 46))
-        const blue = ctx.createLinearGradient(0, H, W, top)
-        blue.addColorStop(0, '#0b1b3f')
-        blue.addColorStop(0.55, '#0068c9')
-        blue.addColorStop(1, '#00c8f0')
+        shadowed(ctx, 'rgba(60, 0, 20, 0.45)', 30, -4, () => panel(-16, gold))
+        panel(-6, '#7c0d2c')
+        panel(2, gold)
+        panel(8, red)
         ctx.save()
-        ctx.clip(softRect(28, 28, W - 56, H - 56, 46))
-        for (const [r, alpha] of [[330, 0.22], [250, 0.4], [170, 1]]) circle(ctx, W - 28, 28, r * 0.72, alpha === 1 ? '#00aeef' : `rgba(0, 174, 239, ${alpha})`)
-        circle(ctx, 28, top - 40, 70, '#ffb547')
-        circle(ctx, 150, top - 60, 18, '#ffffff')
-        ctx.beginPath()
-        ctx.moveTo(0, top + 6)
-        ctx.bezierCurveTo(300, top - 60, 640, top + 90, W, top - 50)
+        curve(8)
         ctx.lineTo(W, H)
         ctx.lineTo(0, H)
-        ctx.fillStyle = 'rgba(0, 174, 239, 0.55)'
-        ctx.fill()
-        ctx.beginPath()
-        ctx.moveTo(0, top + 34)
-        ctx.bezierCurveTo(300, top - 26, 640, top + 100, W, top - 14)
-        ctx.lineTo(W, H)
-        ctx.lineTo(0, H)
-        ctx.fillStyle = blue
-        ctx.fill()
+        ctx.clip()
+        flowerWall(ctx, 0, top - 60, W, H - top + 60, 76, 'rgba(255, 217, 128, 0.13)')
         ctx.restore()
-        logoPlate(ctx, a, 52)
-        text.draw(top + 48)
-        return top + 60
+        // Real frangipani in the lower corners and beside the strip
+        for (const s of [-1, 1]) {
+            const x = CX + s * CX
+            sprite(ctx, a.flower, x - s * 206, H - 44, 190, s * 0.5, s)
+            sprite(ctx, a.flowers, x - s * 86, top + 118, 226, s * -0.35, s)
+            sprite(ctx, a.flowers, x - s * 92, H - 74, 262, s * 0.4, s)
+        }
+        header(ctx, a, '#f6c453', { back: (c) => { c.fillStyle = red; c.fillRect(0, 0, W, H); flowerWall(c, 0, 0, W, BAR, 56, 'rgba(255, 217, 128, 0.3)') }, plate: '#fffaf0', ink: '#5a0a1e', rule: '#e0b04c' })
+        for (const s of [-1, 1]) {
+            sprite(ctx, a.flowers, CX + s * (CX - 62), 74, 170, s * 2.4, s)
+            sprite(ctx, a.flower, CX + s * (CX - 168), 50, 118, s * 2.9, s)
+        }
+        text.draw(top + 34)
+        return top + 56
     },
 
-    career(ctx, a, t, H) {
-        const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.82)', pill: '#f47b20', pillInk: '#ffffff' })
-        const top = H - text.height - 74
-        border(ctx, H, '#f47b20', softRect(22, 22, W - 44, H - 44, 30))
-        ctx.fillStyle = 'rgba(244, 123, 32, 0.75)'
-        for (const b of SKYLINE) building(ctx, [b[0] + 40, b[1], b[2] * 0.42 + 56, b[3]], top + 6)
-        ctx.fillStyle = '#10244a'
-        for (const b of SKYLINE) building(ctx, [b[0], b[1], b[2] * 0.5, b[3]], top + 4)
-        for (const [x, w, h] of [[0, 62, 88], [W - 62, 62, 104]]) ctx.fillRect(x, top - h, w, h + 4)
+    water(ctx, a, t, H) {
+        const text = brief(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.86)', accent: '#ffc94d', accentInk: '#0a1a40', sizes: [54, 46, 38], greeting: ['បុណ្យអុំទូក', 'Water Festival', '#ffd978'] })
+        const top = H - text.height - 92
+        // Fireworks over the river
+        sprite(ctx, a.gold, 122, 262, 330)
+        sprite(ctx, a.orange, W - 118, 292, 290, 0.3)
+        // The Royal Palace, where the festival takes place
+        const pw = 440
+        const ph = a.palace ? pw * (a.palace.height / a.palace.width) : 0
+        const px = W - pw - 14
+        if (a.palace) shadowed(ctx, 'rgba(255, 190, 80, 0.55)', 34, 0, () => ctx.drawImage(a.palace, px, top - ph + 6, pw, ph))
+        const river = ctx.createLinearGradient(0, top, 0, H)
+        river.addColorStop(0, '#16508f')
+        river.addColorStop(0.5, '#0c2a5e')
+        river.addColorStop(1, '#071737')
+        ctx.fillStyle = river
         ctx.fillRect(0, top, W, H - top)
-        ctx.fillStyle = 'rgba(255, 214, 130, 0.85)'
-        SKYLINE.forEach(([x, w, h], i) => {
-            for (let r = 0; r < Math.floor((h * 0.5 - 24) / 24); r++) for (let k = 0; k < 3; k++) if ((r * 7 + k * 3 + i * 5) % 4) ctx.fillRect(x + w * (0.24 + k * 0.2), top - 14 - r * 24, 9, 12)
-        })
-        ;[['cap', 92, 120], ['users', 92, 224], ['briefcase', W - 92, 120], ['handshake', W - 92, 224]].forEach(([name, x, y]) => {
-            shadowed(ctx, 'rgba(0, 0, 0, 0.3)', 12, 4, () => circle(ctx, x, y, 42, '#ffffff'))
-            icon(ctx, name, x - 24, y - 24, 48, '#f47b20')
-        })
-        logoPlate(ctx, a, 44, { ink: '#10244a' })
-        text.draw(top + 24)
+        // Its lights on the water
+        if (a.palace) {
+            ctx.save()
+            for (let y = 0; y < 230; y += 3) {
+                ctx.globalAlpha = 0.5 * (1 - y / 230)
+                const from = a.palace.height * (1 - (y + 3) / 250)
+                ctx.drawImage(a.palace, 0, Math.max(0, from), a.palace.width, a.palace.height * 0.012, px + 7 * Math.sin(y / 5) * (0.4 + y / 120), top + y, pw, 3)
+            }
+            ctx.restore()
+        }
+        for (let i = 0; i < 90; i++) {
+            const y = top + 8 + rnd(i, 7) ** 1.6 * (H - top - 20)
+            ctx.fillStyle = `rgba(${i % 3 ? '150, 205, 255' : '255, 214, 130'}, ${0.1 + rnd(i, 8) * 0.18})`
+            ctx.fillRect(rnd(i, 9) * W - 40, y, 30 + rnd(i, 10) * 130, 2.5)
+        }
+        const gold = goldFill(ctx, 0, 0, W, 0)
+        ctx.fillStyle = gold
+        ctx.fillRect(0, top - 2, W, 5)
+        racingBoat(ctx, 34, top + 4, 560, gold)
+        header(ctx, a, '#ffc94d', { back: photoStrip(a.night, 0.93, '#0a1a40'), ink: '#0a1a40' })
+        text.draw(62, top + 46)
         return top + 4
     },
 
-    workshop(ctx, a, t, H) {
-        const text = caption(ctx, a, t, { color: '#17333a', soft: '#53560f', pill: '#17333a', pillInk: '#ffffff', width: 760, sizes: [54, 46, 38] })
-        const noteH = text.height + 60
-        const bottom = H - noteH - 34 // where the photo ends
-        // Notebook paper around the photo
-        ctx.save()
-        const paper = new Path2D()
-        paper.rect(0, 0, W, H)
-        paper.addPath(softRect(54, 54, W - 108, bottom - 54, 10))
-        ctx.clip(paper, 'evenodd')
-        ctx.fillStyle = '#fffdf6'
-        ctx.fillRect(0, 0, W, H)
-        ctx.fillStyle = '#d3e7e3'
-        for (let y = 20; y < H; y += 40) ctx.fillRect(0, y, W, 2)
-        for (let x = 20; x < W; x += 40) ctx.fillRect(x, 0, 2, H)
-        ctx.restore()
-        ctx.strokeStyle = 'rgba(15, 94, 89, 0.35)'
-        ctx.lineWidth = 3
-        ctx.stroke(softRect(54, 54, W - 108, bottom - 54, 10))
-        for (const [x, y, angle] of [[62, 62, -0.75], [W - 62, 62, 0.75]]) {
-            at(ctx, x, y, () => {
-                ctx.fillStyle = 'rgba(255, 138, 101, 0.88)'
-                ctx.fillRect(-86, -22, 172, 44)
-            }, angle)
+    party(ctx, a, t, H) {
+        const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.88)', pill: '#ffd36b', pillInk: '#3b0a57', sizes: [68, 58, 48] })
+        const top = H - text.height - 104
+        const gold = goldFill(ctx, 0, top - 60, W, H)
+        sprite(ctx, a.pink, 128, 290, 360)
+        sprite(ctx, a.gold, W - 122, 276, 350, 0.4)
+        sprite(ctx, a.orange, 60, 470, 190, 0.8)
+        sprite(ctx, a.pink, W - 52, 474, 180, 1)
+        // A real night of fireworks, under a golden curve
+        const curve = (dy) => {
+            ctx.beginPath()
+            ctx.moveTo(0, top + 74 + dy)
+            ctx.bezierCurveTo(W * 0.3, top - 66 + dy, W * 0.62, top + 86 + dy, W, top - 34 + dy)
+            ctx.lineTo(W, H)
+            ctx.lineTo(0, H)
+            ctx.closePath()
         }
-        icon(ctx, 'bulb', 34, bottom + 24, 92, '#f0a52b', 1.6)
-        icon(ctx, 'code', W - 126, bottom + 30, 88, '#19978d', 1.7)
-        icon(ctx, 'wrench', W - 116, H - 110, 74, '#ff7f5c', 1.7)
-        at(ctx, CX, H - noteH / 2 - 26, () => {
-            shadowed(ctx, 'rgba(80, 60, 0, 0.4)', 22, 10, () => {
-                ctx.fillStyle = '#ffdb5e'
-                ctx.fillRect(-405, -noteH / 2, 810, noteH)
-            })
-            ctx.translate(-CX, 0)
-            text.draw(-text.height / 2)
-        }, -0.014)
-        logoPlate(ctx, a, 30, { ink: '#17333a' })
-        return bottom
+        curve(-22)
+        ctx.fillStyle = 'rgba(224, 54, 124, 0.75)'
+        ctx.fill()
+        curve(-7)
+        ctx.fillStyle = gold
+        ctx.fill()
+        ctx.save()
+        curve(0)
+        ctx.clip()
+        if (a.night) cover(ctx, a.night, 0, top - 70, W, H - top + 70, [0.5, 0.86])
+        const veil = ctx.createLinearGradient(0, top, 0, H)
+        veil.addColorStop(0, 'rgba(66, 10, 96, 0.45)')
+        veil.addColorStop(0.35, 'rgba(48, 8, 80, 0.82)')
+        veil.addColorStop(1, 'rgba(24, 4, 50, 0.95)')
+        ctx.fillStyle = veil
+        ctx.fillRect(0, top - 70, W, H - top + 70)
+        ctx.restore()
+        foil(ctx, H, top)
+        header(ctx, a, '#ffd36b', { back: photoStrip(a.night, 0.3, '#2b0a52'), ink: '#2b0a52' })
+        text.draw(top + 62)
+        return top + 72
+    },
+
+    modern(ctx, a, t, H) {
+        const text = brief(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.88)', accent: '#ffb547', accentInk: '#0b1b3f' })
+        const top = H - text.height - 96
+        const slab = (l, r, fill) => {
+            ctx.beginPath()
+            ctx.moveTo(0, l)
+            ctx.lineTo(W, r)
+            ctx.lineTo(W, H)
+            ctx.lineTo(0, H)
+            ctx.closePath()
+            ctx.fillStyle = fill
+            ctx.fill()
+        }
+        slab(top + 60, top - 120, 'rgba(0, 200, 240, 0.55)')
+        slab(top + 36, top - 58, '#00aeef')
+        slab(top + 22, top - 24, '#ffb547')
+        ctx.save()
+        slab(top + 30, top - 10, '#0b1b3f')
+        ctx.clip()
+        if (a.building) {
+            ctx.globalAlpha = 0.5
+            cover(ctx, a.building, 0, top - 20, W, H - top + 20, [0, 0.5])
+            ctx.globalAlpha = 1
+        }
+        const blue = ctx.createLinearGradient(0, H, W, top)
+        blue.addColorStop(0, '#0b1b3f')
+        blue.addColorStop(0.55, '#0a55b0')
+        blue.addColorStop(1, '#00a6e6')
+        ctx.globalCompositeOperation = 'multiply'
+        ctx.fillStyle = blue
+        ctx.fillRect(0, top - 20, W, H - top + 20)
+        ctx.globalCompositeOperation = 'source-over'
+        const calm = ctx.createLinearGradient(0, 0, W, 0) // the words need a quiet background
+        calm.addColorStop(0, 'rgba(11, 27, 63, 0.86)')
+        calm.addColorStop(0.7, 'rgba(11, 50, 110, 0.62)')
+        calm.addColorStop(1, 'rgba(0, 110, 200, 0.2)')
+        ctx.fillStyle = calm
+        ctx.fillRect(0, top - 20, W, H - top + 20)
+        ctx.restore()
+        corners(ctx, 34, BAR + 34, W - 68, top - BAR - 130, '#ffffff')
+        header(ctx, a, '#ffb547', { back: slant(['#0b1b3f', '#0a55b0', '#00aeef']), ink: '#0b1b3f' })
+        text.draw(62, top + 54)
+        return top + 34
+    },
+
+    career(ctx, a, t, H) {
+        const text = brief(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.86)', accent: '#f58220', accentInk: '#ffffff' })
+        const top = H - text.height - 92
+        // A glass tower behind the panel
+        const tw = 440
+        if (a.tower) shadowed(ctx, 'rgba(5, 18, 45, 0.5)', 26, 0, () => ctx.drawImage(a.tower, W - tw, top + 44 - tw * (a.tower.height / a.tower.width), tw, tw * (a.tower.height / a.tower.width)))
+        const poly = (points, fill) => {
+            ctx.beginPath()
+            points.forEach(([x, y]) => ctx.lineTo(x, y))
+            ctx.closePath()
+            ctx.fillStyle = fill
+            ctx.fill()
+        }
+        const navy = ctx.createLinearGradient(0, top, W, H)
+        navy.addColorStop(0, '#0d2350')
+        navy.addColorStop(1, '#081632')
+        poly([[0, top - 44], [430, top - 44], [506, top + 32], [W, top + 32], [W, H], [0, H]], '#f58220')
+        poly([[0, top - 30], [424, top - 30], [500, top + 46], [W, top + 46], [W, H], [0, H]], navy)
+        // Steps going up, like a career
+        ctx.save()
+        ctx.globalAlpha = 0.16
+        for (let i = 0; i < 6; i++) poly([[W - 60 - i * 74, H], [W - 60 - i * 74, H - 226 + i * 38], [W - 2 - i * 74, H - 252 + i * 38], [W - 2 - i * 74, H]], '#5aa2ff')
+        ctx.restore()
+        ctx.fillStyle = '#f58220'
+        for (let i = 0; i < 3; i++) poly([[470 + i * 34, top - 44], [490 + i * 34, top - 44], [552 + i * 34, top + 18], [532 + i * 34, top + 18]], i ? `rgba(245, 130, 32, ${0.8 - i * 0.25})` : '#f58220')
+        header(ctx, a, '#f58220', { back: slant(['#081632', '#0d2350', '#1c4a9c']), ink: '#0d2350' })
+        text.draw(62, top + 20)
+        return top + 48
+    },
+
+    workshop(ctx, a, t, H) {
+        const text = brief(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.88)', accent: '#2fd0b5', accentInk: '#06302f', width: 760 })
+        const top = H - text.height - 100
+        const shape = (dy, x) => {
+            ctx.beginPath()
+            ctx.moveTo(0, top + dy)
+            ctx.lineTo(W - 190 + x, top + dy)
+            ctx.arcTo(W + x, top + dy, W + x, top + dy + 190, 150)
+            ctx.lineTo(W + x, H)
+            ctx.lineTo(0, H)
+            ctx.closePath()
+        }
+        shape(-26, 60)
+        ctx.fillStyle = 'rgba(255, 213, 74, 0.92)'
+        ctx.fill()
+        shape(-12, 24)
+        ctx.fillStyle = '#2fd0b5'
+        ctx.fill()
+        // A real desk with a notebook, dark on the side of the words
+        ctx.save()
+        shape(0, 0)
+        ctx.clip()
+        ctx.fillStyle = '#06302f'
+        ctx.fillRect(0, top, W, H - top)
+        if (a.desk) cover(ctx, a.desk, 150, top, W - 150, H - top, [0.5, 0.62])
+        const veil = ctx.createLinearGradient(0, 0, W, 0)
+        veil.addColorStop(0, '#06302f')
+        veil.addColorStop(0.16, '#06302f')
+        veil.addColorStop(0.62, 'rgba(6, 48, 47, 0.86)')
+        veil.addColorStop(1, 'rgba(6, 48, 47, 0.3)')
+        ctx.fillStyle = veil
+        ctx.fillRect(0, top, W, H - top)
+        ctx.restore()
+        header(ctx, a, '#2fd0b5', { back: slant(['#06302f', '#0a5a55', '#12897c']), ink: '#06302f' })
+        text.draw(62, top + 48)
+        return top + 40
     },
 
     ceremony(ctx, a, t, H) {
-        const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.82)', pill: '#d9ab55', pillInk: '#12224a', font: a.display, width: 820 })
-        const top = H - text.height - 134
-        const gold = goldFill(ctx, 0, 0, W, H)
-        border(ctx, H, '#12224a', softRect(30, 30, W - 60, H - 60, 6))
-        ctx.fillStyle = '#12224a'
-        ctx.beginPath()
-        ctx.moveTo(0, top + 44)
-        ctx.quadraticCurveTo(CX, top - 44, W, top + 44)
-        ctx.lineTo(W, H)
-        ctx.lineTo(0, H)
-        ctx.fill()
-        ctx.beginPath()
-        ctx.moveTo(30, top + 39)
-        ctx.quadraticCurveTo(CX, top - 40, W - 30, top + 39)
-        ctx.strokeStyle = gold
-        ctx.lineWidth = 8
-        ctx.stroke()
-        ctx.lineWidth = 6
-        ctx.strokeRect(30, 30, W - 60, H - 60)
-        ctx.lineWidth = 2
-        ctx.strokeRect(16, 16, W - 32, H - 32)
-        at(ctx, CX, top + 2, () => {
-            ctx.scale(0.5, 0.5)
-            for (const side of [-1, 1]) laurel(ctx, 0, 0, 160, side, '#e8c06a')
-        })
-        circle(ctx, CX, top + 2, 58, gold)
-        circle(ctx, CX, top + 2, 52, '#12224a')
-        icon(ctx, 'cap', CX - 34, top - 34, 68, '#f3d48b', 1.6)
-        for (let i = 0; i < 46; i++) {
-            const x = 40 + rnd(i, 4) * (W - 80)
-            const y = 40 + rnd(i, 5) * 330
-            if (x > 200 && x < W - 200 && y > 150) continue
-            at(ctx, x, y, () => {
-                ctx.fillStyle = i % 2 ? '#f3d48b' : '#d9ab55'
-                ctx.fillRect(-8, -4, 16, 8)
-            }, rnd(i, 6) * 6)
+        const text = brief(ctx, a, t, { color: '#fff6df', soft: 'rgba(255, 246, 223, 0.86)', accent: '#e3b659', accentInk: '#0c1838', font: a.display, sizes: [64, 54, 46, 38] })
+        const top = H - text.height - 110
+        const gold = goldFill(ctx, 0, top, W, H)
+        const curve = (dy) => {
+            ctx.beginPath()
+            ctx.moveTo(0, top + 6 + dy)
+            ctx.bezierCurveTo(W * 0.34, top - 62 + dy, W * 0.6, top + 106 + dy, W, top + 26 + dy)
+            ctx.lineTo(W, H)
+            ctx.lineTo(0, H)
+            ctx.closePath()
         }
-        logoPlate(ctx, a, 54, { ink: '#12224a', rule: '#d9ab55' })
-        text.draw(top + 98)
-        return top + 46
+        const navy = ctx.createLinearGradient(0, top, W, H)
+        navy.addColorStop(0, '#16285a')
+        navy.addColorStop(1, '#0a1330')
+        curve(-24)
+        ctx.fillStyle = 'rgba(227, 182, 89, 0.45)'
+        ctx.fill()
+        curve(-12)
+        ctx.fillStyle = gold
+        ctx.fill()
+        ctx.save()
+        curve(0)
+        ctx.fillStyle = navy
+        ctx.fill()
+        ctx.clip()
+        bokeh(ctx, 0, top, W, H - top, 46)
+        ctx.restore()
+        sprite(ctx, a.cap, W - 196, top + 6, 330, 0.1)
+        header(ctx, a, '#e3b659', { back: (c) => { slant(['#0a1330', '#16285a', '#0a1330'])(c); bokeh(c, 0, 0, W, BAR, 26) }, plate: '#fffdf7', ink: '#12224a', rule: '#e3b659' })
+        text.draw(62, top + 62)
+        return top + 50
     },
 }
 
@@ -607,7 +778,7 @@ const TOPS = {
         for (let i = 0; i < 150; i++) {
             const x = rnd(i, 1) * W
             const y = rnd(i, 2) * top
-            if (x > 230 && x < W - 230 && y > 190) continue
+            if (x > 230 && x < W - 230) continue
             circle(ctx, x, y, 3 + rnd(i, 3) * 6, `rgba(255, 255, 255, ${0.6 + rnd(i, 4) * 0.4})`)
         }
         for (const [x, y, r] of [[104, 150, 62], [W - 104, 150, 62], [176, 268, 32], [W - 176, 268, 32]]) {
@@ -665,6 +836,9 @@ function birds(ctx) {
     }
 }
 
+/** Which slice of the landscape is behind the logos: 0 = top, 1 = bottom. */
+const STRIP = { sunset: 0.62, mountain: 0.45, sky: 0.5, summer: 0.4, winter: 0.45, sea: 0.5, rice: 0.75, harvest: 0.8 }
+
 function landscape(theme) {
     return (ctx, a, t, H) => {
         const th = THEMES[theme]
@@ -676,10 +850,10 @@ function landscape(theme) {
         const panel = ctx.createLinearGradient(0, top, 0, H)
         panel.addColorStop(0, th.panel[0])
         panel.addColorStop(1, th.panel[1])
-        TOPS[theme]?.(ctx, H, top)
-        border(ctx, H, th.panel[0], softRect(22, 22, W - 44, H - 44, 40))
+        below(ctx, () => TOPS[theme]?.(ctx, H, top - BAR + 22))
+        border(ctx, H, th.panel[0], softRect(22, BAR, W - 44, H - BAR - 22, 40))
         EDGES[theme](ctx, top, H, panel, 3)
-        logoPlate(ctx, a, 44)
+        header(ctx, a, th.accent, { back: photoStrip(a.photo, STRIP[theme] ?? 0.5, th.panel[0]), ink: th.ink })
         text.draw(top + 40)
         return top + 40
     }
@@ -687,9 +861,9 @@ function landscape(theme) {
 
 /** Draws one frame. Returns { canvas, hole }. */
 export async function paint(id, H, t) {
-    const a = await prepare('', { ...t, greeting: 'សួស្តីឆ្នាំថ្មី បុណ្យអុំទូក' }, { pictures: id === 'khmer' ? { angkor: angkorUrl } : {} })
+    const a = await prepare('', { ...t, greeting: 'សួស្តីឆ្នាំថ្មី បុណ្យអុំទូក' }, { pictures: PICTURES[id] || { photo: (THEMES[id] || THEMES.sky).photo } })
     const ctx = newCanvas().getContext('2d')
     setHeight(ctx, H)
     const bottom = (PAINT[id] || landscape(THEMES[id] ? id : 'sky'))(ctx, a, t, H)
-    return { canvas: ctx.canvas, hole: { x: 0, y: 0, w: W, h: Math.min(H, Math.round(bottom)) } }
+    return { canvas: ctx.canvas, hole: { x: 0, y: BAR - 4, w: W, h: Math.min(H, Math.round(bottom)) - BAR + 4 } }
 }
