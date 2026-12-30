@@ -44,18 +44,39 @@
                     </span>
                 </label>
 
-                <label class="block md:col-span-2">
-                    <span :class="labelClass">{{ t('career.form.phone') }} <span class="normal-case font-medium tracking-normal">{{ t('career.form.optional') }}</span></span>
+                <label class="block">
+                    <span :class="labelClass">{{ t('career.form.phone') }} *</span>
                     <span class="relative block">
                         <Phone :class="fieldIcon" />
-                        <input v-model="form.phone" type="tel" maxlength="40" autocomplete="tel"
-                            :class="[inputClass, errors.phone && errorClass]" @input="clear('phone')" />
+                        <input v-model="form.phone" type="tel" inputmode="tel" required maxlength="40" autocomplete="tel" placeholder="012 345 678"
+                            :aria-invalid="!!errors.phone" aria-describedby="apply-phone-note"
+                            :class="[inputClass, errors.phone && errorClass]" @input="clear('phone')" @blur="tidyPhone" />
+                    </span>
+                    <span id="apply-phone-note" class="block mt-2 text-xs"
+                        :class="errors.phone ? 'text-red-600' : phoneInfo.ok ? 'font-semibold text-emerald-600' : 'text-slate-500'">
+                        <template v-if="errors.phone">{{ t('career.form.phone_invalid') }}</template>
+                        <template v-else-if="phoneInfo.ok">{{ phoneInfo.operator }} · {{ phoneInfo.phone }}</template>
+                        <template v-else>{{ t('career.form.phone_hint') }}</template>
+                    </span>
+                </label>
+
+                <label class="block">
+                    <span :class="labelClass">{{ t('career.form.expected_salary') }} *</span>
+                    <span class="relative block">
+                        <Banknote :class="fieldIcon" />
+                        <input v-model="form.expected_salary" type="text" required maxlength="100"
+                            :placeholder="t('career.form.expected_salary_placeholder')"
+                            :aria-invalid="!!errors.expected_salary" aria-describedby="apply-salary-note"
+                            :class="[inputClass, errors.expected_salary && errorClass]" @input="clear('expected_salary')" />
+                    </span>
+                    <span id="apply-salary-note" class="block mt-2 text-xs" :class="errors.expected_salary ? 'text-red-600' : 'text-slate-500'">
+                        {{ t('career.form.expected_salary_hint') }}
                     </span>
                 </label>
 
                 <label class="block md:col-span-2">
-                    <span :class="labelClass">{{ t('career.form.cover_letter') }} <span class="normal-case font-medium tracking-normal">{{ t('career.form.optional') }}</span></span>
-                    <textarea v-model="form.cover_letter" rows="5" maxlength="5000"
+                    <span :class="labelClass">{{ t('career.form.cover_letter') }} *</span>
+                    <textarea v-model="form.cover_letter" rows="5" required maxlength="5000"
                         :placeholder="t('career.form.cover_letter_placeholder')"
                         :class="[inputClass, '!pl-4', errors.cover_letter && errorClass]" @input="clear('cover_letter')"></textarea>
                     <span class="block text-right text-xs text-slate-400 mt-1">{{ form.cover_letter.length }}/5000</span>
@@ -89,6 +110,34 @@
                 </label>
             </div>
 
+            <!-- Certificates (optional) -->
+            <div>
+                <span :class="labelClass">{{ t('career.form.certificates') }} <span class="normal-case font-medium tracking-normal">{{ t('career.form.optional') }}</span></span>
+                <ul v-if="certificates.length" class="space-y-2 mb-3">
+                    <li v-for="(file, i) in certificates" :key="`${file.name}-${file.size}-${file.lastModified}`"
+                        class="flex items-center gap-4 bg-white rounded-2xl border border-slate-200 px-4 py-3">
+                        <span class="w-11 h-11 rounded-xl bg-sky-50 text-[#00AEEF] flex items-center justify-center flex-shrink-0">
+                            <Award class="w-5 h-5" />
+                        </span>
+                        <span class="flex-1 min-w-0">
+                            <span class="block font-bold text-slate-800 truncate">{{ file.name }}</span>
+                            <span class="block text-xs text-slate-500">{{ fileSize(file.size) }}</span>
+                        </span>
+                        <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 transition"
+                            :aria-label="`${t('career.form.remove')}: ${file.name}`" @click="removeCertificate(i)">{{ t('career.form.remove') }}</button>
+                    </li>
+                </ul>
+                <label v-if="certificates.length < MAX_CERTIFICATES"
+                    class="flex items-center justify-center gap-3 text-center rounded-2xl border-2 border-dashed px-6 py-5 cursor-pointer transition focus-within:border-[#00AEEF]"
+                    :class="draggingCerts ? 'border-[#00AEEF] bg-sky-50' : errors.certificates ? 'border-red-300 bg-red-50/50' : 'border-slate-300 bg-white hover:border-[#00AEEF] hover:bg-sky-50/50'"
+                    @dragover.prevent="draggingCerts = true" @dragleave="draggingCerts = false" @drop.prevent="onDropCertificates">
+                    <CloudUpload class="w-5 h-5 text-[#00AEEF] flex-shrink-0" />
+                    <span class="font-bold text-slate-700">{{ t('career.form.certificates_drop') }} ({{ certificates.length }}/{{ MAX_CERTIFICATES }})</span>
+                    <input type="file" multiple class="sr-only" accept=".pdf,.jpg,.jpeg,.png" @change="onCertificates" />
+                </label>
+                <p v-if="errors.certificates" role="alert" class="mt-2 text-xs text-red-600">{{ t('career.form.certificates_invalid') }}</p>
+            </div>
+
             <p v-if="message" role="alert" class="flex items-start gap-2 text-sm bg-red-50 text-red-700 rounded-xl px-4 py-3">
                 <CircleAlert class="w-4 h-4 mt-0.5 flex-shrink-0" /> {{ message }}
             </p>
@@ -115,9 +164,10 @@
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-    ArrowLeft, CheckCircle, CircleAlert, FileText, LoaderCircle, Mail, Phone, Send, CloudUpload, User,
+    ArrowLeft, Award, Banknote, CheckCircle, CircleAlert, FileText, LoaderCircle, Mail, Phone, Send, CloudUpload, User,
 } from 'lucide-vue-next'
 import { applyToJob, ApiError } from '@/services/careerApi'
+import { khMobile } from '@/services/phone'
 
 const props = defineProps({
     jobId: { type: [Number, String], required: true },
@@ -125,8 +175,8 @@ const props = defineProps({
 })
 const { t } = useI18n()
 
-// Applying by email is also accepted (same address as the footer).
-const email = computed(() => t('common.footer.contact.email').trim())
+// Applying by email is also accepted (the Careers address, not the one in the footer).
+const email = computed(() => t('career.detail.email').trim())
 const mailto = computed(() =>
     `mailto:${email.value}?subject=${encodeURIComponent(`${t('career.detail.email_subject')}: ${props.jobTitle}`)}`)
 
@@ -135,7 +185,7 @@ const inputClass = 'w-full rounded-2xl border border-slate-200 bg-white pl-11 pr
 const fieldIcon = 'w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none'
 const errorClass = 'border-red-400 ring-2 ring-red-100'
 
-const form = reactive({ full_name: '', email: '', phone: '', cover_letter: '' })
+const form = reactive({ full_name: '', email: '', phone: '', expected_salary: '', cover_letter: '' })
 const cv = ref(null)
 const fileInput = ref(null)
 const dragging = ref(false)
@@ -166,10 +216,50 @@ function removeFile() {
     errors.value = { ...errors.value, cv: undefined }
 }
 
+// Up to 5 certificates. Files that are too big, of another type or over the limit are not added.
+const MAX_CERTIFICATES = 5
+const certificates = ref([])
+const draggingCerts = ref(false)
+const isValidCertificate = (file) => file.size <= MAX_CV && /\.(pdf|jpe?g|png)$/i.test(file.name)
+const sameFile = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+function addCertificates(files) {
+    let rejected = false
+    const list = [...certificates.value]
+    for (const file of files) {
+        if (list.some((f) => sameFile(f, file))) continue
+        if (list.length < MAX_CERTIFICATES && isValidCertificate(file)) list.push(file)
+        else rejected = true
+    }
+    certificates.value = list
+    errors.value = { ...errors.value, certificates: rejected || undefined }
+}
+function onCertificates(e) {
+    addCertificates([...(e.target.files || [])])
+    e.target.value = '' // so a removed file can be chosen again
+}
+function onDropCertificates(e) {
+    draggingCerts.value = false
+    addCertificates([...(e.dataTransfer?.files || [])])
+}
+function removeCertificate(index) {
+    certificates.value = certificates.value.filter((_, i) => i !== index)
+    clear('certificates')
+}
+
+// Cambodian mobile numbers only (Cellcard, Smart, Metfone): see src/services/phone.js.
+const phoneInfo = computed(() => khMobile(form.phone))
+function tidyPhone() {
+    if (phoneInfo.value.ok) form.phone = phoneInfo.value.phone
+    else if (form.phone.trim()) errors.value = { ...errors.value, phone: true }
+}
+
 function validate() {
     const e = {}
     if (!form.full_name.trim()) e.full_name = true
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = true
+    if (!phoneInfo.value.ok) e.phone = true
+    if (!/\p{Nd}/u.test(form.expected_salary)) e.expected_salary = true
+    if (!form.cover_letter.trim()) e.cover_letter = true
     if (!isValidCv(cv.value)) e.cv = true
     errors.value = e
     return !Object.keys(e).length
@@ -177,11 +267,15 @@ function validate() {
 
 async function submit() {
     message.value = ''
-    if (!validate()) return
+    if (!validate()) {
+        message.value = t('career.form.check')
+        return
+    }
 
     const data = new FormData()
     Object.entries(form).forEach(([k, v]) => data.append(k, v.trim()))
     data.append('cv', cv.value)
+    certificates.value.forEach((file) => data.append('certificates', file))
 
     submitting.value = true
     try {

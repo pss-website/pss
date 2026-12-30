@@ -204,10 +204,27 @@
                                 </div>
                             </div>
 
+                            <div v-if="selected.expected_salary">
+                                <p :class="labelClass">Expected salary</p>
+                                <p class="text-sm font-bold text-slate-700 break-words">{{ selected.expected_salary }}</p>
+                            </div>
+
                             <div>
                                 <p :class="labelClass">Cover letter</p>
                                 <p v-if="selected.cover_letter" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 rounded-2xl p-4 max-h-80 overflow-y-auto">{{ selected.cover_letter }}</p>
                                 <p v-else class="text-sm text-slate-400">No cover letter.</p>
+                            </div>
+
+                            <div v-if="selected.certificates?.length">
+                                <p :class="labelClass">Certificates ({{ selected.certificates.length }})</p>
+                                <div class="space-y-2">
+                                    <button v-for="(name, i) in selected.certificates" :key="i" type="button" :title="`Download ${name}`"
+                                        class="w-full flex items-center gap-3 rounded-2xl border border-slate-100 px-4 py-3 text-left hover:bg-slate-50 transition min-w-0"
+                                        @click="downloadCertificate(selected, i)">
+                                        <Download class="w-4 h-4 text-primary flex-shrink-0" />
+                                        <span class="text-sm font-bold text-slate-700 truncate">{{ name }}</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-slate-100">
@@ -530,7 +547,7 @@ async function saveJob() {
 const fieldError = (msg) => (msg === 'required' ? 'This field is required.' : `${msg[0].toUpperCase()}${msg.slice(1)}.`)
 
 async function removeJob(job) {
-    const extra = job.application_count ? ` Its ${job.application_count} application(s) and CVs will also be deleted.` : ''
+    const extra = job.application_count ? ` Its ${job.application_count} application(s), CVs and certificates will also be deleted.` : ''
     if (!confirm(`Delete "${job.title}"?${extra}`)) return
     await run(() => admin.deleteJob(token.value, job.id))
     flash('Job deleted.')
@@ -569,7 +586,7 @@ async function changeStatus(app, status) {
 }
 
 async function removeApplication(app) {
-    if (!confirm(`Delete the application from ${app.full_name}? This also deletes the CV.`)) return
+    if (!confirm(`Delete the application from ${app.full_name}? This also deletes the CV and certificates.`)) return
     await run(() => admin.deleteApplication(token.value, app.id))
     applications.value = applications.value.filter((a) => a.id !== app.id)
     selectedId.value = null
@@ -578,11 +595,18 @@ async function removeApplication(app) {
 }
 
 async function downloadCv(app) {
-    const blob = await run(() => admin.downloadCv(token.value, app.id))
+    saveBlob(await run(() => admin.downloadCv(token.value, app.id)), app.cv_original_name || `cv-${app.id}`)
+}
+
+async function downloadCertificate(app, index) {
+    saveBlob(await run(() => admin.downloadCertificate(token.value, app.id, index)), app.certificates[index])
+}
+
+function saveBlob(blob, name) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = app.cv_original_name || `cv-${app.id}`
+    a.download = name
     a.click()
     URL.revokeObjectURL(url)
 }

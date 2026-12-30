@@ -348,7 +348,7 @@ changed ([Change the admin address](#change-the-admin-address)), and sign in. On
 | Page                 | Address           | What you can do                                                                                   |
 | -------------------- | ----------------- | ------------------------------------------------------------------------------------------------- |
 | Website content      | `/pss-admin/content` | Edit any text on any page in English, Khmer and French; replace images and PDFs; edit the team, partner logos, alumni stories, programs and impacts |
-| Careers              | `/pss-admin/careers` | Post, edit, hide and delete jobs; read applications and download CVs                              |
+| Careers              | `/pss-admin/careers` | Post, edit, hide and delete jobs; read applications, download CVs and certificates                          |
 | Messages             | `/pss-admin/messages` | Read messages sent from the Contact page form, reply by email, mark them done, delete them |
 | News & Events        | `/pss-admin/blog`    | One on/off switch for both. **News** tab: write posts in English, Khmer and French, manage categories. **Events** tab: create events with an agenda, see who registered, mark who came, export to Excel |
 
@@ -440,8 +440,10 @@ Good to know:
   prints everyone registered on landscape A4: name, gender, organisation, position, phone, code,
   a tick box and a signature column, plus empty rows for walk-ins. Keep it as a backup if the
   internet is down. It has phone numbers: keep the paper safe and shred it after the event.
-- Applicants can upload a CV (PDF, DOC or DOCX, up to 5 MB) or email
-  <info@promotingskillsforsuccess.org> instead.
+- Applicants give a Cambodian mobile number, their expected salary, a cover letter and a CV (PDF,
+  DOC or DOCX, up to 5 MB), and can add up to 5 certificates (PDF, JPG or PNG, up to 5 MB each).
+  They can also email <jobs.cambodia@passerellesnumeriques.org> instead (change the address in the
+  page text editor, under **Careers**).
 - Replaced images: PNG, JPG, WEBP or GIF; documents: PDF; up to 10 MB each.
 - After 10 wrong passwords from one IP address within 15 minutes, sign-in is blocked from that
   address for 15 minutes.
@@ -517,7 +519,7 @@ docker compose down -v               # remove it again, with its test data
 
 | Docker volume      | Contents                                                                 |
 | ------------------ | ------------------------------------------------------------------------ |
-| `pss-data`         | `pss.db` (database), `uploads/` (CVs), `media/` (replaced images and PDFs), `blog/` (blog images), `events/` (event images), `.env` (optional settings) |
+| `pss-data`         | `pss.db` (database), `uploads/` (CVs and certificates), `media/` (replaced images and PDFs), `blog/` (blog images), `events/` (event images), `.env` (optional settings) |
 | `pss-caddy-data`   | Caddy working files (nothing to back up)                                 |
 | `pss-caddy-config` | Caddy runtime settings                                                   |
 
@@ -528,7 +530,7 @@ In local development the same data is in `server/data/` (ignored by git).
 | Table          | Contents                                                                  |
 | -------------- | ------------------------------------------------------------------------- |
 | `jobs`         | Job posts (title, department, location, type, description, deadline, status) |
-| `applications` | Applications (name, email, phone, cover letter, CV file, review status)   |
+| `applications` | Applications (name, email, phone, expected salary, cover letter, CV, certificates, review status)   |
 | `content`      | Edited page text (overrides `src/i18n/*.json`)                            |
 | `media`        | Replaced images and documents                                             |
 | `lists`        | Edited team, partner and story lists (overrides `src/content/lists.js`)   |
@@ -632,7 +634,7 @@ may mention promotingskillsforsuccess. Then run `sudo nginx -t && sudo systemctl
 
 ### CV or image uploads fail with "413 Request Entity Too Large"
 
-nginx is limiting the upload size. Check that `client_max_body_size 12m;` is in
+nginx is limiting the upload size. Check that `client_max_body_size 35m;` is in
 `/etc/nginx/sites-available/pss`, then reload nginx.
 
 ### The admin address shows "page not found"

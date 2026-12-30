@@ -100,26 +100,58 @@ function rateLimitApplications(req, res, next) {
 }
 
 const CV_EXTENSIONS = ['.pdf', '.doc', '.docx']
+const CERTIFICATE_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png']
+const MAX_CERTIFICATES = 5
 const upload = multer({
+  defParamCharset: 'utf8', // keep Khmer and French file names readable
   storage: multer.diskStorage({
     destination: UPLOAD_DIR,
     filename: (_req, file, cb) =>
       cb(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
   }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 10 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 + MAX_CERTIFICATES, fields: 10 },
   fileFilter: (_req, file, cb) => {
-    const ok = CV_EXTENSIONS.includes(path.extname(file.originalname).toLowerCase())
-    cb(ok ? null : new Error('CV must be a PDF, DOC or DOCX file'), ok)
+    const isCertificate = file.fieldname === 'certificates'
+    const allowed = isCertificate ? CERTIFICATE_EXTENSIONS : CV_EXTENSIONS
+    if (allowed.includes(path.extname(file.originalname).toLowerCase())) return cb(null, true)
+    const err = new Error(isCertificate ? 'Certificates must be PDF, JPG or PNG files' : 'CV must be a PDF, DOC or DOCX file')
+    err.field = file.fieldname
+    cb(err)
   },
 })
 
-function uploadCv(req, res, next) {
-  upload.single('cv')(req, res, (err) => {
+const applicationFiles = upload.fields([
+  { name: 'cv', maxCount: 1 },
+  { name: 'certificates', maxCount: MAX_CERTIFICATES },
+])
+function uploadApplicationFiles(req, res, next) {
+  applicationFiles(req, res, (err) => {
     if (!err) return next()
-    const message =
-      err.code === 'LIMIT_FILE_SIZE' ? 'CV must be 5 MB or smaller' : err.message || 'Upload failed'
-    res.status(400).json({ error: message, errors: { cv: message } })
+    // LIMIT_FILE_COUNT names no field; only extra certificates can cause it.
+    const field = err.field === 'certificates' || err.code === 'LIMIT_FILE_COUNT' ? 'certificates' : 'cv'
+    let message = err.message || 'Upload failed'
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = field === 'cv' ? 'CV must be 5 MB or smaller' : 'Each certificate must be 5 MB or smaller'
+    } else if (field === 'certificates' && ['LIMIT_UNEXPECTED_FILE', 'LIMIT_FILE_COUNT'].includes(err.code)) {
+      message = `You can upload at most ${MAX_CERTIFICATES} certificates`
+    }
+    res.status(400).json({ error: message, errors: { [field]: message } })
   })
+}
+
+function parseCertificates(json) {
+  try {
+    const list = JSON.parse(json)
+    return Array.isArray(list) ? list : []
+  } catch {
+    return []
+  }
+}
+
+/** Deletes the CV and certificates of an application row. */
+function removeApplicationFiles(row) {
+  removeFile(row.cv_file)
+  parseCertificates(row.certificates).forEach((c) => removeFile(c.file))
 }
 
 // ---------- public routes ----------
@@ -140,31 +172,36 @@ app.get('/api/jobs/:id', (req, res) => {
   res.json({ job })
 })
 
-app.post('/api/jobs/:id/applications', rateLimitApplications, uploadCv, (req, res) => {
+app.post('/api/jobs/:id/applications', rateLimitApplications, uploadApplicationFiles, (req, res) => {
+  const cv = req.files?.cv?.[0]
+  const certificates = req.files?.certificates || []
+  const discardUploads = () => [cv, ...certificates].forEach((f) => removeFile(f?.filename))
+
   const id = parseId(req.params.id)
   const job = id && db.prepare(`SELECT id FROM jobs WHERE id = ? AND ${OPEN_JOB_FILTER}`).get(id)
   if (!job) {
-    removeFile(req.file?.filename)
+    discardUploads()
     return res.status(404).json({ error: 'This position is no longer open' })
   }
 
   const { application, errors } = parseApplication(req.body)
-  if (!req.file) errors.cv = 'required'
+  if (!cv) errors.cv = 'required'
   if (hasErrors(errors)) {
-    removeFile(req.file?.filename)
+    discardUploads()
     return res.status(400).json({ error: 'Please check the form', errors })
   }
 
   const result = db
     .prepare(
-      `INSERT INTO applications (job_id, full_name, email, phone, cover_letter, cv_file, cv_original_name)
-       VALUES (@job_id, @full_name, @email, @phone, @cover_letter, @cv_file, @cv_original_name)`,
+      `INSERT INTO applications (job_id, full_name, email, phone, cover_letter, expected_salary, cv_file, cv_original_name, certificates)
+       VALUES (@job_id, @full_name, @email, @phone, @cover_letter, @expected_salary, @cv_file, @cv_original_name, @certificates)`,
     )
     .run({
       ...application,
       job_id: job.id,
-      cv_file: req.file.filename,
-      cv_original_name: req.file.originalname.slice(0, 200),
+      cv_file: cv.filename,
+      cv_original_name: cv.originalname.slice(0, 200),
+      certificates: JSON.stringify(certificates.map((f) => ({ file: f.filename, name: f.originalname.slice(0, 200) }))),
     })
 
   recentSubmissions(req.ip).push(Date.now())
@@ -222,10 +259,10 @@ admin.put('/jobs/:id', (req, res) => {
 
 admin.delete('/jobs/:id', (req, res) => {
   const id = parseId(req.params.id)
-  const files = db.prepare('SELECT cv_file FROM applications WHERE job_id = ?').all(id)
+  const files = db.prepare('SELECT cv_file, certificates FROM applications WHERE job_id = ?').all(id)
   const result = db.prepare('DELETE FROM jobs WHERE id = ?').run(id)
   if (!result.changes) return res.status(404).json({ error: 'Job not found' })
-  files.forEach((f) => removeFile(f.cv_file))
+  files.forEach(removeApplicationFiles)
   res.status(204).end()
 })
 
@@ -234,13 +271,16 @@ admin.get('/applications', (req, res) => {
   const rows = db
     .prepare(
       `SELECT a.id, a.job_id, j.title AS job_title, a.full_name, a.email, a.phone, a.cover_letter,
-         a.cv_original_name, a.status, a.created_at
+         a.expected_salary, a.cv_original_name, a.certificates, a.status, a.created_at
        FROM applications a JOIN jobs j ON j.id = a.job_id
        ${jobId ? 'WHERE a.job_id = ?' : ''}
        ORDER BY a.created_at DESC, a.id DESC`,
     )
     .all(...(jobId ? [jobId] : []))
-  res.json({ applications: rows })
+  // Certificates: only the original names; the files are downloaded by position.
+  res.json({
+    applications: rows.map((r) => ({ ...r, certificates: parseCertificates(r.certificates).map((c) => c.name) })),
+  })
 })
 
 admin.patch('/applications/:id', (req, res) => {
@@ -255,10 +295,10 @@ admin.patch('/applications/:id', (req, res) => {
 
 admin.delete('/applications/:id', (req, res) => {
   const id = parseId(req.params.id)
-  const row = db.prepare('SELECT cv_file FROM applications WHERE id = ?').get(id)
+  const row = db.prepare('SELECT cv_file, certificates FROM applications WHERE id = ?').get(id)
   if (!row) return res.status(404).json({ error: 'Application not found' })
   db.prepare('DELETE FROM applications WHERE id = ?').run(id)
-  removeFile(row.cv_file)
+  removeApplicationFiles(row)
   res.status(204).end()
 })
 
@@ -268,6 +308,13 @@ admin.get('/applications/:id/cv', (req, res) => {
     .get(parseId(req.params.id))
   if (!row) return res.status(404).json({ error: 'Application not found' })
   res.download(path.join(UPLOAD_DIR, path.basename(row.cv_file)), row.cv_original_name)
+})
+
+admin.get('/applications/:id/certificates/:index', (req, res) => {
+  const row = db.prepare('SELECT certificates FROM applications WHERE id = ?').get(parseId(req.params.id))
+  const certificate = row && parseCertificates(row.certificates)[Number(req.params.index)]
+  if (!certificate) return res.status(404).json({ error: 'Certificate not found' })
+  res.download(path.join(UPLOAD_DIR, path.basename(certificate.file)), certificate.name)
 })
 
 app.use('/api/admin', admin)

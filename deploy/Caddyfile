@@ -17,7 +17,7 @@
 	# API (the "api" container)
 	handle /api/* {
 		request_body {
-			max_size 12MB
+			max_size 35MB
 		}
 		reverse_proxy api:3000
 	}

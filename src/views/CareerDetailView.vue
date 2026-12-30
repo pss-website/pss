@@ -209,7 +209,7 @@ const overview = computed(() => {
 })
 
 // Same address as the footer and Contact page (editable in Page text → Navigation & footer).
-const email = computed(() => t('common.footer.contact.email').trim())
+const email = computed(() => t('career.detail.email').trim())
 const mailto = computed(() => {
     const subject = `${t('career.detail.email_subject')}: ${job.value?.title || ''}`
     return `mailto:${email.value}?subject=${encodeURIComponent(subject)}`

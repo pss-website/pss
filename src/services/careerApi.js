@@ -28,6 +28,10 @@ export const admin = {
     const res = await request(`/admin/applications/${id}/cv`, { token, raw: true })
     return res.blob()
   },
+  downloadCertificate: async (token, id, index) => {
+    const res = await request(`/admin/applications/${id}/certificates/${index}`, { token, raw: true })
+    return res.blob()
+  },
 }
 
 // Splits a multi-line text field into list items (one per line, bullets stripped).

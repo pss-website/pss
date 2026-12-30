@@ -77,6 +77,12 @@ export function openDatabase(dataDir) {
     CREATE INDEX IF NOT EXISTS idx_applications_job ON applications(job_id);
   `)
 
+  // Columns added after the first release.
+  const cols = db.prepare('PRAGMA table_info(applications)').all().map((c) => c.name)
+  if (!cols.includes('expected_salary')) db.exec("ALTER TABLE applications ADD COLUMN expected_salary TEXT NOT NULL DEFAULT ''")
+  // Certificates: JSON array of { file, name } (file is in data/uploads, name is the original name).
+  if (!cols.includes('certificates')) db.exec("ALTER TABLE applications ADD COLUMN certificates TEXT NOT NULL DEFAULT '[]'")
+
   return db
 }
 

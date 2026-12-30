@@ -1,3 +1,4 @@
+import { khMobile } from './phone.js'
 import { cleanRichText } from './richtext.js'
 
 export const EMPLOYMENT_TYPES = ['full_time', 'part_time', 'contract', 'internship', 'volunteer']
@@ -58,11 +59,21 @@ export function parseApplication(body) {
   const application = {
     full_name: text(body, 'full_name', { max: 120, required: true }, errors),
     email: text(body, 'email', { max: 200, required: true }, errors),
-    phone: text(body, 'phone', { max: 40 }, errors),
-    cover_letter: text(body, 'cover_letter', { max: 5000 }, errors),
+    phone: text(body, 'phone', { max: 40, required: true }, errors),
+    cover_letter: text(body, 'cover_letter', { max: 5000, required: true }, errors),
+    expected_salary: text(body, 'expected_salary', { max: 100, required: true }, errors),
   }
   if (application.email && !errors.email && !EMAIL_RE.test(application.email)) {
     errors.email = 'invalid email'
+  }
+  if (application.phone && !errors.phone) {
+    const mobile = khMobile(application.phone)
+    if (mobile.ok) application.phone = mobile.phone
+    else errors.phone = 'invalid phone'
+  }
+  // An amount is needed: a digit in any script (Khmer digits too).
+  if (application.expected_salary && !errors.expected_salary && !/\p{Nd}/u.test(application.expected_salary)) {
+    errors.expected_salary = 'must include an amount'
   }
   return { application, errors }
 }

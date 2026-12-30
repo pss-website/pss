@@ -150,7 +150,7 @@ import { listJobs } from '@/services/careerApi'
 const { t, locale } = useI18n()
 
 // Same address as the footer (editable in Page text → Navigation & footer).
-const email = computed(() => t('common.footer.contact.email').trim())
+const email = computed(() => t('career.detail.email').trim())
 
 const WHY = [
     { id: 'impact', icon: HeartHandshake, tone: 'bg-orange-50 text-[#F6A240]' },
