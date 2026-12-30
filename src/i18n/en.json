@@ -530,6 +530,8 @@
       "portrait": "Portrait",
       "story": "Story",
       "zoom": "Zoom",
+      "match": "Match the frame colours",
+      "match_hint": "Turn off to keep your original colours.",
       "hint": "Move the photo with your finger or mouse. Pinch or use the slider to zoom.",
       "save": "Save photo",
       "share": "Share",

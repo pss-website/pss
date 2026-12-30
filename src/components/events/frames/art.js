@@ -16,6 +16,10 @@ import buildingUrl from '@/assets/images/frames/building.webp'
 import towerUrl from '@/assets/images/frames/tower.webp'
 import deskUrl from '@/assets/images/frames/desk.webp'
 import capUrl from '@/assets/images/frames/cap.webp'
+import riceFieldUrl from '@/assets/images/frames/rice-field.webp'
+import riceEarsUrl from '@/assets/images/frames/rice-ears.webp'
+import harvestFieldUrl from '@/assets/images/frames/harvest-field.webp'
+import harvestEarsUrl from '@/assets/images/frames/harvest-ears.webp'
 
 /** The pictures each frame needs; the landscapes use the photo of their ticket. */
 const PICTURES = {
@@ -27,6 +31,8 @@ const PICTURES = {
     career: { tower: towerUrl },
     workshop: { desk: deskUrl },
     ceremony: { cap: capUrl },
+    rice: { field: riceFieldUrl, ears: riceEarsUrl },
+    harvest: { field: harvestFieldUrl, ears: harvestEarsUrl },
 }
 
 const CX = W / 2
@@ -285,23 +291,6 @@ const softRect = (x, y, w, h, r) => {
 
 const pseudo = (i, n) => (Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1 // the same "random" picture every time
 const rnd = (i, n) => Math.abs(pseudo(i, n))
-
-function leaf(ctx, x, y, length, angle, fill) {
-    at(ctx, x, y, () => {
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.quadraticCurveTo(-length * 0.26, -length * 0.5, 0, -length)
-        ctx.quadraticCurveTo(length * 0.26, -length * 0.5, 0, 0)
-        ctx.fillStyle = fill
-        ctx.fill()
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.lineTo(0, -length * 0.9)
-        ctx.stroke()
-    }, angle)
-}
 
 /** A palm frond hanging from a corner. */
 function frond(ctx, x, y, length, angle, side, fill) {
@@ -755,6 +744,47 @@ const PAINT = {
         text.draw(62, top + 62)
         return top + 50
     },
+
+    // Green rice before the harvest: field and palms behind, ears of rice in front
+    rice: (ctx, a, t, H) => realField(ctx, a, t, H, { horizon: 0.4954, near: 190, shade: '10, 44, 18', accent: '#d6ec7a', ink: '#17380f', strip: 0.42 }),
+    // Golden fields in the morning mist, with a farmer and a water buffalo
+    harvest: (ctx, a, t, H) => realField(ctx, a, t, H, { horizon: 213 / 593, near: 210, shade: '54, 27, 4', accent: '#ffd15c', ink: '#4f2f0a', strip: 0.3 }),
+}
+
+/** A real field across the picture. horizon: its height in the photo; near: pixels of field above the words. */
+function realField(ctx, a, t, H, { horizon, near, shade, accent, ink, strip }) {
+    const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.92)', pill: accent, pillInk: ink })
+    const words = H - text.height - 50
+    const line = words - near
+    if (a.field) {
+        const h = W * (a.field.height / a.field.width)
+        ctx.drawImage(a.field, 0, line - h * horizon, W, h)
+    } else {
+        ctx.fillStyle = `rgb(${shade})`
+        ctx.fillRect(0, line, W, H - line)
+    }
+    if (a.ears) { // the ears close to us come out of the field without an edge
+        const front = newCanvas()
+        front.height = H - words + 90
+        const f = front.getContext('2d')
+        cover(f, a.ears, 0, 0, W, front.height, [0.5, 0.45])
+        f.globalCompositeOperation = 'destination-in'
+        const fade = f.createLinearGradient(0, 0, 0, 130)
+        fade.addColorStop(0, 'rgba(0, 0, 0, 0)')
+        fade.addColorStop(1, '#000')
+        f.fillStyle = fade
+        f.fillRect(0, 0, W, front.height)
+        ctx.drawImage(front, 0, words - 90)
+    }
+    const dusk = ctx.createLinearGradient(0, words - 70, 0, H)
+    dusk.addColorStop(0, `rgba(${shade}, 0)`)
+    dusk.addColorStop(0.3, `rgba(${shade}, 0.68)`)
+    dusk.addColorStop(1, `rgba(${shade}, 0.9)`)
+    ctx.fillStyle = dusk
+    ctx.fillRect(0, words - 70, W, H - words + 70)
+    header(ctx, a, accent, { back: photoStrip(a.ears, strip, `rgb(${shade})`, 0.75), ink })
+    text.draw(words)
+    return line + 4
 }
 
 /** Decorations at the top of the landscape frames. */
@@ -816,10 +846,6 @@ const TOPS = {
         }
     },
     mountain: birds,
-    rice: birds,
-    harvest(ctx) {
-        for (const s of [-1, 1]) for (const [x, y, l, angle] of [[0, 0, 190, 2.4], [0, 60, 170, 2], [70, 0, 170, 2.8], [0, 130, 130, 1.7]]) leaf(ctx, CX + s * (CX - x), y, l, -s * angle, x ? '#d99a2b' : '#b97a1c')
-    },
 }
 function birds(ctx) {
     ctx.lineCap = 'round'
@@ -837,7 +863,7 @@ function birds(ctx) {
 }
 
 /** Which slice of the landscape is behind the logos: 0 = top, 1 = bottom. */
-const STRIP = { sunset: 0.62, mountain: 0.45, sky: 0.5, summer: 0.4, winter: 0.45, sea: 0.5, rice: 0.75, harvest: 0.8 }
+const STRIP = { sunset: 0.62, mountain: 0.45, sky: 0.5, summer: 0.4, winter: 0.45, sea: 0.5 }
 
 function landscape(theme) {
     return (ctx, a, t, H) => {

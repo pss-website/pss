@@ -43,6 +43,14 @@
                                 <input id="frame-zoom" v-model.number="view.zoom" type="range" min="1" :max="MAX_ZOOM" step="0.01" class="w-full accent-[#00AEEF]" />
                                 <p class="mt-1 text-xs text-slate-500 leading-relaxed">{{ t('events.frame.hint') }}</p>
                             </div>
+                            <label v-if="overlay?.grade" class="flex items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200 px-4 py-3 cursor-pointer has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[#00AEEF]">
+                                <span class="text-sm">
+                                    <span class="block font-black text-slate-900">{{ t('events.frame.match') }}</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">{{ t('events.frame.match_hint') }}</span>
+                                </span>
+                                <input id="frame-match" v-model="match" type="checkbox" role="switch" class="peer sr-only" />
+                                <span class="relative w-11 h-6 flex-shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-[#00AEEF] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" aria-hidden="true"></span>
+                            </label>
                             <label class="inline-flex items-center gap-2 text-sm font-bold text-[#0083b8] cursor-pointer hover:underline has-[input:focus-visible]:ring-2 rounded">
                                 <input type="file" accept="image/*" class="sr-only" @change="onFile" /><RefreshCw class="w-4 h-4" /> {{ t('events.frame.change') }}
                             </label>
@@ -93,6 +101,7 @@ import { ArrowLeft, Check, Download, ImageOff, ImagePlus, RefreshCw, Share2, Shi
 import Footer from '@/components/common/Footer.vue'
 import PreviewBanner from '@/components/blog/PreviewBanner.vue'
 import { dateRange, pick } from '@/components/events/events'
+import { gradePhoto } from '@/components/events/frames/grade'
 import { FORMATS, drawFrame, isOwnFrame, placePhoto } from '@/components/events/frames'
 import { downloadFile, imageFile } from '@/components/events/ticket'
 import { getEvent } from '@/services/eventsApi'
@@ -128,7 +137,8 @@ const text = computed(() => ({
 
 const canvas = ref(null)
 const photo = shallowRef(null) // canvas with the visitor's photo
-const overlay = shallowRef(null) // { canvas, hole } of the chosen frame
+const overlay = shallowRef(null) // { canvas, hole, grade } of the chosen frame
+const match = ref(true) // the colours of the photo follow the frame
 const view = reactive({ zoom: 1, x: 0, y: 0 })
 const size = reactive({ h: W })
 const ratio = computed(() => size.h / W)
@@ -146,6 +156,7 @@ function paint() {
     if (photo.value && overlay.value) {
         const p = placePhoto(photo.value, overlay.value.hole, view)
         ctx.drawImage(photo.value, p.x, p.y, p.w, p.h)
+        if (match.value) gradePhoto(ctx, overlay.value.grade, overlay.value.hole.y + overlay.value.hole.h)
     }
     if (overlay.value) ctx.drawImage(overlay.value.canvas, 0, 0)
 }
@@ -172,7 +183,7 @@ async function loadFrame() {
     }
 }
 watch([frame, format, locale], loadFrame)
-watch([view, photo], () => { saved.value = false; repaint() })
+watch([view, photo, match], () => { saved.value = false; repaint() })
 
 async function openPhoto(file) {
     message.value = ''

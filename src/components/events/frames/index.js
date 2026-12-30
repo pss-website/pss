@@ -2,6 +2,7 @@
 // Everything happens in the browser; the photo is never sent to the server.
 import { imageUrl } from '@/services/eventsApi'
 import { W } from '../tickets/kit'
+import { GRADES, gradeOf } from './grade'
 
 /** Picture sizes for Facebook, Instagram and Telegram: [width, height]. */
 export const FORMATS = { square: [W, 1080], portrait: [W, 1350], story: [W, 1920] }
@@ -38,7 +39,8 @@ const loadOwn = (src) => new Promise((resolve, reject) => {
 
 /**
  * Draws a frame with a see-through middle. t: { phrase, title, date, place }
- * Returns { canvas, hole }: hole is the part of the picture the photo must fill.
+ * Returns { canvas, hole, grade }: hole is the part of the picture the photo must fill;
+ * grade: the colours that make the photo match (see grade.js).
  */
 export async function drawFrame(frame, format, t) {
     if (isOwnFrame(frame)) {
@@ -49,10 +51,10 @@ export async function drawFrame(frame, format, t) {
         const ctx = canvas.getContext('2d')
         ctx.imageSmoothingQuality = 'high'
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-        return { canvas, hole: { x: 0, y: 0, w: W, h: canvas.height } }
+        return { canvas, hole: { x: 0, y: 0, w: W, h: canvas.height }, grade: gradeOf(img) }
     }
     const { paint } = await import('./art')
-    return paint(frame, FORMATS[format][1], t)
+    return { ...await paint(frame, FORMATS[format][1], t), grade: GRADES[frame] }
 }
 
 /** Position of a photo that fills the hole. view: { zoom: 1..4, x, y: -1..1 }. */
