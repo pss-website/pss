@@ -4,7 +4,7 @@ import apsaraLeft from '@/assets/images/tickets/apsara-left.webp'
 import apsaraRight from '@/assets/images/tickets/apsara-right.webp'
 import { W, TextBlock, at, circle, icon, logos, newCanvas, prepare, roundRect, setHeight, shadowed } from '../tickets/kit'
 import { COLORS, flowerWall, goldFill, lotusBand, petal, templeBox } from '../tickets/ornaments'
-import { EDGES, THEMES, cover } from '../tickets/nature'
+import { THEMES, cover } from '../tickets/nature'
 import palaceUrl from '@/assets/images/frames/palace.webp'
 import nightUrl from '@/assets/images/frames/night.webp'
 import goldUrl from '@/assets/images/frames/firework-gold.webp'
@@ -20,12 +20,20 @@ import pinesUrl from '@/assets/images/frames/winter-trees.webp'
 import forestUrl from '@/assets/images/frames/winter-forest.webp'
 import snowUrl from '@/assets/images/frames/snow.webp'
 import waveUrl from '@/assets/images/frames/sea-wave.webp'
+import palmsLeftUrl from '@/assets/images/frames/palms-left.webp'
+import palmsRightUrl from '@/assets/images/frames/palms-right.webp'
+import glowUrl from '@/assets/images/frames/sunset-glow.webp'
+import ridgesUrl from '@/assets/images/frames/mountains.webp'
+import cloudsUrl from '@/assets/images/frames/clouds.webp'
+import beachUrl from '@/assets/images/frames/beach.webp'
+import sandUrl from '@/assets/images/frames/sand.webp'
+import leavesUrl from '@/assets/images/frames/leaves.webp'
 import riceFieldUrl from '@/assets/images/frames/rice-field.webp'
 import riceEarsUrl from '@/assets/images/frames/rice-ears.webp'
 import harvestFieldUrl from '@/assets/images/frames/harvest-field.webp'
 import harvestEarsUrl from '@/assets/images/frames/harvest-ears.webp'
 
-/** The pictures each frame needs; the landscapes use the photo of their ticket. */
+/** The pictures each frame needs. */
 const PICTURES = {
     khmer: { angkor: angkorUrl, left: apsaraLeft, right: apsaraRight },
     newyear: { flowers: flowersUrl, flower: flowerUrl },
@@ -35,6 +43,10 @@ const PICTURES = {
     career: { tower: towerUrl },
     workshop: { desk: deskUrl },
     ceremony: { cap: capUrl },
+    sunset: { palmsLeft: palmsLeftUrl, palmsRight: palmsRightUrl, glow: glowUrl },
+    mountain: { ridges: ridgesUrl },
+    sky: { clouds: cloudsUrl },
+    summer: { beach: beachUrl, sand: sandUrl, leaves: leavesUrl },
     winter: { pines: pinesUrl, forest: forestUrl, snow: snowUrl },
     sea: { wave: waveUrl, bay: THEMES.sea.photo },
     rice: { field: riceFieldUrl, ears: riceEarsUrl },
@@ -140,8 +152,50 @@ const slant = ([from, middle, to]) => (ctx) => {
         ctx.fill()
     }
 }
-/** Draws decorations that hang from the top just below the strip. */
-const below = (ctx, draw) => at(ctx, 0, BAR - 22, draw)
+/** Both logos in one row, without a plate: for light places. */
+const logoRow = (ctx, a, cx, y, size, colors) => at(ctx, cx, y, () => {
+    ctx.scale(size, size)
+    logos(ctx, a, 0, 0, colors)
+})
+
+/** Both logos one above the other on a card of 268 x 218. */
+function logoCard(ctx, a, x, y, { ink, rule }) {
+    shadowed(ctx, 'rgba(0, 0, 0, 0.35)', 22, 8, () => {
+        roundRect(ctx, x, y, 268, 218, 26)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)'
+        ctx.fill()
+    })
+    ctx.save()
+    if (a.pss) ctx.drawImage(a.pss, x + 18, y + 20, 78, 78)
+    ctx.textAlign = 'left'
+    ctx.fillStyle = ink
+    ctx.font = `700 16px ${a.body}`
+    ctx.fillText('Promoting Skills', x + 106, y + 55)
+    ctx.fillText('for Success', x + 106, y + 78)
+    ctx.fillStyle = rule
+    ctx.fillRect(x + 22, y + 109, 224, 2)
+    if (a.pn) {
+        const h = 78
+        const w = Math.min(224, h * (a.pn.width / a.pn.height))
+        ctx.drawImage(a.pn, x + 22, y + 122, w, w * (a.pn.height / a.pn.width))
+    }
+    ctx.restore()
+}
+
+/** A picture across the frame whose first `soft` pixels come in slowly. */
+function fadeIn(ctx, img, y, w, h, soft) {
+    const part = newCanvas()
+    part.height = Math.max(1, Math.round(h))
+    const p = part.getContext('2d')
+    p.drawImage(img, 0, 0, w, h)
+    p.globalCompositeOperation = 'destination-in'
+    const fade = p.createLinearGradient(0, 0, 0, soft)
+    fade.addColorStop(0, 'rgba(0, 0, 0, 0)')
+    fade.addColorStop(1, '#000')
+    p.fillStyle = fade
+    p.fillRect(0, 0, w, h)
+    ctx.drawImage(part, 0, y)
+}
 
 /** A cut-out picture centred on (x, y), with a soft shadow. flip: -1 mirrors it. */
 function sprite(ctx, img, x, y, width, angle = 0, flip = 1) {
@@ -312,35 +366,6 @@ const softRect = (x, y, w, h, r) => {
 
 const pseudo = (i, n) => (Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1 // the same "random" picture every time
 const rnd = (i, n) => Math.abs(pseudo(i, n))
-
-/** A palm frond hanging from a corner. */
-function frond(ctx, x, y, length, angle, side, fill) {
-    at(ctx, x, y, () => {
-        ctx.strokeStyle = fill
-        ctx.fillStyle = fill
-        ctx.lineWidth = 6
-        const bend = (s) => [side * length * s, length * 0.34 * s * s]
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        for (let i = 1; i <= 20; i++) ctx.lineTo(...bend(i / 20))
-        ctx.stroke()
-        for (let i = 2; i <= 24; i++) {
-            const s = i / 24
-            const [px, py] = bend(s)
-            const l = length * 0.36 * Math.sin(Math.PI * Math.min(1, s * 0.86 + 0.14)) + 14
-            for (const up of [-1, 1]) {
-                at(ctx, px, py, () => {
-                    ctx.beginPath()
-                    ctx.moveTo(-5, 0)
-                    ctx.quadraticCurveTo(side * l * 0.3, up * l * 0.6, side * l * 0.62, up * l)
-                    ctx.quadraticCurveTo(side * l * 0.12, up * l * 0.5, 6, 0)
-                    ctx.closePath()
-                }, side * 0.5 * s)
-                ctx.fill()
-            }
-        }
-    }, angle)
-}
 
 // ---------- the frames: each draws on a clear canvas and returns the line where the photo ends ----------
 
@@ -766,6 +791,122 @@ const PAINT = {
         return top + 50
     },
 
+    // Real palms against the light of the evening; the logos on a tab that rises from the bottom
+    sunset(ctx, a, t, H) {
+        const TAB = 104
+        const text = caption(ctx, a, t, { color: '#fff3e2', soft: 'rgba(255, 233, 214, 0.92)', pill: '#ffb067', pillInk: '#3a0f33', sizes: [66, 56, 46] })
+        const words = H - TAB - text.height - 30
+        const sea = words - 236
+        if (a.glow) fadeIn(ctx, a.glow, sea, W, 470, 190)
+        const dusk = ctx.createLinearGradient(0, sea + 200, 0, H)
+        dusk.addColorStop(0, 'rgba(58, 14, 48, 0)')
+        dusk.addColorStop(0.3, 'rgba(58, 14, 48, 0.86)')
+        dusk.addColorStop(0.5, '#3a0e30')
+        dusk.addColorStop(1, '#1d0720')
+        ctx.fillStyle = dusk
+        ctx.fillRect(0, sea + 200, W, H)
+        const foot = words + 26
+        const k = Math.min(1, (foot - 60) / 690)
+        if (a.palmsLeft) ctx.drawImage(a.palmsLeft, 300 - 560 * k, foot - 690 * k, 560 * k, 690 * k)
+        if (a.palmsRight) ctx.drawImage(a.palmsRight, W - 296 * k, foot - 600 * k, 386 * k, 600 * k)
+        const ground = ctx.createLinearGradient(0, words - 120, 0, words + 60)
+        ground.addColorStop(0, 'rgba(38, 9, 36, 0)')
+        ground.addColorStop(1, 'rgba(38, 9, 36, 0.92)')
+        ctx.fillStyle = ground
+        ctx.fillRect(0, words - 120, W, H - words + 120)
+        text.draw(words)
+        // The tab
+        for (const [grow, fill] of [[6, '#ffb067'], [0, '#fffaf4']]) {
+            const up = H - TAB + 6 - grow
+            ctx.beginPath()
+            ctx.moveTo(CX - 352 - grow, H)
+            ctx.bezierCurveTo(CX - 296 - grow, H, CX - 316 - grow, up, CX - 250 - grow, up)
+            ctx.lineTo(CX + 250 + grow, up)
+            ctx.bezierCurveTo(CX + 316 + grow, up, CX + 296 + grow, H, CX + 352 + grow, H)
+            ctx.fillStyle = fill
+            ctx.fill()
+        }
+        logoRow(ctx, a, CX, H - TAB + 18, 0.66, { ink: '#3a0f33', rule: '#f0b98c' })
+        return [0, sea + 150]
+    },
+
+    // Real green ridges; title on the left, the logos in a card on the right
+    mountain(ctx, a, t, H) {
+        const text = brief(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.9)', accent: '#c9ea8f', accentInk: '#12301f', width: 640, sizes: [62, 54, 46, 40] })
+        const block = Math.max(text.height, 218)
+        const words = H - block - 62
+        const top = words - 250
+        const mist = ctx.createLinearGradient(0, top - 70, 0, top + 130) // morning mist behind the ridges
+        mist.addColorStop(0, 'rgba(226, 238, 240, 0)')
+        mist.addColorStop(1, 'rgba(226, 238, 240, 0.9)')
+        ctx.fillStyle = mist
+        ctx.fillRect(0, top - 70, W, 200)
+        const h = a.ridges ? 1200 * (a.ridges.height / a.ridges.width) : 0
+        if (a.ridges) ctx.drawImage(a.ridges, -60, top, 1200, h)
+        const deep = ctx.createLinearGradient(0, words - 110, 0, H)
+        deep.addColorStop(0, 'rgba(9, 38, 26, 0)')
+        deep.addColorStop(0.36, 'rgba(9, 38, 26, 0.76)')
+        deep.addColorStop(1, 'rgba(6, 26, 18, 0.97)')
+        ctx.fillStyle = deep
+        ctx.fillRect(0, words - 110, W, H - words + 110)
+        if (top + h < H) { // tall pictures: the slope goes on in the dark
+            const rest = ctx.createLinearGradient(0, top + h - 160, 0, top + h)
+            rest.addColorStop(0, 'rgba(7, 30, 21, 0)')
+            rest.addColorStop(1, '#071e15')
+            ctx.fillStyle = rest
+            ctx.fillRect(0, top + h - 160, W, H)
+        }
+        text.draw(62, words + (block - text.height) / 2)
+        logoCard(ctx, a, W - 62 - 268, words + (block - 218) / 2, { ink: '#12301f', rule: '#c7d9b4' })
+        return [0, top + 110]
+    },
+
+    // Real clouds coming up over the photo; the logos stand on the cloud itself
+    sky(ctx, a, t, H) {
+        const text = caption(ctx, a, t, { color: '#0b3763', soft: '#2a5a87', pill: '#0f6fc0', pillInk: '#ffffff', sizes: [66, 56, 46] })
+        const words = H - text.height - 142
+        const top = words - 250
+        const h = a.clouds ? 1180 * (a.clouds.height / a.clouds.width) : 0
+        if (a.clouds) ctx.drawImage(a.clouds, -50, top, 1180, h)
+        const veil = ctx.createLinearGradient(0, words - 170, 0, H)
+        veil.addColorStop(0, 'rgba(255, 255, 255, 0)')
+        veil.addColorStop(0.32, 'rgba(255, 255, 255, 0.84)')
+        veil.addColorStop(0.62, 'rgba(255, 255, 255, 0.97)')
+        veil.addColorStop(1, '#ffffff')
+        ctx.fillStyle = veil
+        ctx.fillRect(0, words - 170, W, H - words + 170)
+        text.draw(words)
+        const line = ctx.createLinearGradient(CX - 330, 0, CX + 330, 0)
+        line.addColorStop(0, 'rgba(15, 111, 192, 0)')
+        line.addColorStop(0.5, 'rgba(15, 111, 192, 0.55)')
+        line.addColorStop(1, 'rgba(15, 111, 192, 0)')
+        ctx.fillStyle = line
+        ctx.fillRect(CX - 330, H - 122, 660, 2.5)
+        logoRow(ctx, a, CX, H - 104, 0.68, { ink: '#0b3763', rule: '#a9cdea' })
+        return [0, top + 110]
+    },
+
+    // Clear water, foam and sand from above, under tropical leaves; the logos on the sand
+    summer(ctx, a, t, H) {
+        const text = caption(ctx, a, t, { color: '#4a2410', soft: '#6b3f22', pill: '#ef5b34', pillInk: '#ffffff', sizes: [66, 56, 46] })
+        const words = H - text.height - 134
+        const h = a.beach ? W * 0.8 * (a.beach.height / a.beach.width) : 0 // a little flat, as seen from the shore
+        const top = words - h * 0.5 // the foam ends just above the words
+        if (a.sand) fadeIn(ctx, a.sand, top + h * 0.5, W, H - top - h * 0.5, 60)
+        if (a.beach) ctx.drawImage(a.beach, 0, top, W, h)
+        const sun = ctx.createLinearGradient(0, words - 30, 0, H)
+        sun.addColorStop(0, 'rgba(255, 238, 208, 0)')
+        sun.addColorStop(0.25, 'rgba(255, 238, 208, 0.66)')
+        sun.addColorStop(1, 'rgba(255, 243, 222, 0.86)')
+        ctx.fillStyle = sun
+        ctx.fillRect(0, words - 30, W, H - words + 30)
+        sprite(ctx, a.leaves, W - 84, 52, 430, Math.PI * 0.98)
+        sprite(ctx, a.leaves, 60, 34, 330, Math.PI * 1.02, -1)
+        text.draw(words)
+        logoRow(ctx, a, CX, H - 100, 0.68, { ink: '#4a2410', rule: '#c99a6c' })
+        return [0, top + h * 0.26]
+    },
+
     // Snowy pines on both sides, and fresh snow under the words
     winter(ctx, a, t, H) {
         const text = caption(ctx, a, t, { color: '#12304f', soft: '#2f5378', pill: '#1f5f99', pillInk: '#ffffff' })
@@ -873,71 +1014,13 @@ function realField(ctx, a, t, H, { horizon, near, shade, accent, ink, strip }) {
     return line + 4
 }
 
-/** Decorations at the top of the landscape frames. */
-const TOPS = {
-    sunset(ctx) {
-        for (const s of [-1, 1]) for (const [angle, l] of [[0.1, 300], [0.55, 270], [1, 230]]) frond(ctx, CX + s * (CX + 6), 10, l, -s * angle, -s, '#3a1238')
-    },
-    summer(ctx) {
-        circle(ctx, W - 40, 40, 150, 'rgba(255, 213, 74, 0.35)')
-        circle(ctx, W - 40, 40, 108, '#ffd54a')
-        for (let i = 0; i < 9; i++) {
-            at(ctx, W - 40, 40, () => {
-                roundRect(ctx, -7, 126, 14, 50, 7)
-                ctx.fillStyle = '#ffd54a'
-                ctx.fill()
-            }, i * 0.24 - 0.15)
-        }
-        for (const [angle, l] of [[0.1, 300], [0.5, 280], [0.95, 240]]) frond(ctx, -6, 10, l, angle, 1, '#2f8f5b')
-    },
-    sky(ctx) {
-        for (const s of [-1, 1]) for (const [dx, y, r] of [[0, 40, 110], [110, 20, 80], [20, 150, 70], [190, 10, 56]]) circle(ctx, CX + s * (CX - dx), y, r, 'rgba(255, 255, 255, 0.93)')
-    },
-    mountain: birds,
-}
-function birds(ctx) {
-    ctx.lineCap = 'round'
-    for (const [x, y, s] of [[110, 130, 30], [176, 182, 20], [86, 214, 16], [W - 120, 150, 26], [W - 186, 110, 18]]) {
-        for (const [color, width] of [['rgba(255, 255, 255, 0.75)', 11], ['#1f3b2d', 5]]) {
-            ctx.strokeStyle = color
-            ctx.lineWidth = width
-            ctx.beginPath()
-            ctx.moveTo(x - s, y - s * 0.3)
-            ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.7, x, y)
-            ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.7, x + s, y - s * 0.3)
-            ctx.stroke()
-        }
-    }
-}
-
-/** Which slice of the landscape is behind the logos: 0 = top, 1 = bottom. */
-const STRIP = { sunset: 0.62, mountain: 0.45, sky: 0.5, summer: 0.4 }
-
-function landscape(theme) {
-    return (ctx, a, t, H) => {
-        const th = THEMES[theme]
-        const text = caption(ctx, a, t, {
-            color: th.dark ? '#ffffff' : th.ink, soft: th.dark ? 'rgba(255, 255, 255, 0.85)' : th.ink,
-            pill: th.accent, pillInk: th.dark ? th.ink : '#ffffff',
-        })
-        const top = H - text.height - 84
-        const panel = ctx.createLinearGradient(0, top, 0, H)
-        panel.addColorStop(0, th.panel[0])
-        panel.addColorStop(1, th.panel[1])
-        below(ctx, () => TOPS[theme]?.(ctx, H, top - BAR + 22))
-        border(ctx, H, th.panel[0], softRect(22, BAR, W - 44, H - BAR - 22, 40))
-        EDGES[theme](ctx, top, H, panel, 3)
-        header(ctx, a, th.accent, { back: photoStrip(a.photo, STRIP[theme] ?? 0.5, th.panel[0]), ink: th.ink })
-        text.draw(top + 40)
-        return top + 40
-    }
-}
-
 /** Draws one frame. Returns { canvas, hole }. */
 export async function paint(id, H, t) {
-    const a = await prepare('', { ...t, greeting: 'សួស្តីឆ្នាំថ្មី បុណ្យអុំទូក' }, { pictures: PICTURES[id] || { photo: (THEMES[id] || THEMES.sky).photo } })
+    const a = await prepare('', { ...t, greeting: 'សួស្តីឆ្នាំថ្មី បុណ្យអុំទូក' }, { pictures: PICTURES[id] || {} })
     const ctx = newCanvas().getContext('2d')
     setHeight(ctx, H)
-    const bottom = (PAINT[id] || landscape(THEMES[id] ? id : 'sky'))(ctx, a, t, H)
-    return { canvas: ctx.canvas, hole: { x: 0, y: BAR - 4, w: W, h: Math.min(H, Math.round(bottom)) - BAR + 4 } }
+    const area = (PAINT[id] || PAINT.modern)(ctx, a, t, H)
+    // Where the photo goes: below the strip with the logos, or [top, bottom] when a frame has no strip
+    const [top, bottom] = Array.isArray(area) ? area : [BAR - 4, area]
+    return { canvas: ctx.canvas, hole: { x: 0, y: top, w: W, h: Math.min(H, Math.round(bottom)) - top } }
 }

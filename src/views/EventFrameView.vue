@@ -43,6 +43,14 @@
                                 <input id="frame-zoom" v-model.number="view.zoom" type="range" min="1" :max="MAX_ZOOM" step="0.01" class="w-full accent-[#00AEEF]" />
                                 <p class="mt-1 text-xs text-slate-500 leading-relaxed">{{ t('events.frame.hint') }}</p>
                             </div>
+                            <div class="rounded-2xl bg-white border border-slate-200 px-4 py-3">
+                                <div class="flex items-center justify-between gap-4 text-sm">
+                                    <label for="frame-skin" class="font-black text-slate-900">{{ t('events.frame.skin') }}</label>
+                                    <span class="font-bold text-slate-500 tabular-nums" aria-hidden="true">{{ skin }}%</span>
+                                </div>
+                                <input id="frame-skin" v-model.number="skin" type="range" min="0" max="100" step="5" class="mt-2 w-full accent-[#00AEEF]" />
+                                <p class="text-xs text-slate-500">{{ t('events.frame.skin_hint') }}</p>
+                            </div>
                             <label v-if="overlay?.grade" class="flex items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200 px-4 py-3 cursor-pointer has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-[#00AEEF]">
                                 <span class="text-sm">
                                     <span class="block font-black text-slate-900">{{ t('events.frame.match') }}</span>
@@ -102,6 +110,7 @@ import Footer from '@/components/common/Footer.vue'
 import PreviewBanner from '@/components/blog/PreviewBanner.vue'
 import { dateRange, pick } from '@/components/events/events'
 import { gradePhoto } from '@/components/events/frames/grade'
+import { retouch } from '@/components/events/frames/retouch'
 import { FORMATS, drawFrame, isOwnFrame, placePhoto } from '@/components/events/frames'
 import { downloadFile, imageFile } from '@/components/events/ticket'
 import { getEvent } from '@/services/eventsApi'
@@ -139,7 +148,11 @@ const canvas = ref(null)
 const photo = shallowRef(null) // canvas with the visitor's photo
 const overlay = shallowRef(null) // { canvas, hole, grade } of the chosen frame
 const match = ref(true) // the colours of the photo follow the frame
-const view = reactive({ zoom: 1, x: 0, y: 0 })
+const START_Y = 0.6 // 1 = top of the photo, 0 = middle
+const view = reactive({ zoom: 1, x: 0, y: START_Y })
+const smooth = shallowRef(null) // the same photo with smooth skin; made a moment after the photo opens
+const skin = ref(60) // how much of it is shown, 0 to 100
+let retouching = Promise.resolve()
 const size = reactive({ h: W })
 const ratio = computed(() => size.h / W)
 const ready = computed(() => !!photo.value && !!overlay.value)
@@ -156,6 +169,11 @@ function paint() {
     if (photo.value && overlay.value) {
         const p = placePhoto(photo.value, overlay.value.hole, view)
         ctx.drawImage(photo.value, p.x, p.y, p.w, p.h)
+        if (smooth.value && skin.value) {
+            ctx.globalAlpha = skin.value / 100
+            ctx.drawImage(smooth.value, p.x, p.y, p.w, p.h)
+            ctx.globalAlpha = 1
+        }
         if (match.value) gradePhoto(ctx, overlay.value.grade, overlay.value.hole.y + overlay.value.hole.h)
     }
     if (overlay.value) ctx.drawImage(overlay.value.canvas, 0, 0)
@@ -183,7 +201,7 @@ async function loadFrame() {
     }
 }
 watch([frame, format, locale], loadFrame)
-watch([view, photo, match], () => { saved.value = false; repaint() })
+watch([view, photo, match, skin], () => { saved.value = false; repaint() })
 
 async function openPhoto(file) {
     message.value = ''
@@ -199,8 +217,15 @@ async function openPhoto(file) {
         const ctx = c.getContext('2d')
         ctx.imageSmoothingQuality = 'high'
         ctx.drawImage(img, 0, 0, c.width, c.height)
-        Object.assign(view, { zoom: 1, x: 0, y: 0 })
+        // In a tall photo the face is near the top: start there, not in the middle
+        Object.assign(view, { zoom: 1, x: 0, y: START_Y })
+        smooth.value = null
         photo.value = c
+        retouching = retouch(c).then((result) => {
+            if (photo.value !== c) return // another photo was chosen meanwhile
+            smooth.value = result
+            repaint()
+        }).catch(() => { /* the photo stays as it is */ })
     } catch {
         message.value = t('events.frame.bad_photo')
     } finally {
@@ -270,7 +295,11 @@ const canShare = (() => {
         return matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })
     } catch { return false }
 })()
-const finished = () => { paint(); return imageFile(canvas.value, `PSS-${route.params.slug}.jpg`) }
+async function finished() {
+    if (skin.value) await retouching
+    paint()
+    return imageFile(canvas.value, `PSS-${route.params.slug}.jpg`)
+}
 async function save() {
     try {
         downloadFile(await finished())

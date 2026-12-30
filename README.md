@@ -433,7 +433,8 @@ Good to know:
 - **Photo frames:** in the event's **Photo frames** tab, choose ready-made frames (Khmer Empire, Khmer
   New Year, Water Festival, seasons, ...) or add your own PNG with a see-through middle. Visitors open
   `/events/<event>/frame`, add their photo, move and zoom it, then save or share it. The colours of the
-  photo follow the frame (`grade.js`; visitors can turn this off). The photo stays
+  photo follow the frame (`grade.js`; visitors can turn this off), and
+  skin is made a little smoother (`retouch.js`; a slider sets how much, 0 = off). The photo stays
   in their browser; the server never gets it. Frames are drawn in `src/components/events/frames`; to
   add one, also add its id to `FRAMES` in `index.js` there and `FRAME_STYLES` in `server/events.js`.
   Pictures (all CC0): Royal Palace by Maulik Vora (WordPress Photos), frangipani by alexei_tm
@@ -441,7 +442,8 @@ Good to know:
   Aaron Burden, glass tower by The Building Envelope, building by Oliver Cole, desk by Negative Space;
   rice ears by leaf0605 and gerardgaya (iNaturalist).
   Snowy pines by Tyson Dudley, snow and forest by Patrick Hendry (Unsplash, on Wikimedia Commons);
-  the wave is the summer photo. The two rice fields are the ticket photos.
+  the wave is the summer photo. Sunset, mountains, clouds and beach are the ticket photos; the leaves
+  are "Tropical palm (Unsplash)" from Wikimedia Commons, CC0. The two rice fields are the ticket photos.
 - **Check-in at the door:** in **Registrations**, the **Door volunteers** strip shows the
   event's 6-digit PIN. **Copy link and PIN** and send it to the volunteers; they open the link
   (`/checkin/<event>`) on a phone, enter the PIN and check people in four ways:

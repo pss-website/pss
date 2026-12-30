@@ -530,6 +530,8 @@
       "portrait": "Portrait",
       "story": "Story",
       "zoom": "Zoom",
+      "skin": "Smooth skin",
+      "skin_hint": "Move to 0 to keep your photo natural.",
       "match": "Match the frame colours",
       "match_hint": "Turn off to keep your original colours.",
       "hint": "Move the photo with your finger or mouse. Pinch or use the slider to zoom.",
