@@ -37,55 +37,120 @@ const soft = (a, b, x) => {
     return t * t * (3 - 2 * t)
 }
 
+/** Edge-aware smoothing of several planes at once (a recursive filter, in rows and in columns).
+ *  steps: how far every pixel is from the next one, along x and y; a face line is a long way. */
+function flow(planes, w, h, stepX, stepY, sigma) {
+    const n = w * h
+    const vx = new Float32Array(n)
+    const vy = new Float32Array(n)
+    const ROUNDS = 3
+    for (let round = 0; round < ROUNDS; round++) {
+        const s = (sigma * Math.sqrt(3) * 2 ** (ROUNDS - round - 1)) / Math.sqrt(4 ** ROUNDS - 1)
+        const k = -Math.SQRT2 / s
+        for (let i = 0; i < n; i++) {
+            vx[i] = Math.exp(k * stepX[i])
+            vy[i] = Math.exp(k * stepY[i])
+        }
+        for (const p of planes) {
+            for (let y = 0; y < h; y++) {
+                const row = y * w
+                for (let i = row + 1; i < row + w; i++) p[i] += vx[i] * (p[i - 1] - p[i])
+                for (let i = row + w - 2; i >= row; i--) p[i] += vx[i + 1] * (p[i + 1] - p[i])
+            }
+            for (let i = w; i < n; i++) p[i] += vy[i] * (p[i - w] - p[i])
+            for (let i = n - w - 1; i >= 0; i--) p[i] += vy[i + w] * (p[i + w] - p[i])
+        }
+    }
+}
+
 /**
  * Finds what must change: returns pixels where 128 means "leave as it is".
- * The smoothing is a guided filter: small marks go away, strong edges stay.
+ * Skin is only mixed with skin near it, never with hair, clothes or the wall, so no line gets blurred.
  */
 export function skinChange(data, w, h) {
     const n = w * h
-    const light = new Float32Array(n)
-    const parts = [new Float32Array(n), new Float32Array(n), new Float32Array(n)]
+    const size = Math.max(w, h)
+    const Y = new Float32Array(n)
+    const B = new Float32Array(n)
+    const R = new Float32Array(n)
     let skin = new Float32Array(n)
     for (let i = 0; i < n; i++) {
         const r = data[i * 4]
         const g = data[i * 4 + 1]
         const b = data[i * 4 + 2]
         const y = 0.299 * r + 0.587 * g + 0.114 * b
-        light[i] = y / 255
-        parts[0][i] = r / 255
-        parts[1][i] = g / 255
-        parts[2][i] = b / 255
+        Y[i] = y / 255
         // Every skin tone has nearly the same hue; only the lightness differs.
-        const cb = 128 + 0.564 * (b - y)
-        const cr = 128 + 0.713 * (r - y)
-        skin[i] = soft(130, 138, cr) * (1 - soft(172, 182, cr)) * soft(72, 84, cb) * (1 - soft(122, 129, cb)) * soft(22, 48, y)
+        const cb = 0.564 * (b - y)
+        const cr = 0.713 * (r - y)
+        B[i] = cb / 255
+        R[i] = cr / 255
+        skin[i] = soft(4, 12, cr) * (1 - soft(48, 58, cr)) * soft(-60, -48, cb) * (1 - soft(-6, 1, cb)) * soft(20, 44, y)
     }
-    const size = Math.max(w, h)
-    skin = boxBlur(boxBlur(skin, w, h, Math.round(size * 0.003)), w, h, Math.round(size * 0.003))
+    const fine = Math.max(1, Math.round(size * 0.0028))
+    const twice = (p, r) => boxBlur(boxBlur(p, w, h, r), w, h, r)
+    // Only the inside of the skin: its border with hair, clothes and the wall stays sharp
+    skin = twice(skin, fine).map((v) => soft(0.55, 0.95, v))
 
-    const radius = Math.max(3, Math.round(size * 0.011))
-    const eps = 0.0019 // about 4% of contrast: spots are below; eyes, lips and the line of the jaw above
-    const mean = boxBlur(light, w, h, radius)
-    const square = new Float32Array(n)
-    for (let i = 0; i < n; i++) square[i] = light[i] * light[i]
-    const spread = boxBlur(square, w, h, radius)
-    for (let i = 0; i < n; i++) spread[i] = Math.max(0, spread[i] - mean[i] * mean[i])
+    // How light this person's skin is: brown hair has the hue of skin, but it is much darker
+    let sum = 0
+    let count = 0.001
+    for (let i = 0; i < n; i++) {
+        sum += Y[i] * skin[i]
+        count += skin[i]
+    }
+    const usual = sum / count
+    for (let i = 0; i < n; i++) skin[i] *= soft(0.42, 0.62, Y[i] / usual)
+
+    // The face without its small marks: only real lines are left in it
+    const calmY = twice(Y, fine)
+    const calmB = twice(B, fine)
+    const calmR = twice(R, fine)
+    // Eyes, eyebrows and nostrils are darker than the skin around them, lips are redder: they stay as they are
+    const wide = Math.round(size * 0.03)
+    const area = twice(skin, wide)
+    const nearY = twice(Y.map((v, i) => v * skin[i]), wide)
+    const nearR = twice(R.map((v, i) => v * skin[i]), wide)
+    const keep = new Float32Array(n)
+    for (let i = 0; i < n; i++) {
+        const a = Math.max(0.02, area[i])
+        const dark = soft(0.13, 0.27, 1 - calmY[i] / Math.max(0.05, nearY[i] / a))
+        const red = soft(0.03, 0.055, calmR[i] - nearR[i] / a)
+        keep[i] = skin[i] * (1 - dark) * (1 - red)
+    }
+
+    const stepX = new Float32Array(n)
+    const stepY = new Float32Array(n)
+    const sigma = size * 0.01
+    const line = sigma / 0.055 // a difference of 0.055 is a line of the face
+    for (let i = 0; i < n; i++) {
+        const far = (j) => 1 + line * (Math.abs(calmY[i] - calmY[j]) + 1.6 * (Math.abs(calmB[i] - calmB[j]) + Math.abs(calmR[i] - calmR[j])))
+        stepX[i] = i % w ? far(i - 1) : 1e6
+        stepY[i] = i >= w ? far(i - w) : 1e6
+    }
+    const only = (p) => p.map((v, i) => v * keep[i])
+    const y1 = only(Y)
+    const w1 = keep.slice()
+    flow([y1, w1], w, h, stepX, stepY, sigma)
+    // The colour is evened over a larger part of the skin than the light: red patches go, the shape stays
+    const b2 = only(B)
+    const r2 = only(R)
+    const w2 = keep.slice()
+    flow([b2, r2, w2], w, h, stepX, stepY, sigma * 2.4)
 
     const out = new Uint8ClampedArray(n * 4).fill(255)
-    const product = new Float32Array(n)
-    for (let c = 0; c < 3; c++) {
-        const p = parts[c]
-        for (let i = 0; i < n; i++) product[i] = light[i] * p[i]
-        const pMean = boxBlur(p, w, h, radius)
-        const slope = boxBlur(product, w, h, radius)
-        const base = new Float32Array(n)
-        for (let i = 0; i < n; i++) {
-            slope[i] = (slope[i] - mean[i] * pMean[i]) / (spread[i] + eps)
-            base[i] = pMean[i] - slope[i] * mean[i]
-        }
-        const a = boxBlur(slope, w, h, radius)
-        const b = boxBlur(base, w, h, radius)
-        for (let i = 0; i < n; i++) out[i * 4 + c] = 128 + 255 * skin[i] * (a[i] * light[i] + b[i] - p[i])
+    for (let i = 0; i < n; i++) {
+        const k = keep[i] * 255
+        // Small marks go completely; a large difference is the shape of the face, or a hair, and stays
+        const lift = w1[i] > 0.01 ? y1[i] / w1[i] - Y[i] : 0
+        const dy = k * lift * (1 - 0.8 * soft(0.05, 0.13, Math.abs(lift)))
+        const db = w2[i] > 0.01 ? k * (b2[i] / w2[i] - B[i]) : 0
+        const dr = w2[i] > 0.01 ? k * (r2[i] / w2[i] - R[i]) : 0
+        const red = dy + dr / 0.713
+        const blue = dy + db / 0.564
+        out[i * 4] = 128 + red
+        out[i * 4 + 1] = 128 + (dy - 0.299 * red - 0.114 * blue) / 0.587
+        out[i * 4 + 2] = 128 + blue
     }
     return out
 }

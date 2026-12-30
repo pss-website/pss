@@ -28,23 +28,68 @@ export const GRADES = {
 
 const rgba = (hex, alpha) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`
 
-/** Colours the photo that was just drawn. bottom: the line where the photo ends. */
-export function gradePhoto(ctx, grade, bottom) {
+/** Measures the light of a photo: the gains that take away a yellow, red or blue cast, and a little light
+ *  for underexposed photos. Nobody's skin is made paler: a photo only counts as underexposed when even its
+ *  brightest parts are dim, not when the person in it has dark skin. */
+export function lightOf(photo) {
+    const c = document.createElement('canvas')
+    c.width = c.height = 64
+    const ctx = c.getContext('2d', { willReadFrequently: true })
+    ctx.drawImage(photo, 0, 0, 64, 64)
+    const { data } = ctx.getImageData(0, 0, 64, 64)
+    const sum = [0, 0, 0]
+    const grays = []
+    for (let i = 0; i < data.length; i += 4) {
+        for (let k = 0; k < 3; k++) sum[k] += (data[i + k] / 255) ** 5 // the bright parts show the colour of the light
+        grays.push((0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255)
+    }
+    const seen = sum.map((s) => Math.max(0.05, (s / (data.length / 4)) ** 0.2))
+    const grey = 0.299 * seen[0] + 0.587 * seen[1] + 0.114 * seen[2]
+    const bright = grays.sort((a, b) => a - b)[Math.floor(grays.length * 0.97)]
+    const brighter = Math.min(1.14, Math.max(1, 0.66 / Math.max(0.1, bright)))
+    return seen.map((s) => Math.min(1.24, Math.max(0.9, (grey / s) ** 0.42)) * brighter)
+}
+
+/** The same colour in a middle lightness: as soft light it tints a photo without making it lighter or darker. */
+function even(color) {
+    const n = parseInt(color.slice(1), 16)
+    const c = [n >> 16, (n >> 8) & 255, n & 255]
+    const y = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    return `#${c.map((v) => Math.round(Math.min(255, Math.max(0, v + 128 - y))).toString(16).padStart(2, '0')).join('')}`
+}
+
+/** Colours the photo that was just drawn. bottom: the line where the photo ends; light: see lightOf. */
+export function gradePhoto(ctx, grade, bottom, light) {
     if (!grade) return
     const { width: w, height: h } = ctx.canvas
-    const layer = (mode, stops) => {
-        const g = ctx.createLinearGradient(0, 0, 0, bottom)
-        for (const [at, color] of stops) g.addColorStop(at, color)
+    const fill = (mode, style) => {
         ctx.globalCompositeOperation = mode
-        ctx.fillStyle = g
+        ctx.fillStyle = style
         ctx.fillRect(0, 0, w, h)
     }
-    const { light, shade, power, calm } = grade
+    /** A layer that changes from one strength to another without any visible step. */
+    const layer = (mode, color, from, to, start, end) => {
+        const g = ctx.createLinearGradient(0, 0, 0, bottom)
+        for (let i = 0; i <= 12; i++) {
+            const t = i / 12
+            g.addColorStop(start + (end - start) * t, rgba(color, (from + (to - from) * t * t * (3 - 2 * t)).toFixed(4)))
+        }
+        fill(mode, g)
+    }
     ctx.save()
-    if (calm) layer('saturation', [[0, `rgba(128, 128, 128, ${calm})`], [1, `rgba(128, 128, 128, ${calm})`]])
-    layer('soft-light', [[0, rgba(light, power)], [0.55, rgba(light, power * 0.6)], [1, rgba(shade, power * 0.8)]])
-    layer('color', [[0, rgba(light, power * 0.16)], [0.55, rgba(light, power * 0.16)], [1, rgba(shade, power * 0.42)]])
-    layer('multiply', [[0, rgba(shade, 0)], [0.55, rgba(shade, 0)], [1, rgba(shade, power * 0.6)]]) // the foot of the photo sinks into the panel
+    if (light) {
+        const part = (f) => `rgb(${light.map((g) => Math.round(255 * f(g))).join(', ')})`
+        if (light.some((g) => g < 1)) fill('multiply', part((g) => Math.min(1, g)))
+        if (light.some((g) => g > 1)) fill('color-dodge', part((g) => 1 - 1 / Math.max(1, g))) // x / (1 - c): a clean gain
+    }
+    const { light: sun, shade, power, calm } = grade
+    if (calm) fill('saturation', `rgba(128, 128, 128, ${calm * 0.25})`)
+    layer('soft-light', even(sun), power * 0.42, power * 0.2, 0, 1)
+    layer('color', sun, power * 0.1, power * 0.05, 0, 1)
+    // The colour of the panel comes in below the face only
+    layer('soft-light', shade, 0, power * 0.55, 0.6, 1)
+    layer('color', shade, 0, power * 0.34, 0.6, 1)
+    layer('multiply', shade, 0, power * 0.34, 0.72, 1)
     ctx.restore()
 }
 

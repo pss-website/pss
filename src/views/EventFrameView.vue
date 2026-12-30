@@ -109,7 +109,7 @@ import { ArrowLeft, Check, Download, ImageOff, ImagePlus, RefreshCw, Share2, Shi
 import Footer from '@/components/common/Footer.vue'
 import PreviewBanner from '@/components/blog/PreviewBanner.vue'
 import { dateRange, pick } from '@/components/events/events'
-import { gradePhoto } from '@/components/events/frames/grade'
+import { gradePhoto, lightOf } from '@/components/events/frames/grade'
 import { retouch } from '@/components/events/frames/retouch'
 import { FORMATS, drawFrame, isOwnFrame, placePhoto } from '@/components/events/frames'
 import { downloadFile, imageFile } from '@/components/events/ticket'
@@ -151,7 +151,8 @@ const match = ref(true) // the colours of the photo follow the frame
 const START_Y = 0.6 // 1 = top of the photo, 0 = middle
 const view = reactive({ zoom: 1, x: 0, y: START_Y })
 const smooth = shallowRef(null) // the same photo with smooth skin; made a moment after the photo opens
-const skin = ref(60) // how much of it is shown, 0 to 100
+const skin = ref(80) // how much of it is shown, 0 to 100
+let daylight = null // the colour of the light in the photo (see grade.js)
 let retouching = Promise.resolve()
 const size = reactive({ h: W })
 const ratio = computed(() => size.h / W)
@@ -174,7 +175,7 @@ function paint() {
             ctx.drawImage(smooth.value, p.x, p.y, p.w, p.h)
             ctx.globalAlpha = 1
         }
-        if (match.value) gradePhoto(ctx, overlay.value.grade, overlay.value.hole.y + overlay.value.hole.h)
+        if (match.value) gradePhoto(ctx, overlay.value.grade, overlay.value.hole.y + overlay.value.hole.h, daylight)
     }
     if (overlay.value) ctx.drawImage(overlay.value.canvas, 0, 0)
 }
@@ -220,6 +221,7 @@ async function openPhoto(file) {
         // In a tall photo the face is near the top: start there, not in the middle
         Object.assign(view, { zoom: 1, x: 0, y: START_Y })
         smooth.value = null
+        daylight = lightOf(c)
         photo.value = c
         retouching = retouch(c).then((result) => {
             if (photo.value !== c) return // another photo was chosen meanwhile
