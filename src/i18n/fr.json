@@ -688,6 +688,7 @@
       "overview": "Aperçu du poste",
       "type": "Type de contrat",
       "department": "Département",
+      "reports_to": "Rattaché à",
       "location": "Lieu",
       "posted": "Publié le",
       "apply_now": "Postuler maintenant",

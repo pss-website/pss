@@ -289,6 +289,11 @@
                                     <span :class="labelClass">Location</span>
                                     <input v-model="editing.location" maxlength="150" placeholder="e.g. Phnom Penh" :class="inputClass" />
                                 </label>
+                                <label class="block sm:col-span-2">
+                                    <span :class="labelClass">Reporting to</span>
+                                    <input v-model="editing.reports_to" maxlength="100" placeholder="e.g. Finance Manager" :class="inputClass" />
+                                    <span class="text-xs text-slate-400 mt-1 block">Optional. The position this person reports to.</span>
+                                </label>
                                 <label class="block">
                                     <span :class="labelClass">Employment type</span>
                                     <select v-model="editing.employment_type" :class="inputClass">
@@ -322,6 +327,7 @@
                                             @click="editing.photo = ''">Remove</button>
                                     </div>
                                     <p v-if="photoError" class="text-xs text-red-600" role="alert">{{ photoError }}</p>
+                                    <p class="text-xs font-bold text-slate-700">Best size: 1120 × 1260 px (portrait), at least 560 × 630 px</p>
                                     <p class="text-xs text-slate-500 leading-relaxed">Optional. Shown on the picture people see when this job is shared on Facebook or Telegram. PNG, JPG, WEBP or GIF, up to 8 MB. Keep the main person or subject in the middle. The title, location and deadline are added automatically.</p>
                                     <a v-if="sharePreview" :href="sharePreview" target="_blank" rel="noopener"
                                         class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"><ExternalLink class="w-3.5 h-3.5" /> See the saved share picture</a>
@@ -355,7 +361,7 @@
                                 <RichTextEditor v-model="editing.requirements" label="Requirements" as-list
                                     placeholder="Use the bullet list button to list skills, education and experience." :invalid="!!formErrors.requirements" />
                                 <span v-if="formErrors.requirements" class="text-xs text-red-600 mt-1 block">{{ fieldError(formErrors.requirements) }}</span>
-                                <span class="text-xs text-slate-400 mt-1.5 block">Bullet points show as check marks on the website. Tables, links and headings are supported.</span>
+                                <span class="text-xs text-slate-400 mt-1.5 block">To group points, write a heading or a bold line above each list. Press Tab in a list to nest a point under the one above.</span>
                             </div>
                         </fieldset>
                     </div>
@@ -564,13 +570,13 @@ function startEdit(job) {
     photoError.value = ''
     editing.value = job
         ? {
-            id: job.id, title: job.title, department: job.department || '', location: job.location || '',
+            id: job.id, title: job.title, department: job.department || '', location: job.location || '', reports_to: job.reports_to || '',
             employment_type: job.employment_type, summary: job.summary || '', description: job.description || '',
             responsibilities: job.responsibilities || '', requirements: job.requirements || '',
             deadline: job.deadline || '', status: job.status, photo: job.photo || '',
         }
         : {
-            title: '', department: '', location: '', employment_type: 'full_time', summary: '',
+            title: '', department: '', location: '', reports_to: '', employment_type: 'full_time', summary: '',
             description: '', responsibilities: '', requirements: '', deadline: '', status: 'draft', photo: '',
         }
     editingStart.value = JSON.stringify(editing.value)

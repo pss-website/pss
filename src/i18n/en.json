@@ -694,6 +694,7 @@
       "overview": "Job overview",
       "type": "Employment type",
       "department": "Department",
+      "reports_to": "Reporting to",
       "location": "Location",
       "posted": "Posted",
       "apply_now": "Apply now",

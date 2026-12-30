@@ -61,7 +61,7 @@
             <div v-else-if="job" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-8 xl:gap-10 items-start">
                 <!-- ============ Job description ============ -->
                 <div class="space-y-8 min-w-0">
-                    <!-- Same look as the event agenda: a heading per part, points on a line with dots -->
+                    <!-- A heading per part; nested points in clear levels (see jobContent.js) -->
                     <article class="rounded-3xl bg-white border border-slate-200/70 shadow-panel p-6 md:p-9 space-y-10"
                         :aria-label="t('career.detail.job_details')">
                         <section v-for="s in sections" :key="s.id">
@@ -71,8 +71,15 @@
                                 </span>
                                 <span class="text-sm font-black uppercase tracking-widest text-slate-900">{{ s.title }}</span>
                             </h2>
-                            <div class="rich-text job-timeline text-[15px] leading-relaxed text-slate-700 md:ml-1" :class="s.list ? 'is-list' : 'is-text'"
-                                :style="{ '--dot': s.dot, '--ring': s.ring }" v-html="s.html"></div>
+                            <div class="rich-text job-content text-[15px] text-slate-600 md:pl-12" :style="{ '--accent': s.accent }">
+                                <div v-for="(g, i) in s.groups" :key="i" class="job-group">
+                                    <h3 v-if="g.title">
+                                        <span class="job-icon" aria-hidden="true"><component :is="g.icon" class="w-4 h-4" /></span>
+                                        <span class="min-w-0">{{ g.title }}</span>
+                                    </h3>
+                                    <div v-if="g.html" class="job-body" :class="g.title && 'has-title'" v-html="g.html"></div>
+                                </div>
+                            </div>
                         </section>
                     </article>
 
@@ -152,12 +159,13 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
     ArrowLeft, ArrowRight, Briefcase, Building2, CalendarClock, Check, Clock, FileText, GraduationCap,
-    Link as LinkIcon, ListChecks, MapPin, RotateCw, SearchX, Send,
+    Link as LinkIcon, ListChecks, MapPin, RotateCw, SearchX, Send, UserRound,
 } from 'lucide-vue-next'
 import Footer from '@/components/common/Footer.vue'
 import FacebookIcon from '@/components/common/FacebookIcon.vue'
 import ApplyForm from '@/components/career/ApplyForm.vue'
 import { daysLeft, formatDay, formatTimestamp } from '@/components/career/dates'
+import { jobGroups } from '@/components/career/jobContent'
 import { getJob, ApiError } from '@/services/careerApi'
 import { renderRichText } from '@/services/richText'
 import { shareUrlOf } from '@/services/shareUrl'
@@ -175,10 +183,10 @@ const sections = computed(() => {
     const j = job.value
     if (!j) return []
     return [
-        { id: 'about', title: t('career.detail.about_role'), icon: FileText, tone: 'bg-sky-50 text-[#00AEEF]', dot: '#00AEEF', ring: '#bae6fd', html: renderRichText(j.description), list: false },
-        { id: 'resp', title: t('career.detail.responsibilities'), icon: ListChecks, tone: 'bg-orange-50 text-[#F6A240]', dot: '#F6A240', ring: '#fed7aa', html: renderRichText(j.responsibilities, true), list: true },
-        { id: 'req', title: t('career.detail.requirements'), icon: GraduationCap, tone: 'bg-emerald-50 text-emerald-600', dot: '#10b981', ring: '#a7f3d0', html: renderRichText(j.requirements, true), list: true },
-    ].filter((s) => s.html)
+        { id: 'about', title: t('career.detail.about_role'), icon: FileText, tone: 'bg-sky-50 text-[#00AEEF]', accent: '#00AEEF', groups: jobGroups(renderRichText(j.description)) },
+        { id: 'resp', title: t('career.detail.responsibilities'), icon: ListChecks, tone: 'bg-orange-50 text-[#F6A240]', accent: '#F6A240', groups: jobGroups(renderRichText(j.responsibilities, true)) },
+        { id: 'req', title: t('career.detail.requirements'), icon: GraduationCap, tone: 'bg-emerald-50 text-emerald-600', accent: '#10b981', groups: jobGroups(renderRichText(j.requirements, true)) },
+    ].filter((s) => s.groups.length)
 })
 
 // "23 days left to apply" (orange during the last two weeks).
@@ -195,6 +203,7 @@ const overview = computed(() => {
     return [
         { label: t('career.detail.type'), value: t(`career.types.${j.employment_type}`), icon: Briefcase },
         j.department && { label: t('career.detail.department'), value: j.department, icon: Building2 },
+        j.reports_to && { label: t('career.detail.reports_to'), value: j.reports_to, icon: UserRound },
         j.location && { label: t('career.detail.location'), value: j.location, icon: MapPin },
         j.created_at && { label: t('career.detail.posted'), value: formatTimestamp(j.created_at, locale.value), icon: CalendarClock },
     ].filter(Boolean)
@@ -259,92 +268,116 @@ watch(() => route.params.id, (id) => id && load(), { immediate: true })
 </script>
 
 <style scoped>
-/* ----- Timeline (like the event agenda) ----- */
-.job-timeline {
-    --dot: #00aeef;
-    --ring: #bae6fd;
-    --gap: 2.25rem; /* space for the line and the dots */
+/* ----- Job text: groups with a title, then up to three levels of points ----- */
+.job-content {
+    --accent: #00aeef;
+    line-height: 1.7;
 }
-/* Lists: one dot per point, joined by a thin line */
-.job-timeline :deep(ul),
-.job-timeline :deep(ol) {
-    list-style: none;
+/* A group: icon and title, then its points; a thin line between groups */
+.job-group {
     margin: 0;
-    padding-left: 0;
 }
-.job-timeline :deep(ul > li),
-.job-timeline :deep(ol > li) {
+.job-group + .job-group {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #f1f5f9;
+}
+.job-group > h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #0f172a;
+}
+.job-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.625rem;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, #fff);
+}
+.job-body.has-title {
+    margin-top: 0.75rem;
+}
+@media (min-width: 640px) {
+    .job-body.has-title {
+        padding-left: 2.75rem; /* under the title, not the icon */
+    }
+}
+.job-body > :deep(* + *) {
+    margin-top: 0.75rem;
+}
+/* Level 1: small dot in the colour of the section */
+.job-content :deep(ul),
+.job-content :deep(ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.job-body > :deep(* + ul),
+.job-body > :deep(* + ol) {
+    margin-top: 0.75rem;
+}
+.job-content :deep(li) {
     position: relative;
     margin: 0;
-    padding-left: var(--gap);
-    padding-bottom: 1.1rem;
+    padding-left: 1.375rem;
 }
-.job-timeline :deep(ul > li:last-child),
-.job-timeline :deep(ol > li:last-child) {
-    padding-bottom: 0;
+.job-content :deep(li + li) {
+    margin-top: 0.625rem;
 }
-.job-timeline :deep(ul > li)::before,
-.job-timeline :deep(ol > li)::before,
-.job-timeline.is-text::before {
+.job-content :deep(ul > li)::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 0.3em;
-    width: 15px;
-    height: 15px;
+    left: 0.125rem;
+    top: calc(0.85em - 3px); /* middle of the first line */
+    width: 6px;
+    height: 6px;
     border-radius: 9999px;
-    background: var(--dot);
-    border: 3px solid #fff;
-    box-shadow: 0 1px 3px rgb(15 23 42 / 0.18), 0 0 0 1px var(--ring);
-    z-index: 1;
+    background: var(--accent);
 }
-.job-timeline :deep(ul > li:not(:last-child))::after,
-.job-timeline :deep(ol > li:not(:last-child))::after {
-    content: '';
-    position: absolute;
-    left: 7px;
-    top: 0.3em;
-    bottom: -0.3em;
-    width: 1px;
-    background: #e2e8f0;
-}
-/* Points inside a point: small grey dots, no line */
-.job-timeline :deep(li ul),
-.job-timeline :deep(li ol) {
+/* Level 2: ring; level 3 and deeper: dash */
+.job-content :deep(li > ul),
+.job-content :deep(li > ol) {
     margin-top: 0.5rem;
 }
-.job-timeline :deep(li li) {
-    padding-left: 1.25rem;
-    padding-bottom: 0.35rem;
+.job-content :deep(li li + li) {
+    margin-top: 0.375rem;
 }
-.job-timeline :deep(li li)::before {
-    width: 7px;
-    height: 7px;
-    top: 0.65em;
-    left: 0.2rem;
+.job-content :deep(li ul > li)::before {
+    background: #fff;
+    border: 1.5px solid #94a3b8;
+}
+.job-content :deep(li li ul > li)::before {
+    top: 0.85em;
+    height: 1.5px;
+    width: 8px;
     border: 0;
-    box-shadow: none;
-    background: #cbd5e1;
+    border-radius: 0;
+    background: #94a3b8;
 }
-.job-timeline :deep(li li)::after {
-    display: none;
+.job-content :deep(.job-lead) {
+    font-weight: 600;
+    color: #1e293b;
 }
-/* Text (About the role): one dot with a line beside the paragraphs */
-.job-timeline.is-text {
-    position: relative;
-    padding-left: var(--gap);
+/* Numbered lists keep their numbers */
+.job-content :deep(ol) {
+    list-style: decimal;
+    padding-left: 1.375rem;
 }
-.job-timeline.is-text::after {
-    content: '';
-    position: absolute;
-    left: 7px;
-    top: 1.4em;
-    bottom: 0.2em;
-    width: 1px;
-    background: linear-gradient(to bottom, #e2e8f0, transparent);
+.job-content :deep(ol > li) {
+    padding-left: 0.25rem;
 }
-.job-timeline.is-text :deep(p:first-child) {
-    margin-top: 0;
+.job-content :deep(ol > li)::marker {
+    color: #475569;
+    font-weight: 600;
 }
 
 .slide-up-enter-active,

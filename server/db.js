@@ -86,6 +86,7 @@ export function openDatabase(dataDir) {
   // Photo for the job's share picture: file name in data/jobs (empty: the standard photo).
   const jobCols = db.prepare('PRAGMA table_info(jobs)').all().map((c) => c.name)
   if (!jobCols.includes('photo')) db.exec("ALTER TABLE jobs ADD COLUMN photo TEXT NOT NULL DEFAULT ''")
+  if (!jobCols.includes('reports_to')) db.exec("ALTER TABLE jobs ADD COLUMN reports_to TEXT NOT NULL DEFAULT ''")
 
   return db
 }

@@ -55,7 +55,7 @@ app.use(express.json({ limit: '2mb' }))
 
 // ---------- helpers ----------
 
-const PUBLIC_JOB_COLUMNS = `id, title, department, location, employment_type, summary,
+const PUBLIC_JOB_COLUMNS = `id, title, department, location, reports_to, employment_type, summary,
   description, responsibilities, requirements, deadline, created_at, updated_at`
 
 const OPEN_JOB_FILTER = `status = 'published' AND (deadline IS NULL OR deadline >= date('now'))`
@@ -287,9 +287,9 @@ admin.post('/jobs', (req, res) => {
   if (hasErrors(errors)) return res.status(400).json({ error: 'Please check the form', errors })
   const result = db
     .prepare(
-      `INSERT INTO jobs (title, department, location, employment_type, summary, description,
+      `INSERT INTO jobs (title, department, location, reports_to, employment_type, summary, description,
          responsibilities, requirements, deadline, status, photo)
-       VALUES (@title, @department, @location, @employment_type, @summary, @description,
+       VALUES (@title, @department, @location, @reports_to, @employment_type, @summary, @description,
          @responsibilities, @requirements, @deadline, @status, @photo)`,
     )
     .run({ ...job, photo: jobPhoto(req.body?.photo) })
@@ -304,7 +304,7 @@ admin.put('/jobs/:id', (req, res) => {
   const existing = db.prepare('SELECT photo FROM jobs WHERE id = ?').get(id)
   const result = db
     .prepare(
-      `UPDATE jobs SET title = @title, department = @department, location = @location,
+      `UPDATE jobs SET title = @title, department = @department, location = @location, reports_to = @reports_to,
          employment_type = @employment_type, summary = @summary, description = @description,
          responsibilities = @responsibilities, requirements = @requirements, deadline = @deadline,
          status = @status, photo = @photo, updated_at = datetime('now')

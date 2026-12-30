@@ -39,6 +39,7 @@ export function parseJob(body) {
     title: text(body, 'title', { max: 150, required: true }, errors),
     department: text(body, 'department', { max: 100 }, errors),
     location: text(body, 'location', { max: 150 }, errors),
+    reports_to: text(body, 'reports_to', { max: 100 }, errors), // e.g. "Finance Manager"
     employment_type: oneOf(body, 'employment_type', EMPLOYMENT_TYPES, 'full_time', errors),
     summary: text(body, 'summary', { max: 500 }, errors),
     // Formatted text (HTML from the admin editor), cleaned before saving.
