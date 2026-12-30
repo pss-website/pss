@@ -16,6 +16,10 @@ import buildingUrl from '@/assets/images/frames/building.webp'
 import towerUrl from '@/assets/images/frames/tower.webp'
 import deskUrl from '@/assets/images/frames/desk.webp'
 import capUrl from '@/assets/images/frames/cap.webp'
+import pinesUrl from '@/assets/images/frames/winter-trees.webp'
+import forestUrl from '@/assets/images/frames/winter-forest.webp'
+import snowUrl from '@/assets/images/frames/snow.webp'
+import waveUrl from '@/assets/images/frames/sea-wave.webp'
 import riceFieldUrl from '@/assets/images/frames/rice-field.webp'
 import riceEarsUrl from '@/assets/images/frames/rice-ears.webp'
 import harvestFieldUrl from '@/assets/images/frames/harvest-field.webp'
@@ -31,6 +35,8 @@ const PICTURES = {
     career: { tower: towerUrl },
     workshop: { desk: deskUrl },
     ceremony: { cap: capUrl },
+    winter: { pines: pinesUrl, forest: forestUrl, snow: snowUrl },
+    sea: { wave: waveUrl, bay: THEMES.sea.photo },
     rice: { field: riceFieldUrl, ears: riceEarsUrl },
     harvest: { field: harvestFieldUrl, ears: harvestEarsUrl },
 }
@@ -199,6 +205,21 @@ function bokeh(ctx, x, y, w, h, n) {
         g.addColorStop(0.85, `rgba(255, 214, 130, ${alpha * 1.3})`)
         g.addColorStop(1, 'rgba(255, 214, 130, 0)')
         circle(ctx, cx, cy, r, g)
+    }
+}
+
+/** Snow falling at the sides: a few large flakes close to us, out of focus, and many small ones. */
+function snowfall(ctx, top) {
+    for (let i = 0; i < 170; i++) {
+        const x = i % 2 ? rnd(i, 21) ** 1.4 * 270 : W - rnd(i, 21) ** 1.4 * 270
+        const y = BAR + rnd(i, 22) * (top - BAR + 60)
+        const r = i % 14 ? 2.5 + rnd(i, 23) * 5 : 11 + rnd(i, 23) * 12
+        const alpha = r > 10 ? 0.5 : 0.95
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+        g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`)
+        g.addColorStop(r > 10 ? 0.6 : 0.45, `rgba(255, 255, 255, ${alpha * 0.8})`)
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)')
+        circle(ctx, x, y, r, g)
     }
 }
 
@@ -745,6 +766,71 @@ const PAINT = {
         return top + 50
     },
 
+    // Snowy pines on both sides, and fresh snow under the words
+    winter(ctx, a, t, H) {
+        const text = caption(ctx, a, t, { color: '#12304f', soft: '#2f5378', pill: '#1f5f99', pillInk: '#ffffff' })
+        const top = H - text.height - 96
+        const tall = Math.min(400, (top - BAR) * 0.48)
+        if (a.pines) ctx.drawImage(a.pines, -62, top + 22 - tall, W + 170, tall) // wider than the frame: the middle stays free
+        const drift = (dy) => {
+            ctx.beginPath()
+            ctx.moveTo(0, top - 6 + dy)
+            ctx.bezierCurveTo(W * 0.22, top - 40 + dy, W * 0.38, top + 44 + dy, W * 0.6, top + 22 + dy)
+            ctx.bezierCurveTo(W * 0.78, top + 4 + dy, W * 0.88, top - 30 + dy, W, top - 14 + dy)
+            ctx.lineTo(W, H)
+            ctx.lineTo(0, H)
+            ctx.closePath()
+        }
+        shadowed(ctx, 'rgba(20, 45, 80, 0.55)', 26, -6, () => { drift(0); ctx.fillStyle = '#ffffff'; ctx.fill() })
+        ctx.save()
+        drift(3)
+        ctx.clip()
+        if (a.snow) cover(ctx, a.snow, 0, top - 40, W, H - top + 40, [0.5, 0])
+        const light = ctx.createLinearGradient(0, top - 20, 0, H)
+        light.addColorStop(0, 'rgba(255, 255, 255, 0.95)')
+        light.addColorStop(0.3, 'rgba(255, 255, 255, 0.5)')
+        light.addColorStop(1, 'rgba(226, 239, 252, 0.35)')
+        ctx.fillStyle = light
+        ctx.fillRect(0, top - 40, W, H - top + 40)
+        ctx.restore()
+        snowfall(ctx, top)
+        header(ctx, a, '#7fb6e6', { back: photoStrip(a.forest, 0.75, '#1b3a5c', 0.7), ink: '#12304f' })
+        text.draw(top + 58)
+        return top + 30
+    },
+
+    // A real wave, seen from above, washing up over the photo
+    sea(ctx, a, t, H) {
+        const text = caption(ctx, a, t, { color: '#ffffff', soft: 'rgba(255, 255, 255, 0.92)', pill: '#ffffff', pillInk: '#07506a' })
+        const words = H - text.height - 48
+        const top = words - 196
+        const deep = ctx.createLinearGradient(0, words, 0, H)
+        deep.addColorStop(0, '#0e7f98')
+        deep.addColorStop(1, '#053a52')
+        ctx.fillStyle = deep
+        ctx.fillRect(0, a.wave ? words + 20 : top + 120, W, H)
+        if (a.wave) {
+            const h = W * (a.wave.height / a.wave.width)
+            const under = newCanvas() // the colour below the wave, only where there is water
+            under.height = H
+            const u = under.getContext('2d')
+            u.drawImage(a.wave, 0, top, W, h)
+            u.globalCompositeOperation = 'destination-over'
+            u.fillStyle = '#0e7f98'
+            u.fillRect(0, top + 170, W, H)
+            shadowed(ctx, 'rgba(3, 50, 70, 0.5)', 22, -4, () => ctx.drawImage(under, 0, 0))
+        }
+        const calm = ctx.createLinearGradient(0, words - 60, 0, H)
+        calm.addColorStop(0, 'rgba(5, 62, 84, 0)')
+        calm.addColorStop(0.32, 'rgba(5, 62, 84, 0.7)')
+        calm.addColorStop(1, 'rgba(4, 42, 62, 0.92)')
+        ctx.fillStyle = calm
+        ctx.fillRect(0, words - 60, W, H - words + 60)
+        header(ctx, a, '#6fe0ea', { back: photoStrip(a.bay, 0.62, '#064a66', 0.6), ink: '#07364a' })
+        text.draw(words)
+        return top + 130
+    },
+
     // Green rice before the harvest: field and palms behind, ears of rice in front
     rice: (ctx, a, t, H) => realField(ctx, a, t, H, { horizon: 0.4954, near: 190, shade: '10, 44, 18', accent: '#d6ec7a', ink: '#17380f', strip: 0.42 }),
     // Golden fields in the morning mist, with a farmer and a water buffalo
@@ -804,46 +890,8 @@ const TOPS = {
         }
         for (const [angle, l] of [[0.1, 300], [0.5, 280], [0.95, 240]]) frond(ctx, -6, 10, l, angle, 1, '#2f8f5b')
     },
-    winter(ctx, H, top) {
-        for (let i = 0; i < 150; i++) {
-            const x = rnd(i, 1) * W
-            const y = rnd(i, 2) * top
-            if (x > 230 && x < W - 230) continue
-            circle(ctx, x, y, 3 + rnd(i, 3) * 6, `rgba(255, 255, 255, ${0.6 + rnd(i, 4) * 0.4})`)
-        }
-        for (const [x, y, r] of [[104, 150, 62], [W - 104, 150, 62], [176, 268, 32], [W - 176, 268, 32]]) {
-            ctx.strokeStyle = '#ffffff'
-            ctx.lineCap = 'round'
-            ctx.lineWidth = r * 0.09
-            for (let i = 0; i < 6; i++) {
-                shadowed(ctx, 'rgba(30, 70, 120, 0.5)', 6, 1, () => at(ctx, x, y, () => {
-                    ctx.beginPath()
-                    ctx.moveTo(0, 0)
-                    ctx.lineTo(0, -r)
-                    for (const d of [0.45, 0.72]) for (const s of [-1, 1]) {
-                        ctx.moveTo(0, -r * d)
-                        ctx.lineTo(s * r * 0.24, -r * (d + 0.2))
-                    }
-                    ctx.stroke()
-                }, (i * Math.PI) / 3))
-            }
-        }
-    },
     sky(ctx) {
         for (const s of [-1, 1]) for (const [dx, y, r] of [[0, 40, 110], [110, 20, 80], [20, 150, 70], [190, 10, 56]]) circle(ctx, CX + s * (CX - dx), y, r, 'rgba(255, 255, 255, 0.93)')
-    },
-    sea(ctx, H, top) {
-        for (let i = 0; i < 34; i++) {
-            const left = i % 2
-            const r = 6 + rnd(i, 1) * 22
-            const x = left ? 34 + rnd(i, 2) * 110 : W - 34 - rnd(i, 2) * 110
-            const y = 60 + rnd(i, 3) * (top - 140)
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
-            ctx.lineWidth = 3
-            circle(ctx, x, y, r, 'rgba(142, 225, 232, 0.35)')
-            ctx.stroke()
-            circle(ctx, x - r * 0.35, y - r * 0.35, r * 0.18, '#ffffff')
-        }
     },
     mountain: birds,
 }
@@ -863,7 +911,7 @@ function birds(ctx) {
 }
 
 /** Which slice of the landscape is behind the logos: 0 = top, 1 = bottom. */
-const STRIP = { sunset: 0.62, mountain: 0.45, sky: 0.5, summer: 0.4, winter: 0.45, sea: 0.5 }
+const STRIP = { sunset: 0.62, mountain: 0.45, sky: 0.5, summer: 0.4 }
 
 function landscape(theme) {
     return (ctx, a, t, H) => {

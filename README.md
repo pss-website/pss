@@ -439,7 +439,9 @@ Good to know:
   Pictures (all CC0): Royal Palace by Maulik Vora (WordPress Photos), frangipani by alexei_tm
   (iNaturalist), graduation cap (rawpixel), and from StockSnap: fireworks by Travel Photographer and
   Aaron Burden, glass tower by The Building Envelope, building by Oliver Cole, desk by Negative Space;
-  rice ears by leaf0605 and gerardgaya (iNaturalist). The two rice fields are the ticket photos.
+  rice ears by leaf0605 and gerardgaya (iNaturalist).
+  Snowy pines by Tyson Dudley, snow and forest by Patrick Hendry (Unsplash, on Wikimedia Commons);
+  the wave is the summer photo. The two rice fields are the ticket photos.
 - **Check-in at the door:** in **Registrations**, the **Door volunteers** strip shows the
   event's 6-digit PIN. **Copy link and PIN** and send it to the volunteers; they open the link
   (`/checkin/<event>`) on a phone, enter the PIN and check people in four ways:
