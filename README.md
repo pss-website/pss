@@ -419,7 +419,8 @@ Good to know:
 - **Registrations:** free, and accepted straight away while seats are left. Each person gets a
   6-character code and a QR code to show at the entrance; **Save ticket** saves them as an
   image for the phone's photos. Choose the **Ticket design** of each event in **Registration**: Khmer
-  Empire, Modern, Career fair, Workshop, Ceremony, or a landscape: Sunset, Mountain, Sky, Summer,
+  Empire, Modern, Career fair, Workshop, Ceremony, technology (Code, iPhone app, Android app, AI and robots,
+  Cyber security; with the pictures of the photo frames), or a landscape: Sunset, Mountain, Sky, Summer,
   Winter, Sea, Rice field, Golden rice (drawn in `src/components/events/tickets`; to add
   one, also add its id to `TICKET_STYLES` in `src/components/events/ticket.js` and `server/events.js`).
   The Angkor Wat photo (Balon Greyjoy, public domain) and Apsara photo (LayannAlkasaji, CC0) are from
