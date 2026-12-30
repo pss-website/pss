@@ -444,8 +444,9 @@ Good to know:
   DOC or DOCX, up to 5 MB), and can add up to 5 certificates (PDF, JPG or PNG, up to 5 MB each).
   Everyone applies with the form: the Careers pages no longer offer applying by email.
 - **Sharing on Facebook, Telegram, WhatsApp, etc.:** a shared job, news post or event shows a
-  picture (1200 x 630) made automatically from its title, date, place and cover photo. Jobs use a
-  standard photo (`server/assets/photo.jpg`). Shared from the Khmer or French site, the preview is
+  picture (1200 x 630) made automatically from its title, date, place and cover photo. For a
+  job, upload the photo in the job editor (**Photo for sharing**); without one it uses the standard
+  photo (`server/assets/photo.jpg`). Shared from the Khmer or French site, the preview is
   in that language. These services remember old previews: to refresh one, paste the link in
   Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/) and click **Scrape
   Again**, or send it to **@WebpageBot** in Telegram.
@@ -524,7 +525,7 @@ docker compose down -v               # remove it again, with its test data
 
 | Docker volume      | Contents                                                                 |
 | ------------------ | ------------------------------------------------------------------------ |
-| `pss-data`         | `pss.db` (database), `uploads/` (CVs and certificates), `media/` (replaced images and PDFs), `blog/` (blog images), `events/` (event images), `.env` (optional settings) |
+| `pss-data`         | `pss.db` (database), `uploads/` (CVs and certificates), `media/` (replaced images and PDFs), `blog/` (blog images), `events/` (event images), `jobs/` (job photos), `.env` (optional settings) |
 | `pss-caddy-data`   | Caddy working files (nothing to back up)                                 |
 | `pss-caddy-config` | Caddy runtime settings                                                   |
 

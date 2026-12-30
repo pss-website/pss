@@ -304,6 +304,31 @@
                             </div>
                         </fieldset>
 
+                        <!-- Photo for the share picture -->
+                        <fieldset>
+                            <legend class="text-sm font-black text-slate-900 mb-3">Photo for sharing</legend>
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div class="w-full sm:w-44 aspect-square sm:aspect-[8/9] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0">
+                                    <img v-if="editing.photo" :src="jobPhotoUrl(editing.photo)" alt="Photo for sharing" class="w-full h-full object-cover" />
+                                    <span v-else class="px-4 text-center text-xs text-slate-500">Standard PSS photo</span>
+                                </div>
+                                <div class="space-y-3 min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label :class="[ghostBtn, 'inline-flex items-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-primary/40', photoBusy && 'opacity-60 pointer-events-none']">
+                                            <Upload class="w-4 h-4" /> {{ photoBusy ? 'Uploading...' : editing.photo ? 'Replace' : 'Upload photo' }}
+                                            <input type="file" class="sr-only" accept=".png,.jpg,.jpeg,.webp,.gif" :disabled="photoBusy" @change="onPhoto" />
+                                        </label>
+                                        <button v-if="editing.photo" type="button" class="px-3 py-2 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition"
+                                            @click="editing.photo = ''">Remove</button>
+                                    </div>
+                                    <p v-if="photoError" class="text-xs text-red-600" role="alert">{{ photoError }}</p>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Optional. Shown on the picture people see when this job is shared on Facebook or Telegram. PNG, JPG, WEBP or GIF, up to 8 MB. The title, location and deadline are added automatically.</p>
+                                    <a v-if="sharePreview" :href="sharePreview" target="_blank" rel="noopener"
+                                        class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"><ExternalLink class="w-3.5 h-3.5" /> See the saved share picture</a>
+                                </div>
+                            </div>
+                        </fieldset>
+
                         <!-- Description -->
                         <fieldset class="space-y-4">
                             <legend class="text-sm font-black text-slate-900 mb-3">Description</legend>
@@ -337,7 +362,7 @@
 
                     <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-100 bg-slate-50/60">
                         <button type="button" :class="ghostBtn" @click="cancelEdit()">Cancel</button>
-                        <button type="submit" :disabled="busy" :class="secondaryBtn">
+                        <button type="submit" :disabled="busy || photoBusy" :class="secondaryBtn">
                             {{ busy ? 'Saving...' : editing.id ? 'Save changes' : editing.status === 'published' ? 'Publish job' : 'Create job' }}
                         </button>
                     </div>
@@ -351,9 +376,9 @@
 import { computed, nextTick, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import {
     Briefcase, Building2, CalendarDays, Clock, Download, ExternalLink, FileEdit, Inbox, Mail, MapPin, Pencil, Phone,
-    Plus, Search, Sparkles, Trash2, Users, X,
+    Plus, Search, Sparkles, Trash2, Upload, Users, X,
 } from 'lucide-vue-next'
-import { admin, ApiError } from '@/services/careerApi'
+import { admin, ApiError, jobPhotoUrl, jobShareImageUrl } from '@/services/careerApi'
 import { adminToken as token, signOut, checkSession } from '@/services/adminAuth'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
 import AdminMessagesLink from '@/components/admin/AdminMessagesLink.vue'
@@ -507,18 +532,46 @@ async function loadJobs() {
     jobs.value = await run(() => admin.listJobs(token.value))
 }
 
+// ----- photo for the share picture -----
+const photoBusy = ref(false)
+const photoError = ref('')
+// The picture exists only while the job is open on the website.
+const sharePreview = computed(() => {
+    const job = jobs.value.find((j) => j.id === editing.value?.id)
+    return job && job.status === 'published' && !isExpired(job) ? jobShareImageUrl(job) : ''
+})
+
+async function onPhoto(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    photoError.value = !/\.(png|jpe?g|webp|gif)$/i.test(file.name) ? 'Choose a PNG, JPG, WEBP or GIF photo.'
+        : file.size > 8 * 1024 * 1024 ? 'The photo must be 8 MB or smaller.' : ''
+    if (photoError.value) return
+    const target = editing.value // the job may be closed, or another one opened, during the upload
+    photoBusy.value = true
+    try {
+        target.photo = await run(() => admin.uploadPhoto(token.value, file))
+    } catch (err) {
+        if (editing.value === target) photoError.value = err.message
+    } finally {
+        photoBusy.value = false
+    }
+}
+
 function startEdit(job) {
     formErrors.value = {}
+    photoError.value = ''
     editing.value = job
         ? {
             id: job.id, title: job.title, department: job.department || '', location: job.location || '',
             employment_type: job.employment_type, summary: job.summary || '', description: job.description || '',
             responsibilities: job.responsibilities || '', requirements: job.requirements || '',
-            deadline: job.deadline || '', status: job.status,
+            deadline: job.deadline || '', status: job.status, photo: job.photo || '',
         }
         : {
             title: '', department: '', location: '', employment_type: 'full_time', summary: '',
-            description: '', responsibilities: '', requirements: '', deadline: '', status: 'draft',
+            description: '', responsibilities: '', requirements: '', deadline: '', status: 'draft', photo: '',
         }
     editingStart.value = JSON.stringify(editing.value)
     if (!job) nextTick(() => titleInput.value?.focus())

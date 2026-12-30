@@ -83,6 +83,10 @@ export function openDatabase(dataDir) {
   // Certificates: JSON array of { file, name } (file is in data/uploads, name is the original name).
   if (!cols.includes('certificates')) db.exec("ALTER TABLE applications ADD COLUMN certificates TEXT NOT NULL DEFAULT '[]'")
 
+  // Photo for the job's share picture: file name in data/jobs (empty: the standard photo).
+  const jobCols = db.prepare('PRAGMA table_info(jobs)').all().map((c) => c.name)
+  if (!jobCols.includes('photo')) db.exec("ALTER TABLE jobs ADD COLUMN photo TEXT NOT NULL DEFAULT ''")
+
   return db
 }
 

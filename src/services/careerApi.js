@@ -1,5 +1,5 @@
 // API client for the Career backend (see server/).
-import { request } from './api'
+import { API_URL, request } from './api'
 
 export { ApiError } from './api'
 
@@ -10,6 +10,10 @@ export const getJob = (id) => request(`/jobs/${id}`).then((d) => d.job)
 export const applyToJob = (id, formData) =>
   request(`/jobs/${id}/applications`, { method: 'POST', body: formData })
 
+// Address of a job's photo, and of the picture shown when the job is shared (see server/share.js).
+export const jobPhotoUrl = (file) => `${API_URL}/jobs/images/${file}`
+export const jobShareImageUrl = (job) => `${API_URL}/share/image/careers/${job.id}.jpg?t=${encodeURIComponent(job.updated_at)}`
+
 // ---------- admin ----------
 
 export const admin = {
@@ -19,6 +23,11 @@ export const admin = {
   updateJob: (token, id, job) =>
     request(`/admin/jobs/${id}`, { token, method: 'PUT', json: job }).then((d) => d.job),
   deleteJob: (token, id) => request(`/admin/jobs/${id}`, { token, method: 'DELETE' }),
+  uploadPhoto: (token, file) => {
+    const body = new FormData()
+    body.append('file', file)
+    return request('/admin/jobs/images', { token, method: 'POST', body }).then((d) => d.file)
+  },
   listApplications: (token, jobId) =>
     request(`/admin/applications${jobId ? `?job_id=${jobId}` : ''}`, { token }).then((d) => d.applications),
   setApplicationStatus: (token, id, status) =>

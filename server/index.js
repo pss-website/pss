@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { openDatabase } from './db.js'
-import { contentRoutes } from './content.js'
+import { contentRoutes, hasSignature, IMAGE_EXTS } from './content.js'
 import { createAuth } from './auth.js'
 import { blogRoutes } from './blog.js'
 import { eventRoutes } from './events.js'
@@ -34,12 +34,14 @@ try {
 const PORT = Number(process.env.PORT) || 3000
 const DATA_DIR = path.resolve(__dirname, process.env.DATA_DIR || 'data')
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
+const JOB_PHOTO_DIR = path.join(DATA_DIR, 'jobs')
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:5173')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean)
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
+fs.mkdirSync(JOB_PHOTO_DIR, { recursive: true })
 const db = openDatabase(DATA_DIR)
 
 const app = express()
@@ -155,6 +157,38 @@ function removeApplicationFiles(row) {
   parseCertificates(row.certificates).forEach((c) => removeFile(c.file))
 }
 
+// ---------- job photos (for the share picture, see share.js) ----------
+
+const uploadPhoto = multer({
+  storage: multer.diskStorage({
+    destination: JOB_PHOTO_DIR,
+    filename: (_req, file, cb) =>
+      cb(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
+  }),
+  limits: { fileSize: 8 * 1024 * 1024, files: 1, fields: 2 },
+  fileFilter: (_req, file, cb) => {
+    const ok = IMAGE_EXTS.includes(path.extname(file.originalname).toLowerCase())
+    cb(ok ? null : new Error(`The photo must be: ${IMAGE_EXTS.join(', ')}`), ok)
+  },
+})
+
+/** The photo to save: an uploaded file, '' for none; the current one when the form doesn't send it. */
+function jobPhoto(value, current = '') {
+  if (value === undefined) return current
+  const name = typeof value === 'string' ? path.basename(value) : ''
+  return /^[a-f0-9-]+\.[a-z]+$/.test(name) && fs.existsSync(path.join(JOB_PHOTO_DIR, name)) ? name : ''
+}
+
+// Deletes photos no job uses. Ones younger than a day are kept: the job may still be being written.
+function removeUnusedPhotos() {
+  const used = new Set(db.prepare("SELECT photo FROM jobs WHERE photo != ''").all().map((r) => r.photo))
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000
+  for (const name of fs.readdirSync(JOB_PHOTO_DIR)) {
+    const file = path.join(JOB_PHOTO_DIR, name)
+    if (!used.has(name) && fs.statSync(file).mtimeMs < cutoff) fs.rm(file, { force: true }, () => {})
+  }
+}
+
 // ---------- public routes ----------
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))
@@ -165,6 +199,12 @@ app.get('/api/jobs', (_req, res) => {
     .all()
   res.json({ jobs })
 })
+
+// Photos have random, never-reused names, so they can be cached forever.
+app.use('/api/jobs/images', express.static(JOB_PHOTO_DIR, {
+  immutable: true, maxAge: '365d', index: false,
+  setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
+}))
 
 app.get('/api/jobs/:id', (req, res) => {
   const id = parseId(req.params.id)
@@ -227,17 +267,33 @@ admin.get('/jobs', (_req, res) => {
   res.json({ jobs })
 })
 
+// Photo upload. Returns the file name to save with the job.
+admin.post('/jobs/images', (req, res) => {
+  uploadPhoto.single('file')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'The photo must be 8 MB or smaller.' : err.message })
+    }
+    if (!req.file) return res.status(400).json({ error: 'Choose a photo.' })
+    if (!hasSignature(req.file.path, path.extname(req.file.filename))) {
+      fs.rm(req.file.path, { force: true }, () => {})
+      return res.status(400).json({ error: 'The file is not a valid image.' })
+    }
+    res.status(201).json({ file: req.file.filename })
+  })
+})
+
 admin.post('/jobs', (req, res) => {
   const { job, errors } = parseJob(req.body)
   if (hasErrors(errors)) return res.status(400).json({ error: 'Please check the form', errors })
   const result = db
     .prepare(
       `INSERT INTO jobs (title, department, location, employment_type, summary, description,
-         responsibilities, requirements, deadline, status)
+         responsibilities, requirements, deadline, status, photo)
        VALUES (@title, @department, @location, @employment_type, @summary, @description,
-         @responsibilities, @requirements, @deadline, @status)`,
+         @responsibilities, @requirements, @deadline, @status, @photo)`,
     )
-    .run(job)
+    .run({ ...job, photo: jobPhoto(req.body?.photo) })
+  removeUnusedPhotos()
   res.status(201).json({ job: db.prepare('SELECT * FROM jobs WHERE id = ?').get(result.lastInsertRowid) })
 })
 
@@ -245,16 +301,18 @@ admin.put('/jobs/:id', (req, res) => {
   const id = parseId(req.params.id)
   const { job, errors } = parseJob(req.body)
   if (hasErrors(errors)) return res.status(400).json({ error: 'Please check the form', errors })
+  const existing = db.prepare('SELECT photo FROM jobs WHERE id = ?').get(id)
   const result = db
     .prepare(
       `UPDATE jobs SET title = @title, department = @department, location = @location,
          employment_type = @employment_type, summary = @summary, description = @description,
          responsibilities = @responsibilities, requirements = @requirements, deadline = @deadline,
-         status = @status, updated_at = datetime('now')
+         status = @status, photo = @photo, updated_at = datetime('now')
        WHERE id = @id`,
     )
-    .run({ ...job, id })
+    .run({ ...job, id, photo: jobPhoto(req.body?.photo, existing?.photo) })
   if (!result.changes) return res.status(404).json({ error: 'Job not found' })
+  removeUnusedPhotos()
   res.json({ job: db.prepare('SELECT * FROM jobs WHERE id = ?').get(id) })
 })
 
@@ -264,6 +322,7 @@ admin.delete('/jobs/:id', (req, res) => {
   const result = db.prepare('DELETE FROM jobs WHERE id = ?').run(id)
   if (!result.changes) return res.status(404).json({ error: 'Job not found' })
   files.forEach(removeApplicationFiles)
+  removeUnusedPhotos()
   res.status(204).end()
 })
 
@@ -329,7 +388,7 @@ app.use('/api', checkin.router)
 app.use('/api', messageRoutes({ db, requireAdmin }))
 // Previews of links shared on Facebook, Telegram, etc. (see share.js).
 app.use('/api', shareRoutes({
-  db, openJobFilter: OPEN_JOB_FILTER, blogDir: path.join(DATA_DIR, 'blog'), eventsDir: path.join(DATA_DIR, 'events'),
+  db, openJobFilter: OPEN_JOB_FILTER, jobsDir: JOB_PHOTO_DIR, blogDir: path.join(DATA_DIR, 'blog'), eventsDir: path.join(DATA_DIR, 'events'),
 }))
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))

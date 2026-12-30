@@ -164,7 +164,7 @@ async function drawCard(card) {
 
 // ---------- routes ----------
 
-export function shareRoutes({ db, openJobFilter, blogDir, eventsDir }) {
+export function shareRoutes({ db, openJobFilter, jobsDir, blogDir, eventsDir }) {
   const router = express.Router()
 
   /** What to show for a job, post, event or general page; null when it is not public. */
@@ -177,6 +177,7 @@ export function shareRoutes({ db, openJobFilter, blogDir, eventsDir }) {
       return job ? {
         label: t.hiring, title: clean(job.title), description: clean(job.summary) || t.careers[2], url: `/careers/${job.id}`,
         lines: [[t.types[job.employment_type], clean(job.department)].filter(Boolean).join(' · '), clean(job.location), job.deadline && `${t.before} ${day(job.deadline, lang)}`].filter(Boolean),
+        photo: job.photo && path.join(jobsDir, path.basename(job.photo)),
       } : null
     }
     if (kind === 'blog' && id) {
