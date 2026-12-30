@@ -9,7 +9,7 @@
             <h3 class="text-2xl sm:text-3xl font-black text-slate-900">{{ t(done.status === 'waitlist' ? 'events.register.done_waitlist_title' : 'events.register.done_title') }}</h3>
             <p class="mt-2 text-slate-600 max-w-md mx-auto leading-relaxed">{{ t(done.status === 'waitlist' ? 'events.register.done_waitlist_text' : 'events.register.done_text') }}</p>
 
-            <div class="mt-8 mx-auto max-w-lg text-left rounded-3xl bg-white border border-slate-200 shadow-panel overflow-hidden flex flex-col sm:flex-row">
+            <div class="mt-8 mx-auto max-w-2xl text-left rounded-3xl bg-white border border-slate-200 shadow-panel overflow-hidden flex flex-col sm:flex-row">
                 <div class="flex-1 min-w-0 p-6">
                     <p class="font-black text-slate-900 leading-snug line-clamp-2">{{ eventTitle }}</p>
                     <ul class="mt-4 space-y-2 text-sm text-slate-600">
@@ -18,8 +18,8 @@
                         <li v-if="done.name" class="flex items-center gap-2"><User class="w-4 h-4 text-slate-400 flex-shrink-0" /><span class="truncate font-semibold text-slate-800">{{ done.name }}</span></li>
                     </ul>
                 </div>
-                <div class="relative sm:w-52 flex flex-col items-center justify-center gap-2 p-6 bg-slate-900 text-white border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-slate-300">
-                    <div class="w-32 h-32 rounded-2xl bg-white p-2 shadow-card">
+                <div class="relative sm:w-72 flex flex-col items-center justify-center gap-2 p-6 bg-slate-900 text-white border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-slate-300">
+                    <div class="w-60 h-60 rounded-2xl bg-white p-2 shadow-card">
                         <img v-if="qr" :src="qr" :alt="`QR ${done.code}`" class="w-full h-full" />
                     </div>
                     <span class="text-[10px] font-black uppercase tracking-widest text-white/60 mt-1">{{ t('events.register.code') }}</span>
@@ -375,13 +375,13 @@ const done = ref(readDone())
 
 // The ticket: QR code on the page, and a picture to save on the phone.
 const qr = ref('')
-watch(() => done.value?.code, async (code) => { qr.value = code ? await qrImage(code, 256) : '' }, { immediate: true })
+watch(() => done.value?.code, async (code) => { qr.value = code ? await qrImage(code, 480) : '' }, { immediate: true })
 const saving = ref(false)
 async function downloadTicket() {
     saving.value = true
     try {
-        await saveTicket(done.value.code, {
-            label: t(done.value.status === 'waitlist' ? 'events.register.waitlist_title' : 'events.register.ticket'),
+        await saveTicket(props.event.ticketStyle, done.value.code, {
+            label: t(done.value.status === 'waitlist' ? 'events.register.done_waitlist_title' : 'events.register.ticket'),
             title: eventTitle.value,
             date: dateRange(props.event, locale.value),
             place: props.event.location,

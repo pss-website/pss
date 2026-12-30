@@ -28,6 +28,9 @@ const MAX_FIELD = { name: 120, phone: 40, email: 200, organisation: 150, positio
 export const GENDERS = ['male', 'female', 'other']
 export const REG_STATUSES = ['registered', 'waitlist', 'cancelled']
 
+// Ticket designs an event can use; the drawings are in src/components/events/tickets.
+const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony']
+
 export function ensureEventTables(db) {
   ensureBlogTables(db) // events use the blog's categories as their topic
   db.exec(`
@@ -84,6 +87,7 @@ export function ensureEventTables(db) {
   // PIN for volunteers at the door: they can check people in, nothing else.
   const eventCols = db.prepare('PRAGMA table_info(events)').all().map((c) => c.name)
   if (!eventCols.includes('checkin_pin')) db.exec("ALTER TABLE events ADD COLUMN checkin_pin TEXT NOT NULL DEFAULT ''")
+  if (!eventCols.includes('ticket_style')) db.exec("ALTER TABLE events ADD COLUMN ticket_style TEXT NOT NULL DEFAULT 'khmer'")
 }
 
 export const eventsEnabled = (db) => getSetting(db, 'blog_enabled', '0') === '1' // one switch with the blog
@@ -154,6 +158,7 @@ function eventJson(db, row, { full = false, admin = false } = {}) {
     title: {},
     summary: {},
     registration: registrationOf(row, counts),
+    ticketStyle: row.ticket_style,
     agendaCount: parseJson(row.agenda, []).length,
     updatedAt: row.updated_at,
   }
@@ -306,6 +311,8 @@ function readEvent(body, db) {
   out.regDeadline = str(body?.regDeadline) || null
   if (out.regDeadline && !DATE_RE.test(out.regDeadline)) errors.regDeadline = 'Use a valid date.'
   out.waitlist = body?.waitlist !== false
+  out.ticketStyle = str(body?.ticketStyle) || TICKET_STYLES[0]
+  if (!TICKET_STYLES.includes(out.ticketStyle)) errors.ticketStyle = 'Choose one of the ticket designs.'
 
   const questions = Array.isArray(body?.questions) ? body.questions : []
   if (questions.length > MAX.questions) errors.questions = `At most ${MAX.questions} questions.`
@@ -520,7 +527,7 @@ export function eventRoutes({ db, requireAdmin, eventsDir, onPinChange }) {
       slug, status: e.status, category_id: e.categoryId, start_date: e.startDate, start_time: e.startTime, end_date: e.endDate,
       end_time: e.endTime, location: e.location, map_url: e.mapUrl, cover: e.cover, agenda: JSON.stringify(e.agenda),
       registration: e.registration ? 1 : 0, capacity: e.capacity, reg_deadline: e.regDeadline, waitlist: e.waitlist ? 1 : 0,
-      questions: JSON.stringify(e.questions),
+      ticket_style: e.ticketStyle, questions: JSON.stringify(e.questions),
     }
     for (const l of LANGS) {
       values[`title_${l}`] = e.title[l]

@@ -466,6 +466,8 @@
                                         </div>
                                     </fieldset>
 
+                                    <TicketStylePicker v-model="editing.ticketStyle" :event="editing" :lang="lang" />
+
                                     <fieldset>
                                         <legend class="text-sm font-black text-slate-900 mb-1">Form</legend>
                                         <p class="text-sm text-slate-500 mb-4">Always asked: <strong>full name</strong>, <strong>gender</strong>, <strong>email</strong>, <strong>phone</strong> and <strong>organisation / institution</strong> (required), <strong>position / role</strong> (optional). Add your own questions below; the eye button hides a question from the form without deleting it. Labels are in {{ langLabel(lang) }}.</p>
@@ -705,8 +707,10 @@ import { siteSettings } from '@/content'
 import AdminLogin from '@/components/admin/AdminLogin.vue'
 import SecurityDialog from '@/components/admin/SecurityDialog.vue'
 import RichTextEditor from '@/components/admin/RichTextEditor.vue'
+import TicketStylePicker from '@/components/admin/TicketStylePicker.vue'
 import { colorOf } from '@/components/blog/blog'
 import { agendaPeriods, dayCount, dayDate, dayLabel } from '@/components/events/events'
+import { DEFAULT_TICKET } from '@/components/events/ticket'
 
 // Inside the News & Events page, which has the header and the on/off switch.
 const props = defineProps({
@@ -942,6 +946,7 @@ function fromEvent(full, { copy = false } = {}) {
         capacity: full.capacity ?? '',
         regDeadline: copy ? '' : full.regDeadline || '',
         waitlist: full.waitlist,
+        ticketStyle: full.ticketStyle || DEFAULT_TICKET,
         questions: (full.questions || []).map((q) => ({
             key: ++key, id: copy ? '' : q.id, type: ['yesno', 'choice', 'number'].includes(q.type) ? q.type : 'text',
             min: q.min ?? 1, max: q.max ?? 100,
@@ -970,7 +975,7 @@ async function startEdit(ev, { copy = false } = {}) {
         : {
             id: null, slug: '', status: 'draft', categoryId: null, startDate: '', endDate: '', startTime: '', endTime: '',
             location: '', mapUrl: '', cover: null, title: emptyText(), summary: emptyText(), body: emptyText(),
-            agenda: [], registration: true, capacity: '', regDeadline: '', waitlist: true, questions: [],
+            agenda: [], registration: true, capacity: '', regDeadline: '', waitlist: true, ticketStyle: DEFAULT_TICKET, questions: [],
         }
     if (copy) {
         editing.value.title.en = `${editing.value.title.en} (copy)`
@@ -1007,7 +1012,7 @@ function langDot(id) {
     return filled === parts.length ? 'bg-green-500' : filled ? 'bg-amber-400' : 'bg-slate-300'
 }
 
-const SECTION_OF = (k) => (k.startsWith('agenda') ? 'agenda' : /^(question_|capacity|regDeadline|questions)/.test(k) ? 'registration' : 'details')
+const SECTION_OF = (k) => (k.startsWith('agenda') ? 'agenda' : /^(question_|capacity|regDeadline|questions|ticketStyle)/.test(k) ? 'registration' : 'details')
 const sectionHasError = (id) => Object.entries(errors.value).some(([k, v]) => v && SECTION_OF(k) === id)
 
 const saveLabel = computed(() => {

@@ -418,7 +418,11 @@ Good to know:
   print window opens: choose **Save as PDF**. The address is `/events/<event>/agenda`.
 - **Registrations:** free, and accepted straight away while seats are left. Each person gets a
   6-character code and a QR code to show at the entrance; **Save ticket** saves them as an
-  image for the phone's photos. The same phone or email can't register twice for an
+  image for the phone's photos. Choose the **Ticket design** of each event in **Registration**: Khmer
+  Empire, Modern, Career fair, Workshop or Ceremony (drawn in `src/components/events/tickets`; to add
+  one, also add its id to `TICKET_STYLES` in `src/components/events/ticket.js` and `server/events.js`).
+  The Angkor Wat photo (Balon Greyjoy, public domain) and Apsara photo (LayannAlkasaji, CC0) are from
+  Wikimedia Commons. The same phone or email can't register twice for an
   event. When someone registered is cancelled or deleted, the first person on the waiting list
   moves up automatically and is marked "Moved up from the waiting list": call them, because the
   website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
