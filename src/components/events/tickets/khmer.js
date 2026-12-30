@@ -2,7 +2,7 @@
 import angkorUrl from '@/assets/images/tickets/angkor-wat.webp'
 import apsaraLeft from '@/assets/images/tickets/apsara-left.webp'
 import apsaraRight from '@/assets/images/tickets/apsara-right.webp'
-import { QR, W, TextBlock, at, circle, codeText, logos, newCanvas, prepare, setHeight } from './kit'
+import { QR, W, TextBlock, at, circle, codeText, drawQr, logos, newCanvas, prepare, setHeight } from './kit'
 import { COLORS, divider, flowerWall, goldFill, lotusBand, petal, templeBox } from './ornaments'
 
 export async function khmer(code, t) {
@@ -143,14 +143,14 @@ export async function khmer(code, t) {
 
     // QR code, then the code between two Apsaras carved in the walls of Angkor Wat
     const qrSize = QR
-    const qy = tear + 60
+    const qy = Math.round(tear + 60)
     templeBox(ctx, CX - qrSize / 2 - 24, qy - 24, qrSize + 48, qrSize + 48, 12)
     ctx.fillStyle = '#ffffff'
     ctx.fill()
     ctx.strokeStyle = gold
     ctx.lineWidth = 7
     ctx.stroke()
-    ctx.drawImage(a.qr, CX - qrSize / 2, qy, qrSize, qrSize)
+    drawQr(ctx, a, qy)
     for (const [side, img] of [[-1, a.left], [1, a.right]]) {
         if (!img) continue
         const nw = 128

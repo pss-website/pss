@@ -3,20 +3,23 @@
         <legend class="text-sm font-black text-slate-900 mb-1">Ticket design</legend>
         <p class="text-sm text-slate-500 mb-4">The picture people save after they register. The preview uses this event's title, date and place, with a sample name and code.</p>
         <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_17rem] gap-5 items-start">
-            <div class="grid grid-cols-1 gap-2">
-                <label v-for="s in TICKET_STYLES" :key="s.id"
-                    class="cursor-pointer rounded-2xl border p-2.5 flex items-center gap-4 transition has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-primary/50"
-                    :class="style === s.id ? 'border-primary bg-sky-50/60 ring-2 ring-primary/20' : 'border-slate-200 hover:bg-slate-50'">
-                    <input v-model="style" type="radio" name="ticket-style" :value="s.id" class="sr-only" />
-                    <span class="w-16 h-20 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/70">
-                        <img v-if="previews[s.id]" :src="previews[s.id]" alt="" class="w-full h-full object-cover object-top" />
-                    </span>
-                    <span class="flex-1 min-w-0">
-                        <span class="block font-bold text-slate-900">{{ s.name }}</span>
-                        <span class="block text-xs text-slate-500 mt-0.5">{{ s.hint }}</span>
-                    </span>
-                    <Check v-if="style === s.id" class="w-5 h-5 mr-2 text-primary flex-shrink-0" stroke-width="3" />
-                </label>
+            <div class="space-y-5">
+                <div v-for="g in TICKET_GROUPS" :key="g.name" role="group" :aria-label="g.name">
+                    <p class="text-xs font-bold text-slate-500 mb-2">{{ g.name }}</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <label v-for="s in TICKET_STYLES.filter((x) => x.group === g.id)" :key="s.id" :title="s.hint"
+                            class="relative cursor-pointer rounded-2xl border p-2 transition has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-primary/50"
+                            :class="style === s.id ? 'border-primary bg-sky-50/60 ring-2 ring-primary/20' : 'border-slate-200 hover:bg-slate-50'">
+                            <input v-model="style" type="radio" name="ticket-style" :value="s.id" class="sr-only" />
+                            <span class="block h-28 rounded-xl overflow-hidden bg-slate-100">
+                                <img v-if="previews[s.id]" :src="previews[s.id]" alt="" class="w-full h-full object-cover object-top" />
+                            </span>
+                            <span class="block mt-2 px-1 text-sm font-bold text-slate-900">{{ s.name }}</span>
+                            <span class="block px-1 pb-1 text-xs text-slate-500 leading-snug">{{ s.hint }}</span>
+                            <span v-if="style === s.id" class="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shadow"><Check class="w-4 h-4" stroke-width="3" /></span>
+                        </label>
+                    </div>
+                </div>
             </div>
             <figure class="md:sticky md:top-4">
                 <img v-if="previews[style]" :src="previews[style]" :alt="`Preview of the ${chosen.name} ticket`" class="w-full max-w-[17rem] mx-auto rounded-2xl shadow-lg" />
@@ -34,7 +37,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check } from 'lucide-vue-next'
 import { dateRange } from '@/components/events/events'
-import { TICKET_STYLES, drawTicket } from '@/components/events/ticket'
+import { TICKET_GROUPS, TICKET_STYLES, drawTicket } from '@/components/events/ticket'
 
 const props = defineProps({
     event: { type: Object, required: true }, // the event being edited

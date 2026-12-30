@@ -464,11 +464,13 @@ function stopCamera() {
     if (camera.value === 'on' || camera.value === 'starting') camera.value = 'off'
 }
 
+let frame = 0
 async function readFrame() {
     const v = video.value
     if (!v || v.readyState < 2) return ''
     if (detector) return (await detector.detect(v))[0]?.rawValue || ''
-    const w = 480
+    // jsQR now and then misses a code at one exact size: take turns with a second size.
+    const w = frame++ % 2 ? 400 : 480
     const h = Math.round((v.videoHeight / v.videoWidth) * w) || 360
     canvas.width = w
     canvas.height = h

@@ -37,7 +37,7 @@ export async function prepare(code, t, { ink = '#0f172a', pictures = {} } = {}) 
     const [pss, pn, qr, , , , ...images] = await Promise.all([
         optional(pssLogo),
         optional(pnLogo),
-        qrImage(code, 760, ink).then(loadImage),
+        qrImage(code, QR, ink).then(loadImage),
         loadTitleFonts(),
         // The weights used below: a canvas doesn't load a web font by itself.
         ...[500, 700].map((w) => document.fonts?.load(`${w} 30px ${body}`, Object.values(t).join(' ')).catch(() => null)),
@@ -237,15 +237,24 @@ export function codeText(ctx, code, cx, y, { color, size = 72, step = 74 }) {
     ctx.restore()
 }
 
-/** Side of the QR code on every ticket: more than half the width, so a phone at the door reads it easily. */
-export const QR = 580
+/** Side of the QR code on every ticket: more than half the width, so a phone at the door reads it easily.
+ *  The code is 23 squares wide with its white edge: 23 x 26 pixels keeps every square sharp. */
+export const QR = 598
+
+/** Draws the QR code on whole pixels (a blurred edge makes it harder to read). */
+export function drawQr(ctx, a, y) {
+    ctx.save()
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(a.qr, Math.round(W / 2 - QR / 2), Math.round(y), QR, QR)
+    ctx.restore()
+}
 /** Height of the QR code with its code and hint below. */
 export const STUB_H = QR + 190
 
 /** The QR code, large and centred, with the code and the hint below. */
 export function stub(ctx, a, code, t, y, { ink, soft, accent }) {
     const cx = W / 2
-    ctx.drawImage(a.qr, cx - QR / 2, y, QR, QR)
+    drawQr(ctx, a, y)
     ctx.save()
     ctx.textAlign = 'center'
     ctx.fillStyle = accent

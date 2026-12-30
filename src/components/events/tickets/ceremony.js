@@ -1,5 +1,5 @@
 // Ceremony: ivory, navy and gold like a diploma, with a laurel wreath and a graduation cap.
-import { QR, W, TextBlock, at, circle, codeText, icon, logos, newCanvas, prepare, roundRect, setHeight, shadowed } from './kit'
+import { QR, W, TextBlock, at, circle, codeText, drawQr, icon, logos, newCanvas, prepare, roundRect, setHeight, shadowed } from './kit'
 import { goldFill } from './ornaments'
 
 const NAVY = '#12224a'
@@ -146,14 +146,14 @@ export async function ceremony(code, t) {
     })
 
     const size = QR
-    const qy = tear + 66
+    const qy = Math.round(tear + 66)
     roundRect(ctx, CX - size / 2 - 22, qy - 22, size + 44, size + 44, 18)
     ctx.fillStyle = '#ffffff'
     ctx.fill()
     ctx.strokeStyle = gold
     ctx.lineWidth = 6
     ctx.stroke()
-    ctx.drawImage(a.qr, CX - size / 2, qy, size, size)
+    drawQr(ctx, a, qy)
     ctx.textAlign = 'center'
     ctx.fillStyle = '#e3b95f'
     ctx.font = `700 24px ${a.body}`

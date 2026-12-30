@@ -3,6 +3,8 @@
 // The admin chooses a design for each event; the designs are in ./tickets.
 export { qrImage } from './tickets/kit'
 
+const nature = (theme) => () => import('./tickets/nature').then((m) => m.nature(theme))
+
 /** The designs. The server keeps the same ids (TICKET_STYLES in server/events.js). */
 export const TICKET_STYLES = [
     { id: 'khmer', name: 'Khmer Empire', hint: 'Culture, heritage, special guests', load: () => import('./tickets/khmer').then((m) => m.khmer) },
@@ -10,7 +12,16 @@ export const TICKET_STYLES = [
     { id: 'career', name: 'Career fair', hint: 'Job fairs, meeting employers', load: () => import('./tickets/career').then((m) => m.career) },
     { id: 'workshop', name: 'Workshop', hint: 'Training, practical sessions', load: () => import('./tickets/workshop').then((m) => m.workshop) },
     { id: 'ceremony', name: 'Ceremony', hint: 'Graduation, awards', load: () => import('./tickets/ceremony').then((m) => m.ceremony) },
+    { id: 'sunset', group: 'nature', name: 'Sunset', hint: 'Evening events, farewells', load: nature('sunset') },
+    { id: 'mountain', group: 'nature', name: 'Mountain', hint: 'Trips, team building', load: nature('mountain') },
+    { id: 'sky', group: 'nature', name: 'Sky', hint: 'Open days, new starts', load: nature('sky') },
+    { id: 'summer', group: 'nature', name: 'Summer', hint: 'Beach days, holidays', load: nature('summer') },
+    { id: 'winter', group: 'nature', name: 'Winter', hint: 'End of year, Christmas', load: nature('winter') },
+    { id: 'sea', group: 'nature', name: 'Sea', hint: 'Sea trips, environment', load: nature('sea') },
+    { id: 'rice', group: 'nature', name: 'Rice field', hint: 'Countryside, community visits', load: nature('rice') },
+    { id: 'harvest', group: 'nature', name: 'Golden rice', hint: 'Harvest, thanksgiving, Khmer food', load: nature('harvest') },
 ]
+export const TICKET_GROUPS = [{ id: undefined, name: 'Event types' }, { id: 'nature', name: 'Nature and seasons' }]
 export const DEFAULT_TICKET = 'khmer'
 
 /**

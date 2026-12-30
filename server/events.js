@@ -29,7 +29,7 @@ export const GENDERS = ['male', 'female', 'other']
 export const REG_STATUSES = ['registered', 'waitlist', 'cancelled']
 
 // Ticket designs an event can use; the drawings are in src/components/events/tickets.
-const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony']
+const TICKET_STYLES = ['khmer', 'modern', 'career', 'workshop', 'ceremony', 'sunset', 'mountain', 'sky', 'summer', 'winter', 'sea', 'rice', 'harvest']
 
 export function ensureEventTables(db) {
   ensureBlogTables(db) // events use the blog's categories as their topic
