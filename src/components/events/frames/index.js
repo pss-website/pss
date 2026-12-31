@@ -2,6 +2,7 @@
 // Everything happens in the browser; the photo is never sent to the server.
 import { imageUrl } from '@/services/eventsApi'
 import { W } from '../tickets/kit'
+import { GRADUATION } from '../tickets/graduates'
 import { PROVINCES } from '../tickets/provinces'
 import { GRADES, gradeOf } from './grade'
 
@@ -17,7 +18,8 @@ export const FRAMES = [
     { id: 'modern', name: 'Modern' },
     { id: 'career', name: 'Career fair' },
     { id: 'workshop', name: 'Workshop' },
-    { id: 'ceremony', name: 'Graduation' },
+    { id: 'ceremony', group: 'graduation', name: 'Diploma' },
+    ...GRADUATION.map(({ id, name }) => ({ id, group: 'graduation', name })),
     { id: 'code', group: 'tech', name: 'Code' },
     { id: 'network', group: 'tech', name: 'Network' },
     { id: 'ai', group: 'tech', name: 'Artificial intelligence' },
@@ -32,7 +34,7 @@ export const FRAMES = [
     { id: 'harvest', group: 'nature', name: 'Golden rice' },
     ...PROVINCES.map(({ id, name }) => ({ id, group: 'province', name })),
 ]
-export const FRAME_GROUPS = [{ id: undefined, name: 'Events and celebrations' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }, { id: 'province', name: 'Provinces' }]
+export const FRAME_GROUPS = [{ id: undefined, name: 'Events and celebrations' }, { id: 'graduation', name: 'Graduation' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }, { id: 'province', name: 'Provinces' }]
 export const isOwnFrame = (frame) => frame.startsWith('/api/')
 
 /** Loads a picture made by an admin. */
@@ -65,6 +67,10 @@ export async function drawFrame(frame, format, t) {
         const { paintProvince } = await import('./province')
         const [, shade, light] = province.colors
         return { ...await paintProvince(frame, FORMATS[format][1], t), grade: { light, shade, power: 0.54, calm: 0.08 } }
+    }
+    if (GRADUATION.some((g) => g.id === frame)) {
+        const { paintGraduation } = await import('./graduation')
+        return { ...await paintGraduation(frame, FORMATS[format][1], t), grade: GRADES[frame] }
     }
     const { paint } = await import('./art')
     return { ...await paint(frame, FORMATS[format][1], t), grade: GRADES[frame] }

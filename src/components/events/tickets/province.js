@@ -51,7 +51,7 @@ export function placeName(ctx, a, p, x, y, { color, soft = color, align = 'cente
     ctx.restore()
 }
 
-function pill(ctx, a, t, x, y, { fill, ink, middle }) {
+export function pill(ctx, a, t, x, y, { fill, ink, middle }) {
     const label = t.label.toUpperCase()
     ctx.font = `700 27px ${a.body}`
     const w = ctx.measureText(label).width + 56
@@ -63,7 +63,7 @@ function pill(ctx, a, t, x, y, { fill, ink, middle }) {
     ctx.fillText(label, left + 28, y + 39)
 }
 
-function tearLine(ctx, y, x0, x1, color, page) {
+export function tearLine(ctx, y, x0, x1, color, page) {
     ctx.save()
     ctx.strokeStyle = color
     ctx.lineWidth = 4

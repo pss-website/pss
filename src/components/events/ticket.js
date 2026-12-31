@@ -1,6 +1,7 @@
 // The ticket people keep after registering: a QR code with their code, and a picture of the
 // ticket to save on the phone (it works at the door without internet).
 // The admin chooses a design for each event; the designs are in ./tickets.
+import { GRADUATION } from './tickets/graduates'
 import { PROVINCES } from './tickets/provinces'
 export { qrImage } from './tickets/kit'
 
@@ -13,7 +14,8 @@ export const TICKET_STYLES = [
     { id: 'modern', name: 'Modern', hint: 'Conferences, talks, any event', load: () => import('./tickets/modern').then((m) => m.modern) },
     { id: 'career', name: 'Career fair', hint: 'Job fairs, meeting employers', load: () => import('./tickets/career').then((m) => m.career) },
     { id: 'workshop', name: 'Workshop', hint: 'Training, practical sessions', load: () => import('./tickets/workshop').then((m) => m.workshop) },
-    { id: 'ceremony', name: 'Ceremony', hint: 'Graduation, awards', load: () => import('./tickets/ceremony').then((m) => m.ceremony) },
+    { id: 'ceremony', group: 'graduation', name: 'Diploma', hint: 'Ivory, navy and gold; also for awards', load: () => import('./tickets/ceremony').then((m) => m.ceremony) },
+    ...GRADUATION.map(({ id, name, hint }) => ({ id, group: 'graduation', name, hint, load: () => import('./tickets/graduation').then((m) => m.graduation(id)) })),
     { id: 'code', group: 'tech', name: 'Code', hint: 'Coding, web development, hackathons', load: tech('code') },
     { id: 'ios', group: 'tech', name: 'iPhone app', hint: 'iOS, mobile apps, app design', load: tech('ios') },
     { id: 'android', group: 'tech', name: 'Android app', hint: 'Android, mobile apps', load: tech('android') },
@@ -29,7 +31,7 @@ export const TICKET_STYLES = [
     { id: 'harvest', group: 'nature', name: 'Golden rice', hint: 'Harvest, thanksgiving, Khmer food', load: nature('harvest') },
     ...PROVINCES.map(({ id, name, hint }) => ({ id, group: 'province', name, hint, load: () => import('./tickets/province').then((m) => m.province(id)) })),
 ]
-export const TICKET_GROUPS = [{ id: undefined, name: 'Event types' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }, { id: 'province', name: 'Provinces' }]
+export const TICKET_GROUPS = [{ id: undefined, name: 'Event types' }, { id: 'graduation', name: 'Graduation' }, { id: 'tech', name: 'Technology' }, { id: 'nature', name: 'Nature and seasons' }, { id: 'province', name: 'Provinces' }]
 export const DEFAULT_TICKET = 'khmer'
 
 /**

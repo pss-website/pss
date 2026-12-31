@@ -419,7 +419,7 @@ Good to know:
 - **Registrations:** free, and accepted straight away while seats are left. Each person gets a
   6-character code and a QR code to show at the entrance; **Save ticket** saves them as an
   image for the phone's photos. Choose the **Ticket design** of each event in **Registration**: Khmer
-  Empire, Modern, Career fair, Workshop, Ceremony, technology (Code, iPhone app, Android app, AI and robots,
+  Empire, Modern, Career fair, Workshop, graduation (Diploma, Caps in the sky, Black and gold, Lotus honour, Class book), technology (Code, iPhone app, Android app, AI and robots,
   Cyber security; with the pictures of the photo frames), or a landscape: Sunset, Mountain, Sky, Summer,
   Winter, Sea, Rice field, Golden rice, or a province (see **Province tickets and photo frames** below) (drawn in `src/components/events/tickets`; to add
   one, also add its id to `TICKET_STYLES` in `src/components/events/ticket.js` and `server/events.js`).
@@ -431,6 +431,10 @@ Good to know:
   moves up automatically and is marked "Moved up from the waiting list": call them, because the
   website sends **no emails**. Use **Export to Excel** for a list. The form asks people to agree that PSS keeps their details. Delete
   registrations you no longer need (deleting an event deletes its registrations too).
+- **Graduation tickets and photo frames:** names and colours are in `src/components/events/tickets/graduates.js`, the drawings in
+  `graduation.js` there and in `src/components/events/frames`. The year in large letters is the one in the title, or else in the date.
+  The flying caps are cut out of [Nile C Kinnick High School Class of 2026 Graduation](https://commons.wikimedia.org/wiki/File:Nile_C_Kinnick_High_School_Class_of_2026_Graduation_(9733093).jpg),
+  U.S. Navy photo by Quinton Lee, public domain.
 - **Province tickets and photo frames:** the list, with the names, colours and photo credits, is `src/components/events/tickets/provinces.js`;
   to add a province, follow the note at its top. The photos are from Wikimedia Commons, cut and with small colour
   changes. CC BY licences ask to name the photographer: the ticket does it in small letters on the photo, so keep that line.

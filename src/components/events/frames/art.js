@@ -79,7 +79,7 @@ const CX = W / 2
 // ---------- shared parts ----------
 
 /** Phrase in a pill, event title, then date and place: measured first, drawn later. */
-function caption(ctx, a, t, { color, soft, pill, pillInk, font = a.body, width = 900, sizes = [60, 50, 42], lines = 2, stacked, greeting }) {
+export function caption(ctx, a, t, { color, soft, pill, pillInk, font = a.body, width = 900, sizes = [60, 50, 42], lines = 2, stacked, greeting }) {
     const block = new TextBlock(ctx, width)
     if (greeting) {
         block.add(greeting[0], { size: 62, font: a.display, weight: 700, color: greeting[2], lines: 1, lineH: 1.5 })
